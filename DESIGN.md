@@ -178,7 +178,7 @@ A near-monochrome, cool grey instrument palette with one high-voltage chartreuse
 - **Ink** (ink): Primary text, node hover borders, port outlines, the output node, the pressed switch, the current language, the focus ring and the active wire casing.
 - **Ink Quiet** (ink-quiet): Secondary text, including role line, taglines, parameter labels, footer, rail links, figure bars and stack tokens.
 - **Wire Grey** (wire-grey): Inactive wires, bus lanes, the rail spine, path separators, list markers, resting link underlines and the scrollbar thumb.
-- **Hairline** (hairline): Every 1px rule and border on the light ground. It also draws the hatching lines on pending media and the gutter lines of the mode switch.
+- **Hairline** (hairline): Every 1px rule and border on the light ground. It also draws the hatching lines on pending media, the border of its in-progress plate and the gutter lines of the mode switch.
 - **Viewer Ground** (viewer-ground): The inside of dark frames: cloth viewer, figure boxes, code blocks. It shares ink's value but is a separate role, so frames can be retuned without touching text.
 - **Viewer Ink** / **Viewer Ink Quiet** (viewer-ink, viewer-ink-quiet): Readouts and labels inside dark frames.
 - **Viewer Hairline** (viewer-hairline): Rules between the viewer's bands and its stage.
@@ -277,7 +277,7 @@ A Node Body pane with a hairline border and 0.875rem padding. It holds the mono 
 - **Case rail:** A sticky list of h2 sections on a 1px Wire Grey spine. Each section has a square marker, and the current one fills chartreuse with an ink stroke and ink text.
 
 ### Figures
-A mono figure bar printing `FIG major.minor` from CSS counters, plus a printed state ("Media pending") when there is no asset. Below it sits a dark 4px box holding video or image at cover fit. Without an asset, the box becomes the hatched pending body with its description centred in a Node Body plate. Looping videos play only while on screen and never autoplay under reduced motion.
+A mono figure bar printing `FIG major.minor` from CSS counters. Below it sits a dark 4px box holding video or image at cover fit. Without an asset, the box becomes the hatched pending body: a node still cooking. A Node Body plate (hairline border, 4px radius) is centred in it. The plate prints "in progress" / "en proceso" in mono at 0.75rem / 500, after a 56px wire between two square 7px ports. The figure's description is not shown while it cooks. It only becomes the asset's alt text. Looping videos play only while on screen and never autoplay under reduced motion.
 
 ### Code
 Inline code is a Node Body chip with a hairline border and 3px radius at 0.84em. Code blocks are dark viewer-ground panels at 0.8125rem / 1.65 that span both body tracks.
@@ -286,6 +286,7 @@ Inline code is a Node Body chip with a hairline border and 3px radius at 0.84em.
 - **Easing:** ease-out `cubic-bezier(0.23, 1, 0.32, 1)` for entrances and presses. ease-in-out `cubic-bezier(0.77, 0, 0.175, 1)` for drawing wires. Colour, border and underline transitions deliberately use plain `ease` at 150ms.
 - **Evaluation order (first visit only):** An inline script sets `data-cook` before first paint on a home page, once per session, and never under `prefers-reduced-motion`. Nodes resolve over 460ms ease-out (from 0.4 opacity, 6px down, 2px blur), staggered 70ms by network index, with the output node at 820ms. Wires draw over 480ms ease-in-out from 360ms. The attribute is then removed.
 - **Active wire flow:** After the entrance, the active wire's dashes flow continuously (700ms linear loop). This only runs when motion is allowed.
+- **Cooking plate:** A pending figure's small wire flows on the same 700ms loop, only while the figure is on screen and motion is allowed. Nothing else in the plate moves.
 - **Figure reveal:** Behind `@supports (animation-timeline: view())`, figure boxes unclip from a 10% top inset and 0.4 opacity across the first 55% of their view entry.
 - **Navigation:** The node name morphs into the case study's "Node" parameter via a shared view-transition name. The header does not animate.
 - Content is always visible without motion. Every animation here is additive.
@@ -295,11 +296,11 @@ Inline code is a Node Body chip with a hairline border and 3px radius at 0.84em.
 ### Do:
 - **Do** reserve Chartreuse Signal for the active or current item, and keep it off body text and large fills.
 - **Do** put rendered or computed content (canvas, video, code) in a dark viewer-ground frame with a 4px radius.
-- **Do** print states as mono text inside the node or figure bar ("in viewer", "Media pending", "0 nodes").
+- **Do** print states as mono text inside the node, figure bar or plate ("in viewer", "in progress", "0 nodes").
 - **Do** use Martian Mono only for identifiers, parameters, readouts, figure labels and code. Use wide, heavy Martian Grotesk for names and titles.
 - **Do** separate surfaces with 1px Hairline rules and tonal steps (ground → netbox → node body).
 - **Do** gate hover styles behind `(hover: hover) and (pointer: fine)`, and gate all keyframe motion behind `prefers-reduced-motion: no-preference`.
-- **Do** mark missing media with the hatched pending body and its description, never with a stand-in image.
+- **Do** mark missing media with the hatched pending body and its in-progress plate, never with a stand-in image.
 
 ### Don't:
 - **Don't** add box-shadows or elevation on hover. Hover changes stroke or fill colour.

@@ -107,9 +107,9 @@
       "name": "Pending Figure",
       "kind": "custom",
       "refersTo": "viewer-frame",
-      "description": "Numbered figure whose asset is missing: printed state in the mono bar, hatched body with the description.",
-      "html": "<figure class=\"ds-figure\"><figcaption class=\"ds-fig-bar\"><span>FIG 2.1</span><span>Media pending</span></figcaption><div class=\"ds-fig-box\"><p>Bloom bright pass over the scene, before and after threshold.</p></div></figure>",
-      "css": ".ds-figure { margin: 0; max-width: 32rem; } .ds-fig-bar { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.5rem; color: var(--ink-2, #4a5057); font-family: 'Martian Mono', ui-monospace, monospace; font-size: 0.6875rem; } .ds-fig-box { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 1.5rem; border: 1px solid var(--rule, #c3c8ce); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--rule, #c3c8ce) 0 1px, transparent 1px 11px), var(--panel, #f1f3f4); } .ds-fig-box p { max-width: 40ch; margin: 0; padding: 0.625rem 0.75rem; background: var(--panel, #f1f3f4); color: var(--ink-2, #4a5057); border-radius: 4px; font-family: 'Martian Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.5; text-align: center; }"
+      "description": "Numbered figure whose asset is missing, shown as a node still cooking: a hatched body with a centred plate that prints \"in progress\" after a short wire. The wire's dashes flow while the figure is on screen. The description is kept for alt text only.",
+      "html": "<figure class=\"ds-figure\"><figcaption class=\"ds-fig-bar\"><span>FIG 2.1</span></figcaption><div class=\"ds-fig-box\"><p class=\"ds-cook\"><svg class=\"ds-cook-wire\" viewBox=\"0 0 56 9\" width=\"56\" height=\"9\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M8 4.5H48\"></path><rect x=\"0.5\" y=\"1\" width=\"7\" height=\"7\"></rect><rect x=\"48.5\" y=\"1\" width=\"7\" height=\"7\"></rect></svg><span>in progress</span></p></div></figure>",
+      "css": ".ds-figure { margin: 0; max-width: 32rem; } .ds-fig-bar { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.5rem; color: var(--ink-2, #4a5057); font-family: 'Martian Mono', ui-monospace, monospace; font-size: 0.6875rem; } .ds-fig-box { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 1.5rem; border: 1px solid var(--rule, #c3c8ce); border-radius: 4px; background: repeating-linear-gradient(135deg, var(--rule, #c3c8ce) 0 1px, transparent 1px 11px), var(--panel, #f1f3f4); } .ds-cook { display: inline-flex; align-items: center; gap: 0.625rem; margin: 0; padding: 0.5rem 0.75rem; background: var(--panel, #f1f3f4); color: var(--ink, #101214); border: 1px solid var(--rule, #c3c8ce); border-radius: 4px; font-family: 'Martian Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1.5; white-space: nowrap; } .ds-cook-wire { display: block; flex: none; overflow: visible; } .ds-cook-wire path { fill: none; stroke: var(--ink, #101214); stroke-width: 1.5; stroke-dasharray: 7 5; } .ds-cook-wire rect { fill: var(--panel, #f1f3f4); stroke: var(--ink, #101214); stroke-width: 1; } @keyframes ds-wire-flow { to { stroke-dashoffset: -12; } } @media (prefers-reduced-motion: no-preference) { .ds-cook-wire path { animation: ds-wire-flow 700ms linear infinite; } }"
     }
   ],
   "narrative": {
@@ -134,11 +134,11 @@
     "dos": [
       "Do reserve Chartreuse Signal for the active or current item, and keep it off body text and large fills.",
       "Do put rendered or computed content (canvas, video, code) in a dark viewer-ground frame with a 4px radius.",
-      "Do print states as mono text inside the node or figure bar (\"in viewer\", \"Media pending\", \"0 nodes\").",
+      "Do print states as mono text inside the node, figure bar or plate (\"in viewer\", \"in progress\", \"0 nodes\").",
       "Do use Martian Mono only for identifiers, parameters, readouts, figure labels and code. Use wide, heavy Martian Grotesk for names and titles.",
       "Do separate surfaces with 1px Hairline rules and tonal steps (ground → netbox → node body).",
       "Do gate hover styles behind (hover: hover) and (pointer: fine), and gate all keyframe motion behind prefers-reduced-motion: no-preference.",
-      "Do mark missing media with the hatched pending body and its description, never with a stand-in image."
+      "Do mark missing media with the hatched pending body and its in-progress plate, never with a stand-in image."
     ],
     "donts": [
       "Don't add box-shadows or elevation on hover. Hover changes stroke or fill colour.",

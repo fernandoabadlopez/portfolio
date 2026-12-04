@@ -43,7 +43,7 @@
     "runsOn": "Runs on",
     "stack": "Stack",
     "sections": "Sections",
-    "pending": "Media pending"
+    "inProgress": "in progress"
   },
   "gallery": {
     "empty": "0 nodes"

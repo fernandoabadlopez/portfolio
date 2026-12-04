@@ -1,0 +1,24 @@
+---
+import { ui } from '../i18n/utils';
+
+const lang = Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
+---
+
+<!-- A figure whose asset is still being made prints its state the way a node
+     cooks: a short wire between two ports with its dashes flowing in. The
+     flow runs only on screen and when motion is welcome (figures.ts, CSS). -->
+<p class="fig-cook">
+  <svg
+    class="fig-cook-wire"
+    viewBox="0 0 56 9"
+    width="56"
+    height="9"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M8 4.5H48"></path>
+    <rect x="0.5" y="1" width="7" height="7"></rect>
+    <rect x="48.5" y="1" width="7" height="7"></rect>
+  </svg>
+  <span>{ui[lang].caseStudy.inProgress}</span>
+</p>

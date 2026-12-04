@@ -1,10 +1,11 @@
 ---
 import { assetExists, mediaType } from '../lib/media';
-import { ui } from '../i18n/utils';
+import PendingPlate from './PendingPlate.astro';
 
 interface Props {
   /** Drives each box's aspect ratio: 16:9 for hero, 4:3 for inline and gallery. */
   kind?: 'hero' | 'inline' | 'gallery';
+  /** Alt text for each asset. Not shown while an asset is still in progress. */
   descriptionA: string;
   descriptionB: string;
   /** Path to a real asset for each side. Omit either to render its placeholder. */
@@ -22,7 +23,6 @@ const {
   srcB,
   fit = 'cover',
 } = Astro.props;
-const lang = Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
 
 function resolve(src: string | undefined, description: string) {
   const media = mediaType(src);
@@ -42,7 +42,6 @@ function resolve(src: string | undefined, description: string) {
 }
 
 const boxes = [resolve(srcA, descriptionA), resolve(srcB, descriptionB)];
-const pending = boxes.some((box) => !box.hasAsset);
 ---
 
 <!-- Counts as a single figure: two angles of the same experiment share one
@@ -50,7 +49,6 @@ const pending = boxes.some((box) => !box.hasAsset);
 <figure class="visual-placeholder-pair figure" data-kind={kind}>
   <figcaption class="fig-bar">
     <span class="fig-label"></span>
-    {pending && <span class="fig-state">{ui[lang].caseStudy.pending}</span>}
   </figcaption>
 
   <div class="fig-pair">
@@ -73,7 +71,7 @@ const pending = boxes.some((box) => !box.hasAsset);
             <img src={box.src} alt={box.description} loading="lazy" />
           )}
 
-          {!box.hasAsset && <p>{box.description}</p>}
+          {!box.hasAsset && <PendingPlate />}
         </div>
       ))
     }

@@ -1153,7 +1153,7 @@
     aspect-ratio: 3 / 4;
   }
 
-  /* Uncooked: a hatched node body carrying the asset description. */
+  /* Still cooking: a hatched node body with a plate printing its state. */
   .fig-box.is-pending {
     display: grid;
     place-items: center;
@@ -1163,16 +1163,41 @@
       repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 11px), var(--panel);
   }
 
-  .fig-box.is-pending p {
-    max-width: 40ch;
+  .fig-cook {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
     margin: 0;
-    padding: 0.625rem 0.75rem;
-    font-size: 0.8125rem;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    font-weight: 500;
     line-height: 1.5;
-    text-align: center;
-    color: var(--ink-2);
+    white-space: nowrap;
+    color: var(--ink);
     background: var(--panel);
+    border: 1px solid var(--rule);
     border-radius: var(--radius);
+  }
+
+  .fig-cook-wire {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+
+  /* The same wire as the network: 1.5px, 7/5 dashes, square 7px ports. */
+  .fig-cook-wire path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 7 5;
+  }
+
+  .fig-cook-wire rect {
+    fill: var(--panel);
+    stroke: var(--ink);
+    stroke-width: 1;
   }
 
   /* --- About and pending galleries --------------------------------------- */
@@ -1253,6 +1278,11 @@
   }
 
   :root:not([data-cook]) .wires .wire.is-active {
+    animation: wire-flow 700ms linear infinite;
+  }
+
+  /* A figure in progress feeds its plate like the active wire, on screen only. */
+  .fig-box.is-pending[data-live] .fig-cook-wire path {
     animation: wire-flow 700ms linear infinite;
   }
 

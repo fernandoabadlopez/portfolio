@@ -1,15 +1,15 @@
 ---
 import { assetExists, mediaType } from '../lib/media';
-import { ui } from '../i18n/utils';
+import PendingPlate from './PendingPlate.astro';
 
 interface Props {
   /** Tall interface capture shown at its natural aspect ratio. */
   src?: string;
+  /** Alt text for the capture. Not shown while it is still in progress. */
   description: string;
 }
 
 const { src, description } = Astro.props;
-const lang = Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
 
 const hasAsset = mediaType(src) === 'image' && assetExists(src);
 
@@ -28,12 +28,11 @@ if (src && !hasAsset) {
   <figure class="visual-aside figure" data-kind="panel">
     <figcaption class="fig-bar">
       <span class="fig-label"></span>
-      {!hasAsset && <span class="fig-state">{ui[lang].caseStudy.pending}</span>}
     </figcaption>
 
     <div class:list={['fig-box', !hasAsset && 'is-pending']}>
       {hasAsset && <img src={src} alt={description} loading="lazy" />}
-      {!hasAsset && <p>{description}</p>}
+      {!hasAsset && <PendingPlate />}
     </div>
   </figure>
 </div>

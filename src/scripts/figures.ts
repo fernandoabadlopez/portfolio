@@ -1,26 +1,32 @@
 let observer: IntersectionObserver | null = null;
 
 /**
- * Looping figure videos only play while on screen. Under reduced motion they
- * never autoplay and expose native controls instead.
+ * Looping figure videos only play while on screen, and a figure still in
+ * progress only flows its plate's wire while on screen. Under reduced motion
+ * videos never autoplay and expose native controls instead, and the wire
+ * stays still (its animation is gated in CSS).
  */
 export function initFigures() {
   observer?.disconnect();
   observer = null;
 
-  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-autopause]');
-  if (videos.length === 0) return;
-
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-autopause]');
+  const cooking = reduced ? [] : document.querySelectorAll<HTMLElement>('.fig-box.is-pending');
+  if (videos.length === 0 && cooking.length === 0) return;
 
   observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting && !reduced) {
-          video.play().catch(() => {});
+        const target = entry.target;
+        if (target instanceof HTMLVideoElement) {
+          if (entry.isIntersecting && !reduced) {
+            target.play().catch(() => {});
+          } else {
+            target.pause();
+          }
         } else {
-          video.pause();
+          target.toggleAttribute('data-live', entry.isIntersecting);
         }
       }
     },
@@ -35,4 +41,6 @@ export function initFigures() {
     }
     observer.observe(video);
   }
+
+  for (const box of cooking) observer.observe(box);
 }
