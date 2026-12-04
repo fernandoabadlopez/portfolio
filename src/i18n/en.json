@@ -34,7 +34,8 @@
       "snow": "snow coverage",
       "bloom": "bright quads",
       "ik": "mean error",
-      "ikMax": "max"
+      "ikMax": "max",
+      "airborne": "airborne"
     }
   },
   "caseStudy": {

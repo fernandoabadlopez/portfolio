@@ -5,7 +5,7 @@ const COOK_KEY = 'nan-cooked';
 
 interface Labels {
   modes: Record<ClothMode, string>;
-  stats: Record<ClothMode | 'ikMax', string>;
+  stats: Record<ClothMode | 'ikMax' | 'airborne', string>;
 }
 
 let teardown: (() => void) | null = null;
@@ -178,10 +178,14 @@ export function initNetwork() {
   function renderStats(stats: ClothStats) {
     if (!statLabel || !statValue) return;
     statLabel.textContent = labels.stats?.[stats.mode] ?? '';
-    statValue.textContent =
-      stats.mode === 'ik'
-        ? `${stats.value.toFixed(1)} mm, ${labels.stats?.ikMax ?? 'max'} ${stats.secondary.toFixed(1)} mm`
-        : `${stats.value.toFixed(stats.mode === 'xpbd' ? 2 : 1)} %`;
+    if (stats.mode === 'ik') {
+      statValue.textContent = `${stats.value.toFixed(1)} mm, ${labels.stats?.ikMax ?? 'max'} ${stats.secondary.toFixed(1)} mm`;
+    } else if (stats.mode === 'snow') {
+      // Coverage of settled snow, then the frost particles in the air.
+      statValue.textContent = `${stats.value.toFixed(1)} %, ${labels.stats?.airborne ?? 'airborne'} ${stats.secondary}`;
+    } else {
+      statValue.textContent = `${stats.value.toFixed(stats.mode === 'xpbd' ? 2 : 1)} %`;
+    }
   }
 
   for (const node of nodes) {

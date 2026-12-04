@@ -5,9 +5,12 @@
  * with the XPBD compliance formulation over several substeps, projected with a
  * fixed perspective camera onto a 2D canvas. The same simulation can be drawn
  * through four techniques that echo the case studies (constraint strain,
- * orientation-based snow, a bright-pass bloom and per-joint positional error).
- * These are illustrations of each technique on this cloth, not project output.
+ * orientation-based snow under a rime of frost that sheds as particles, a
+ * bright-pass bloom and per-joint positional error). These are illustrations
+ * of each technique on this cloth, not project output.
  */
+
+import { createFrost } from './frost';
 
 export type ClothMode = 'xpbd' | 'snow' | 'bloom' | 'ik';
 
@@ -15,7 +18,10 @@ export interface ClothStats {
   mode: ClothMode;
   /** Primary live reading for the mode, already scaled to its display unit. */
   value: number;
-  /** Secondary reading (max joint error in ik mode, max strain otherwise). */
+  /**
+   * Secondary reading: max joint error in ik mode, particles in the air in
+   * snow mode, max strain otherwise.
+   */
   secondary: number;
 }
 
@@ -69,9 +75,9 @@ function normalize(v: number[]): number[] {
   return [v[0] / l, v[1] / l, v[2] / l];
 }
 
-function smoothstep(e0: number, e1: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
-  return t * t * (3 - 2 * t);
+/** Wind gust along +z at time t, shared by the cloth and its frost particles. */
+function gustAt(t: number): number {
+  return 0.9 * Math.sin(t * 0.8) + 0.45 * Math.sin(t * 2.1);
 }
 
 export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): ClothHandle {
@@ -137,7 +143,7 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
 
   function substep(h: number) {
     const windOn = !options.reducedMotion;
-    const gust = windOn ? 0.9 * Math.sin(time * 0.8) + 0.45 * Math.sin(time * 2.1) : 0;
+    const gust = windOn ? gustAt(time) : 0;
 
     for (let k = 0; k < N; k++) {
       const o = k * 3;
@@ -213,6 +219,7 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
   function simulateFrame() {
     const h = FRAME_DT / SUBSTEPS;
     for (let s = 0; s < SUBSTEPS; s++) substep(h);
+    if (mode === 'snow') frost.step(FRAME_DT, options.reducedMotion ? 0 : gustAt(time), grabbed);
     if (!hasReference && time > 3) captureReference();
     frameCount++;
   }
@@ -269,6 +276,21 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
     }
   }
 
+  /** Writes the screen x, y and view depth of a world point into out. */
+  function projectTo(x0: number, y0: number, z0: number, out: Float32Array) {
+    const x = x0 - TARGET[0];
+    const y = y0 - TARGET[1];
+    const z = z0 - TARGET[2];
+    const x1 = cy * x + sy * z;
+    const z1 = -sy * x + cy * z;
+    const y2 = cp * y - sp * z1;
+    const z2 = sp * y + cp * z1;
+    const d = DISTANCE - z2;
+    out[0] = width / 2 + (x1 * focal) / d;
+    out[1] = height / 2 - (y2 * focal) / d;
+    out[2] = d;
+  }
+
   function unproject(px: number, py: number, d: number): number[] {
     const x1 = ((px - width / 2) * d) / focal;
     const y2 = (-(py - height / 2) * d) / focal;
@@ -285,7 +307,52 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
   const QUADS = (COLS - 1) * (ROWS - 1);
   const quadDepth = new Float32Array(QUADS);
   const order: number[] = Array.from({ length: QUADS }, (_, i) => i);
-  const snow = new Float32Array(QUADS);
+  const frost = createFrost({
+    cols: COLS,
+    rows: ROWS,
+    pos,
+    vel,
+    camera: camPos,
+    view: { sx, sy: sy2, depth, project: projectTo },
+    reducedMotion: options.reducedMotion,
+  });
+  const tinted = new Float32Array(3);
+  const projected = new Float32Array(3);
+  const vertexNormal = new Float32Array(N * 3);
+
+  /**
+   * Area-weighted quad normals (across the diagonals, where the solver's
+   * checkerboard ripple cancels) summed onto their four vertices.
+   */
+  function smoothNormals() {
+    vertexNormal.fill(0);
+    for (let q = 0; q < QUADS; q++) {
+      const a = ((q / (COLS - 1)) | 0) * COLS + (q % (COLS - 1));
+      const ao = a * 3;
+      const bo = ao + 3;
+      const co = (a + COLS + 1) * 3;
+      const dO = (a + COLS) * 3;
+      const d1x = pos[co] - pos[ao];
+      const d1y = pos[co + 1] - pos[ao + 1];
+      const d1z = pos[co + 2] - pos[ao + 2];
+      const d2x = pos[dO] - pos[bo];
+      const d2y = pos[dO + 1] - pos[bo + 1];
+      const d2z = pos[dO + 2] - pos[bo + 2];
+      const nx = d1y * d2z - d1z * d2y;
+      const ny = d1z * d2x - d1x * d2z;
+      const nz = d1x * d2y - d1y * d2x;
+      addNormal(ao, nx, ny, nz);
+      addNormal(bo, nx, ny, nz);
+      addNormal(co, nx, ny, nz);
+      addNormal(dO, nx, ny, nz);
+    }
+  }
+
+  function addNormal(o: number, nx: number, ny: number, nz: number) {
+    vertexNormal[o] += nx;
+    vertexNormal[o + 1] += ny;
+    vertexNormal[o + 2] += nz;
+  }
 
   const bright = document.createElement('canvas');
   const brightCtx = bright.getContext('2d');
@@ -335,8 +402,12 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
     }
 
     let brightCount = 0;
-    let coverage = 0;
     const bs = bright.width / width;
+    const snowMode = mode === 'snow';
+    if (snowMode) {
+      smoothNormals();
+      frost.beginDraw(focal);
+    }
 
     for (let n = 0; n < QUADS; n++) {
       const q = order[n];
@@ -347,16 +418,38 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       const c = a + COLS + 1;
       const d = a + COLS;
 
+      // Frost particles farther than this quad go first, in painter's order.
+      if (snowMode) frost.drawParticles(context, quadDepth[q] / 4);
+
       const ao = a * 3;
-      const ux = pos[b * 3] - pos[ao];
-      const uy = pos[b * 3 + 1] - pos[ao + 1];
-      const uz = pos[b * 3 + 2] - pos[ao + 2];
-      const vx = pos[d * 3] - pos[ao];
-      const vy = pos[d * 3 + 1] - pos[ao + 1];
-      const vz = pos[d * 3 + 2] - pos[ao + 2];
-      let nx = uy * vz - uz * vy;
-      let ny = uz * vx - ux * vz;
-      let nz = ux * vy - uy * vx;
+      let nx: number;
+      let ny: number;
+      let nz: number;
+      if (snowMode) {
+        // Normals smoothed over neighbouring quads: frost shades the folds,
+        // not the solver's grid-scale ripple.
+        nx = vertexNormal[ao] + vertexNormal[b * 3] + vertexNormal[c * 3] + vertexNormal[d * 3];
+        ny =
+          vertexNormal[ao + 1] +
+          vertexNormal[b * 3 + 1] +
+          vertexNormal[c * 3 + 1] +
+          vertexNormal[d * 3 + 1];
+        nz =
+          vertexNormal[ao + 2] +
+          vertexNormal[b * 3 + 2] +
+          vertexNormal[c * 3 + 2] +
+          vertexNormal[d * 3 + 2];
+      } else {
+        const ux = pos[b * 3] - pos[ao];
+        const uy = pos[b * 3 + 1] - pos[ao + 1];
+        const uz = pos[b * 3 + 2] - pos[ao + 2];
+        const vx = pos[d * 3] - pos[ao];
+        const vy = pos[d * 3 + 1] - pos[ao + 1];
+        const vz = pos[d * 3 + 2] - pos[ao + 2];
+        nx = uy * vz - uz * vy;
+        ny = uz * vx - ux * vz;
+        nz = ux * vy - uy * vx;
+      }
       const nl = Math.hypot(nx, ny, nz) || 1;
       nx /= nl;
       ny /= nl;
@@ -386,36 +479,30 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       let gr = (front ? 240 : 158) * shade;
       let bl = (front ? 244 : 168) * shade;
 
-      if (mode === 'snow') {
-        // Accumulates on faces pointing up, is shaken off by fast motion.
-        const up = Math.abs(ny);
-        const speed =
-          (Math.hypot(vel[ao], vel[ao + 1], vel[ao + 2]) +
-            Math.hypot(vel[c * 3], vel[c * 3 + 1], vel[c * 3 + 2])) /
-          2;
-        let s = snow[q];
-        s += FRAME_DT * 0.45 * smoothstep(0.3, 0.85, up);
-        if (up < 0.2) s -= FRAME_DT * 0.08;
-        if (speed > 0.8) s -= FRAME_DT * 2.5 * (speed - 0.8);
-        s = Math.min(1, Math.max(0, s));
-        snow[q] = s;
-        coverage += s;
-        const visible = s * smoothstep(0, 0.35, ny);
-        const white = 0.72 + 0.28 * lambert;
-        r += (250 * white - r) * visible;
-        gr += (252 * white - gr) * visible;
-        bl += (253 * white - bl) * visible;
-      }
-
-      let spec = 0;
-      if (mode === 'bloom') {
-        let hx = LIGHT[0] + vdx;
-        let hy = LIGHT[1] + vdy;
-        let hz = LIGHT[2] + vdz;
+      // Half vector between light and eye: bloom's highlight, frost's glints.
+      let hx = 0;
+      let hy = 0;
+      let hz = 0;
+      if (mode === 'bloom' || snowMode) {
+        hx = LIGHT[0] + vdx;
+        hy = LIGHT[1] + vdy;
+        hz = LIGHT[2] + vdz;
         const hl = Math.hypot(hx, hy, hz) || 1;
         hx /= hl;
         hy /= hl;
         hz /= hl;
+      }
+
+      if (snowMode) {
+        // Cold fabric under rime, with snow settled on faces that point up.
+        frost.tint(q, front, lambert, ny, nx * hx + ny * hy + nz * hz, tinted);
+        r = tinted[0];
+        gr = tinted[1];
+        bl = tinted[2];
+      }
+
+      let spec = 0;
+      if (mode === 'bloom') {
         spec = Math.pow(Math.max(0, nx * hx + ny * hy + nz * hz), 48);
         r = r * 0.62 + spec * 255;
         gr = gr * 0.62 + spec * 255;
@@ -435,6 +522,8 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       context.lineWidth = 1;
       context.stroke();
 
+      if (snowMode) frost.drawCrystals(context, q, nx, ny, nz, hx, hy, hz, lambert);
+
       if (doBloom && spec > 0.3) {
         brightCount++;
         const k = Math.min(1, (spec - 0.3) / 0.7);
@@ -447,6 +536,10 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
         brightCtx.closePath();
         brightCtx.fill();
       }
+    }
+    if (snowMode) {
+      frost.drawParticles(context, -Infinity);
+      frost.drawGlints(context);
     }
 
     let maxStrain = 0;
@@ -501,7 +594,9 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
         meanError += err;
         if (err > maxError) maxError = err;
 
-        const [rx, ry] = projectPoint(ref[0], ref[1], ref[2]);
+        projectTo(ref[0], ref[1], ref[2], projected);
+        const rx = projected[0];
+        const ry = projected[1];
         context.strokeStyle = 'rgba(255,255,255,0.55)';
         context.lineWidth = 1.5 * dpr;
         context.beginPath();
@@ -535,7 +630,10 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       let value = 0;
       let secondary = maxStrain * 100;
       if (mode === 'xpbd') value = maxStrain * 100;
-      if (mode === 'snow') value = (coverage / QUADS) * 100;
+      if (mode === 'snow') {
+        value = frost.coverage() * 100;
+        secondary = frost.airborne();
+      }
       if (mode === 'bloom') value = (brightCount / QUADS) * 100;
       if (mode === 'ik') {
         value = meanError * 1000;
@@ -543,18 +641,6 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       }
       options.onStats({ mode, value, secondary });
     }
-  }
-
-  function projectPoint(x0: number, y0: number, z0: number): [number, number] {
-    const x = x0 - TARGET[0];
-    const y = y0 - TARGET[1];
-    const z = z0 - TARGET[2];
-    const x1 = cy * x + sy * z;
-    const z1 = -sy * x + cy * z;
-    const y2 = cp * y - sp * z1;
-    const z2 = sp * y + cp * z1;
-    const d = DISTANCE - z2;
-    return [width / 2 + (x1 * focal) / d, height / 2 - (y2 * focal) / d];
   }
 
   // --- Loop -----------------------------------------------------------------
@@ -567,7 +653,8 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
 
   function awake(): boolean {
     if (!options.reducedMotion) return true;
-    return grabbed >= 0 || kineticEnergy() > 1e-5;
+    // Frost keeps stepping until its scars have grown back and snow settles.
+    return grabbed >= 0 || kineticEnergy() > 1e-5 || (mode === 'snow' && frost.busy());
   }
 
   function frame(now: number) {
@@ -587,7 +674,7 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       if (steps === 3) accumulator = 0;
     }
     render();
-    if (simulate || mode === 'snow') requestFrame();
+    if (simulate) requestFrame();
   }
 
   function requestFrame() {
@@ -628,6 +715,7 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
     canvas.setPointerCapture(e.pointerId);
     grabbed = best;
     grabDepth = depth[best];
+    if (mode === 'snow') frost.touch(best);
     const o = best * 3;
     grabTarget[0] = pos[o];
     grabTarget[1] = pos[o + 1];
@@ -703,7 +791,7 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
     setMode(next) {
       if (next === mode) return;
       mode = next;
-      if (mode === 'snow') snow.fill(0);
+      if (mode === 'snow') frost.reset();
       requestFrame();
     },
     destroy() {

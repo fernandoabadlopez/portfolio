@@ -254,6 +254,7 @@ A recessed Netbox Grey panel with a mono domain label (CPU, GPU). Its nodes hang
 
 ### Viewer
 A dark frame for the live XPBD cloth. It has a top mono band (mode name, drag hint) and the canvas stage (16:11, grab cursor). A bottom band carries tabular readouts (a live stat plus solver settings). Both bands keep a constant height so the switch beneath never moves.
+- **Snow technique:** The cloth turns cold slate under a coat of rime. The coat creeps in from the edges and a few nucleation spots, and fine crystals throw four-point glints. Snow settles on the faces that point up. Dragging or shaking breaks crystals off as tumbling flakes and the snow off as clumps, both falling under gravity on the cloth's wind. The bare fabric shows until the frost grows back. The readout prints snow coverage and the flakes in the air. Under reduced motion the cloth starts frosted and nothing flies: broken frost just vanishes.
 
 ### Technique Switch (segmented buttons)
 - **Shape:** Mono buttons in a Hairline-backed strip with 1px gaps, clipped to 4px.
