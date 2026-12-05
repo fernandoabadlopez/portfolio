@@ -76,6 +76,7 @@ With **Hybrid Multifractal** enabled, each octave is weighted by the value of th
 
 <VisualPlaceholder
   kind="inline"
+  fit="contain"
   src="/assets/procedural-terrain/fbm-parameters.mp4"
   description="Changing octaves, gain and frequency in the inspector and regenerating the FBM terrain."
 />
@@ -86,16 +87,18 @@ Thermal erosion simulates material sliding down slopes that are too steep to hol
 
 <VisualPlaceholder
   kind="inline"
+  fit="contain"
   src="/assets/procedural-terrain/erosion.mp4"
   description="The same FBM terrain before and after applying thermal erosion."
 />
 
 ## Populating the terrain
 
-The last section of the tool scatters instances of a prefab over a target terrain. It takes the prefab, the number of instances and a minimum and maximum scale, so each object gets its own size within that range (`stone_4`, 100 instances and a 0.8 to 1.5 scale range in the capture). [PENDING: how positions and rotations are chosen, for example random over the surface or aligned to the terrain normal]
+The last section of the tool scatters instances of a prefab over a target terrain. It takes the prefab, the number of instances and a minimum and maximum scale, so each object gets its own size within that range (`stone_4`, 100 instances and a 0.8 to 1.5 scale range in the capture). Each instance goes to a random point within the terrain's area, and `SampleHeight` returns the ground height at that point, so the object sits on the surface. The only rotation is a random turn around the vertical axis, so the objects stay upright instead of following the terrain normal.
 
 <VisualPlaceholder
   kind="inline"
+  fit="contain"
   src="/assets/procedural-terrain/spawn-objects.mp4"
   description="Spawning object instances over the eroded terrain from the editor tool."
 />

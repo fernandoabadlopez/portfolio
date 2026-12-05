@@ -76,6 +76,7 @@ Con **Hybrid Multifractal** activado, cada octava se pondera con el valor de las
 
 <VisualPlaceholder
   kind="inline"
+  fit="contain"
   src="/assets/procedural-terrain/fbm-parameters.mp4"
   description="Cambio de octavas, gain y frecuencia en el inspector y regeneración del terreno FBM."
 />
@@ -86,16 +87,18 @@ La erosión térmica simula el material que se desliza por pendientes demasiado 
 
 <VisualPlaceholder
   kind="inline"
+  fit="contain"
   src="/assets/procedural-terrain/erosion.mp4"
   description="El mismo terreno FBM antes y después de aplicar la erosión térmica."
 />
 
 ## Poblar el terreno
 
-La última sección de la herramienta reparte instancias de un prefab sobre un terreno de destino. Recibe el prefab, el número de instancias y una escala mínima y máxima, así que cada objeto recibe su propio tamaño dentro de ese rango (`stone_4`, 100 instancias y un rango de escala de 0.8 a 1.5 en la captura). [PENDING: cómo se eligen las posiciones y rotaciones, por ejemplo aleatorias sobre la superficie o alineadas con la normal del terreno]
+La última sección de la herramienta reparte instancias de un prefab sobre un terreno de destino. Recibe el prefab, el número de instancias y una escala mínima y máxima, así que cada objeto recibe su propio tamaño dentro de ese rango (`stone_4`, 100 instancias y un rango de escala de 0.8 a 1.5 en la captura). Cada instancia va a un punto aleatorio dentro del área del terreno, y `SampleHeight` devuelve la altura del suelo en ese punto, así que el objeto queda apoyado en la superficie. La única rotación es un giro aleatorio alrededor del eje vertical: los objetos se mantienen derechos en lugar de seguir la normal del terreno.
 
 <VisualPlaceholder
   kind="inline"
+  fit="contain"
   src="/assets/procedural-terrain/spawn-objects.mp4"
   description="Colocación de instancias de objetos sobre el terreno erosionado desde la herramienta de editor."
 />
