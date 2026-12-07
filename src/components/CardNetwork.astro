@@ -1,0 +1,251 @@
+---
+import { getCollection } from 'astro:content';
+import { ui, type Lang } from '../i18n/utils';
+import { domainOf, techniqueFor } from '../lib/network';
+
+interface Props {
+  lang: Lang;
+}
+
+// The home network drawn small, as the contact card's art: the CPU and GPU
+// boxes with their case studies, wired into the NaN output node, and the
+// pinned node's parameters beside it. Labels are real; prose is drawn as
+// bars the length of its lines. Units are px of a full-size card.
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const entries = (await getCollection('case-studies', ({ data }) => data.lang === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const W = 274;
+const H = 244;
+const PAD = 9;
+const GAP = 8;
+const BOX_Y = 9;
+const BOX_H = 110;
+const NODE_TOP = 27;
+const NODE_GAP = 5;
+const HEAD = 11;
+const PORT = 4.4;
+const CHAR = 3.9;
+const LOWER_Y = 150;
+
+/** Greedy word wrap, returned as line lengths in characters. */
+function lines(text: string, width: number, max: number): number[] {
+  const out: number[] = [];
+  let line = 0;
+  for (const word of text.split(/\s+/)) {
+    if (line && line + 1 + word.length > width) {
+      out.push(line);
+      line = word.length;
+    } else {
+      line += (line ? 1 : 0) + word.length;
+    }
+  }
+  if (line) out.push(line);
+  return out.slice(0, max);
+}
+
+const domains = (['cpu', 'gpu'] as const)
+  .map((domain) => ({
+    domain,
+    label: t.network[domain],
+    nodes: entries.filter((e) => domainOf(e.data.stack) === domain),
+  }))
+  .filter((box) => box.nodes.length > 0);
+
+const pinned =
+  entries.find((e) => techniqueFor(e.data.slug) === 'xpbd') ??
+  entries.find((e) => techniqueFor(e.data.slug) !== null) ??
+  entries[0];
+
+const boxW = (W - 2 * PAD - GAP * (domains.length - 1)) / domains.length;
+const boxes = domains.map((box, i) => {
+  const x = PAD + i * (boxW + GAP);
+  const n = box.nodes.length;
+  const nodeH = (BOX_Y + BOX_H - 6 - NODE_TOP - NODE_GAP * (n - 1)) / n;
+  const nodeX = x + 14;
+  const nodeW = boxW - 14 - 6;
+  const nodes = box.nodes.map((entry, j) => {
+    const y = NODE_TOP + j * (nodeH + NODE_GAP);
+    const maxLines = Math.max(1, Math.floor((nodeH - HEAD - 5) / 6.5));
+    const bars = lines(entry.data.title, Math.floor((nodeW - 10) / CHAR), maxLines);
+    return { slug: entry.data.slug, y, h: nodeH, bars, active: entry === pinned };
+  });
+  return {
+    ...box,
+    x,
+    busX: x + 7,
+    nodeX,
+    nodeW,
+    nodes,
+    active: nodes.some((node) => node.active),
+  };
+});
+
+const out = { x: PAD, y: LOWER_Y, w: 100, h: 36 };
+const pane = { x: out.x + out.w + GAP, y: LOWER_Y, w: W - PAD - (out.x + out.w + GAP) };
+const paneBars = pinned ? lines(pinned.data.tagline, Math.floor((pane.w - 12) / CHAR), 3) : [];
+const chips: { x: number; y: number; w: number; text: string }[] = [];
+if (pinned) {
+  let cx = pane.x + 6;
+  let cy = pane.y + 16 + paneBars.length * 6.5 + 3;
+  for (const text of pinned.data.stack) {
+    const w = text.length * 3.15 + 6;
+    if (cx + w > pane.x + pane.w - 6) {
+      cx = pane.x + 6;
+      cy += 11;
+    }
+    chips.push({ x: cx, y: cy, w, text });
+    cx += w + 3;
+  }
+}
+const linkY = (chips.at(-1)?.y ?? pane.y + 30) + 19;
+const paneH = linkY + 14 - pane.y;
+
+const BOX_BOTTOM = BOX_Y + BOX_H;
+const wires = boxes.map((box, i) => {
+  const ax = box.busX;
+  const bx = out.x + 22 + i * 44;
+  return {
+    d: `M${ax} ${BOX_BOTTOM} C${ax} ${BOX_BOTTOM + 20} ${bx} ${out.y - 18} ${bx} ${out.y}`,
+    active: box.active,
+  };
+});
+
+const head = (x: number, y: number, w: number) =>
+  `M${x} ${y + HEAD}V${y + 2}a2 2 0 0 1 2-2h${w - 4}a2 2 0 0 1 2 2V${y + HEAD}Z`;
+---
+
+<svg
+  class="card-net"
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+>
+  <rect width={W} height={H} class="cn-ground"></rect>
+  {
+    boxes.map((box) => (
+      <g>
+        <rect x={box.x} y={BOX_Y} width={boxW} height={BOX_H} rx="3" class="cn-box" />
+        <text x={box.x + 14} y={BOX_Y + 11} class="cn-label">
+          {box.label}
+        </text>
+        <line
+          x1={box.busX}
+          x2={box.busX}
+          y1={box.nodes[0].y + HEAD / 2}
+          y2={BOX_BOTTOM}
+          class="cn-bus"
+        />
+        {box.nodes.map((node) => (
+          <g>
+            <rect
+              x={box.nodeX}
+              y={node.y}
+              width={box.nodeW}
+              height={node.h}
+              rx="2"
+              class="cn-node"
+            />
+            <path
+              d={head(box.nodeX, node.y, box.nodeW)}
+              class:list={['cn-head', node.active && 'is-active']}
+            />
+            <line
+              x1={box.nodeX}
+              x2={box.nodeX + box.nodeW}
+              y1={node.y + HEAD}
+              y2={node.y + HEAD}
+              class="cn-rule"
+            />
+            <text x={box.nodeX + 5} y={node.y + 7.7} class="cn-slug">
+              {node.slug}
+            </text>
+            {node.bars.map((chars, k) => (
+              <rect
+                x={box.nodeX + 5}
+                y={node.y + HEAD + 5 + k * 6.5}
+                width={Math.min(chars * CHAR, box.nodeW - 10)}
+                height="2.6"
+                rx="1.3"
+                class="cn-bar"
+              />
+            ))}
+            <rect
+              x={box.busX - PORT / 2}
+              y={node.y + HEAD / 2 - PORT / 2}
+              width={PORT}
+              height={PORT}
+              class:list={['cn-port', node.active && 'is-active']}
+            />
+          </g>
+        ))}
+      </g>
+    ))
+  }
+  {
+    wires.map((wire) =>
+      wire.active ? (
+        <g>
+          <path d={wire.d} class="cn-wire-casing" />
+          <path d={wire.d} class="cn-wire is-active" />
+        </g>
+      ) : (
+        <path d={wire.d} class="cn-wire" />
+      ),
+    )
+  }
+  {
+    boxes.map((box) => (
+      <rect
+        x={box.busX - PORT / 2}
+        y={BOX_BOTTOM - PORT / 2}
+        width={PORT}
+        height={PORT}
+        class="cn-port"
+      />
+    ))
+  }
+  <rect x={out.x} y={out.y} width={out.w} height={out.h} rx="2" class="cn-out"></rect>
+  <line x1={out.x} x2={out.x + out.w} y1={out.y + 13} y2={out.y + 13} class="cn-out-rule"></line>
+  <text x={out.x + 5} y={out.y + 9.6} class="cn-mark">NaN</text>
+  <text x={out.x + 5} y={out.y + 27.5} class="cn-out-title">{t.nav.about}</text>
+  {
+    pinned && (
+      <g>
+        <rect x={pane.x} y={pane.y} width={pane.w} height={paneH} rx="2" class="cn-node" />
+        <text x={pane.x + 6} y={pane.y + 10} class="cn-slug">
+          {pinned.data.slug}
+        </text>
+        {paneBars.map((chars, k) => (
+          <rect
+            x={pane.x + 6}
+            y={pane.y + 16 + k * 6.5}
+            width={Math.min(chars * CHAR, pane.w - 12)}
+            height="2.6"
+            rx="1.3"
+            class="cn-bar is-quiet"
+          />
+        ))}
+        {chips.map((chip) => (
+          <g>
+            <rect x={chip.x} y={chip.y} width={chip.w} height="8" rx="1" class="cn-chip" />
+            <text x={chip.x + 3} y={chip.y + 5.6} class="cn-chip-text">
+              {chip.text}
+            </text>
+          </g>
+        ))}
+        <rect x={pane.x + 6} y={linkY} width="42" height="2.6" rx="1.3" class="cn-bar" />
+        <line
+          x1={pane.x + 6}
+          x2={pane.x + 48}
+          y1={linkY + 5.5}
+          y2={linkY + 5.5}
+          class="cn-underline"
+        />
+      </g>
+    )
+  }
+</svg>

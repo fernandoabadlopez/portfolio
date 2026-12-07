@@ -51,8 +51,6 @@
   },
   "contact": {
     "node": "contact",
-    "inSleeve": "in sleeve",
-    "out": "out",
     "takeOut": "take out",
     "hint": {
       "in": "Click the card to take it out",

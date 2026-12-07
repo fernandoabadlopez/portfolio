@@ -51,8 +51,6 @@
   },
   "contact": {
     "node": "contacto",
-    "inSleeve": "en la funda",
-    "out": "fuera",
     "takeOut": "sacar",
     "hint": {
       "in": "Haz clic en el cromo para sacarlo",

@@ -1,4 +1,5 @@
 ---
+import CardNetwork from './CardNetwork.astro';
 import { ui, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -7,7 +8,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].contact;
-const labels = { in: t.inSleeve, out: t.out };
 ---
 
 <!-- The contact links as a trading card kept in a clear sleeve. Clicking pulls
@@ -34,23 +34,14 @@ const labels = { in: t.inSleeve, out: t.out };
                 type="button"
                 class="card-head"
                 data-card-toggle
-                data-labels={JSON.stringify(labels)}
+                aria-pressed="false"
                 aria-describedby="cardholder-hint"
               >
                 <span class="card-node">{t.node}</span>
-                <span class="card-state" data-card-state>{t.inSleeve}</span>
               </button>
               <div class="card-body">
                 <div class="card-art">
-                  <img
-                    src="/assets/contact/cloth.webp"
-                    alt=""
-                    width="840"
-                    height="588"
-                    loading="lazy"
-                    decoding="async"
-                    draggable="false"
-                  />
+                  <CardNetwork lang={lang} />
                 </div>
                 <p class="card-name">Fernando Abad López</p>
                 <dl class="card-params">
@@ -60,12 +51,22 @@ const labels = { in: t.inSleeve, out: t.out };
                   </div>
                   <div>
                     <dt>GitHub</dt>
-                    <dd><a href="https://github.com/fernandoabadlopez">fernandoabadlopez</a></dd>
+                    <dd>
+                      <a
+                        href="https://github.com/fernandoabadlopez"
+                        target="_blank"
+                        rel="noopener noreferrer">fernandoabadlopez</a
+                      >
+                    </dd>
                   </div>
                   <div>
                     <dt>LinkedIn</dt>
                     <dd>
-                      <a href="https://linkedin.com/in/fernando-abad-engineer">
+                      <a
+                        href="https://linkedin.com/in/fernando-abad-engineer"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         fernando-abad-engineer
                       </a>
                     </dd>
@@ -85,7 +86,7 @@ const labels = { in: t.inSleeve, out: t.out };
         </div>
       </div>
       <div class="sleeve" data-sleeve aria-hidden="true">
-        <span class="sleeve-label">{t.takeOut}</span>
+        <span class="sleeve-band">{t.takeOut}</span>
       </div>
     </div>
   </div>

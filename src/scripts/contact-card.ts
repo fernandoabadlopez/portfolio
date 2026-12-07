@@ -101,20 +101,8 @@ export function initContactCard() {
   const sleeve = root.querySelector<HTMLElement>('[data-sleeve]');
   const shadow = root.querySelector<HTMLElement>('[data-shadow]');
   const toggle = root.querySelector<HTMLButtonElement>('[data-card-toggle]');
-  const stateLabel = root.querySelector<HTMLElement>('[data-card-state]');
   const hint = root.querySelector<HTMLElement>('.cardholder-hint');
-  if (
-    !stage ||
-    !pocket ||
-    !travel ||
-    !tilt ||
-    !spinner ||
-    !sleeve ||
-    !shadow ||
-    !toggle ||
-    !stateLabel ||
-    !hint
-  ) {
+  if (!stage || !pocket || !travel || !tilt || !spinner || !sleeve || !shadow || !toggle || !hint) {
     return;
   }
 
@@ -125,7 +113,6 @@ export function initContactCard() {
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fineQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
   const hints = JSON.parse(hint.dataset.hints ?? '{}') as Record<HintKey, string>;
-  const labels = JSON.parse(toggle.dataset.labels ?? '{}') as Record<State, string>;
 
   let state: State = 'in';
   /** 0 is in the sleeve, 1 is out. */
@@ -364,7 +351,7 @@ export function initContactCard() {
 
   function updateText() {
     root!.dataset.state = state;
-    stateLabel!.textContent = labels[state];
+    toggle!.setAttribute('aria-pressed', String(state === 'out'));
     const suffix = mode === 'touch' ? 'Touch' : mode === 'keys' ? 'Keys' : '';
     const text = hints[`${state}${suffix}` as HintKey];
     if (text && hint!.textContent !== text) hint!.textContent = text;
