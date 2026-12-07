@@ -1,5 +1,4 @@
 ---
-import CardNetwork from './CardNetwork.astro';
 import { ui, type Lang } from '../i18n/utils';
 
 interface Props {
@@ -8,6 +7,11 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = ui[lang].contact;
+
+// The wall behind the portrait: rows of NaN, enough to cover the art window
+// once it is tilted. global.css sets it so that one NaN shows whole.
+const wallRow = Array(10).fill('NaN').join(' ');
+const wallRows = Array.from({ length: 19 }, () => wallRow);
 ---
 
 <!-- The contact links as a trading card kept in a clear sleeve. Clicking pulls
@@ -40,8 +44,18 @@ const t = ui[lang].contact;
                 <span class="card-node">{t.node}</span>
               </button>
               <div class="card-body">
-                <div class="card-art">
-                  <CardNetwork lang={lang} />
+                <div class="card-art" data-art>
+                  <div class="card-wall" aria-hidden="true">
+                    {wallRows.map((row) => <span>{row}</span>)}
+                  </div>
+                  <img
+                    src="/assets/contact/portrait.webp"
+                    width="800"
+                    height="712"
+                    alt={t.portrait}
+                    decoding="async"
+                    draggable="false"
+                  />
                 </div>
                 <p class="card-name">Fernando Abad López</p>
                 <dl class="card-params">

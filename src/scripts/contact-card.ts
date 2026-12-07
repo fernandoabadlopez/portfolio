@@ -102,6 +102,7 @@ export function initContactCard() {
   const shadow = root.querySelector<HTMLElement>('[data-shadow]');
   const toggle = root.querySelector<HTMLButtonElement>('[data-card-toggle]');
   const hint = root.querySelector<HTMLElement>('.cardholder-hint');
+  const art = root.querySelector<HTMLElement>('[data-art]');
   if (!stage || !pocket || !travel || !tilt || !spinner || !sleeve || !shadow || !toggle || !hint) {
     return;
   }
@@ -231,11 +232,27 @@ export function initContactCard() {
     root!.toggleAttribute('data-clear', clear);
   }
 
+  /**
+   * The foil on the art. `angle` is how far the card is turned from square
+   * to the screen, in degrees; the band of light sits further along the
+   * print the more it turns, and grows stronger. `sweep` (0 to 1) carries it
+   * across once on the way out of the sleeve.
+   */
+  function shine(angle: number, sweep = 0) {
+    if (!art) return;
+    const turned = smooth(clamp((Math.abs(angle) - 1) / 9, 0, 1));
+    const swept = sweep > 0 && sweep < 1 ? Math.sin(Math.PI * sweep) : 0;
+    const at = swept > turned ? 112 - 124 * sweep : 50 + angle * 3.4;
+    art.style.setProperty('--foil', `${at.toFixed(1)}%`);
+    art.style.setProperty('--foil-o', Math.max(turned, 0.85 * swept).toFixed(3));
+  }
+
   function render() {
     const needs3d = progress > 0 || spin !== 0 || tiltX !== 0 || tiltY !== 0;
     if (!needs3d) {
       // In the sleeve, at most lifted a little: plain 2D, so the print is crisp.
       setLayer('flat', false);
+      shine(0);
       for (const el of [travel!, spinner!, shadow!]) el.style.transform = '';
       shadow!.style.opacity = '';
       tilt!.style.transform = rise ? `translateY(${rise}px)` : '';
@@ -249,6 +266,12 @@ export function initContactCard() {
       `rotateZ(${at.roll}deg) rotateX(${at.pitch}deg)`;
     tilt!.style.transform = `translateY(${rise}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
     spinner!.style.transform = `rotateY(${spin}deg)`;
+    const e = easeInOut(progress);
+    const facing = ((((spin + 180) % 360) + 360) % 360) - 180;
+    shine(
+      tiltY + 0.5 * facing - 0.4 * tiltX,
+      e > path.split ? (e - path.split) / (1 - path.split) : 0,
+    );
 
     const lifted = path.lift > 0 ? clamp(at.z / path.lift, 0, 1) : 0;
     shadow!.style.opacity = (0.3 * lifted).toFixed(3);
@@ -275,6 +298,7 @@ export function initContactCard() {
     const ty = (cy + at.y - oy) * s + oy - cy;
 
     setLayer('settled', true);
+    shine(0);
     travel!.style.transform = `translate(${tx}px, ${ty}px) rotate(${at.roll}deg) scale(${s})`;
     for (const el of [tilt!, spinner!]) el.style.transform = '';
     shadow!.style.transform = `translate(${at.x + 12}px, ${at.y + 24}px) rotate(${at.roll}deg)`;

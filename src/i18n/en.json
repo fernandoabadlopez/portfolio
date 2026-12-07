@@ -52,6 +52,7 @@
   },
   "contact": {
     "node": "contact",
+    "portrait": "Portrait of Fernando Abad López",
     "hint": {
       "in": "Click the card to take it out",
       "inTouch": "Tap the card to take it out",

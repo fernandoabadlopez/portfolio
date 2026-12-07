@@ -1482,151 +1482,90 @@
     padding: 0.625em 0.625em 0.75em;
   }
 
+  /* The art: the portrait cut out over a wall of NaN in the card's own greys.
+     The wall is type, so it stays on the light side, in Netbox Grey. */
   .card-art {
+    --foil: 50%;
+    position: relative;
     flex: 1 1 0;
     min-height: 0;
     overflow: hidden;
-    background: var(--ground);
-    border: 1px solid var(--rule);
+    background: var(--panel-2);
     border-radius: calc(var(--radius) - 1px);
   }
 
-  /* The art: the home network drawn small (components/CardNetwork.astro).
-     Sizes are in the SVG's units, px of a full-size card. */
-  .card-net {
+  /* Rows of NaN tilted 24 degrees, alternating Node Body and Network Ground,
+     every other row pulled back. The size and offset are set so that one NaN
+     shows whole in front of the face, even with the card in the sleeve. */
+  .card-wall {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-family: var(--font-body);
+    font-size: 1.872em;
+    font-weight: 900;
+    font-stretch: 160%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--panel);
+    transform: translate(calc(-50% - 0.2em), calc(-50% - 0.65em)) rotate(-24deg);
+    user-select: none;
+  }
+
+  .card-wall > span {
+    display: block;
+  }
+
+  .card-wall > span:nth-child(even) {
+    margin-left: -1.3em;
+    color: var(--ground);
+  }
+
+  /* The cutout carries its own soft shadow, baked into the image. */
+  .card-art img {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    object-position: 40% 30%;
+    user-select: none;
+    -webkit-user-drag: none;
   }
 
-  .card-net text {
-    font-family: var(--font-code);
+  /* Foil: while the card in hand turns, a band of light crosses the print and
+     picks out a dot screen in its highlights. contact-card.ts writes where the
+     band is (--foil) and how strong (--foil-o) from the card's angle; square
+     to the screen and still, it is gone. */
+  .cardholder[data-ready] .card-art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, rgb(255 255 255 / 0.75) 0 30%, transparent 42%) 0 0 / 0.2em 0.2em,
+      linear-gradient(
+        110deg,
+        transparent calc(var(--foil) - 18%),
+        rgb(255 255 255 / 0.16) calc(var(--foil) - 6%),
+        rgb(255 255 255 / 0.42) var(--foil),
+        rgb(255 255 255 / 0.16) calc(var(--foil) + 6%),
+        transparent calc(var(--foil) + 18%)
+      );
+    mask-image: linear-gradient(
+      110deg,
+      transparent calc(var(--foil) - 22%),
+      #000 var(--foil),
+      transparent calc(var(--foil) + 22%)
+    );
+    mix-blend-mode: color-dodge;
+    opacity: var(--foil-o, 0);
+    pointer-events: none;
   }
 
-  .cn-ground {
-    fill: var(--ground);
-  }
-
-  .cn-box {
-    fill: var(--panel-2);
-  }
-
-  .cn-label {
-    font-size: 6px;
-    font-weight: 500;
-    fill: var(--ink-2);
-  }
-
-  .cn-bus,
-  .cn-wire {
-    fill: none;
-    stroke: var(--wire);
-    stroke-width: 0.7;
-  }
-
-  .cn-node,
-  .cn-head {
-    fill: var(--panel);
-  }
-
-  .cn-node,
-  .cn-chip {
-    stroke: var(--rule);
-    stroke-width: 0.6;
-  }
-
-  .cn-head.is-active,
-  .cn-port.is-active {
-    fill: var(--accent);
-  }
-
-  .cn-rule {
-    stroke: var(--rule);
-    stroke-width: 0.6;
-  }
-
-  .cn-slug {
-    font-size: 5.6px;
-    fill: var(--ink);
-  }
-
-  .cn-bar {
-    fill: var(--ink);
-  }
-
-  .cn-bar.is-quiet {
-    fill: var(--ink-2);
-  }
-
-  .cn-port {
-    fill: var(--panel);
-    stroke: var(--ink);
-    stroke-width: 0.6;
-  }
-
-  .cn-wire-casing {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2.6;
-  }
-
-  .cn-wire.is-active {
-    stroke: var(--accent);
-    stroke-width: 1.2;
-    stroke-dasharray: 3.2 2.3;
-  }
-
-  .cn-out {
-    fill: var(--ink);
-  }
-
-  .cn-out-rule {
-    stroke: #33383d;
-    stroke-width: 0.6;
-  }
-
-  .card-net .cn-mark,
-  .card-net .cn-out-title {
-    font-family: var(--font-body);
-    fill: var(--ground);
-  }
-
-  .card-net .cn-mark {
-    font-size: 7.5px;
-    font-weight: 900;
-    font-stretch: 160%;
-    letter-spacing: -0.02em;
-  }
-
-  .card-net .cn-out-title {
-    font-size: 8.5px;
-    font-weight: 600;
-  }
-
-  .cn-chip {
-    fill: none;
-  }
-
-  .cn-chip-text {
-    font-size: 4.4px;
-    fill: var(--ink-2);
-  }
-
-  .cn-underline {
-    stroke: var(--ink);
-    stroke-width: 0.6;
-  }
-
-  /* The active wire flows, as it does on the home network. */
-  @media (prefers-reduced-motion: no-preference) {
-    .cn-wire.is-active {
-      animation: cn-flow 700ms linear infinite;
-    }
-  }
-
-  @keyframes cn-flow {
-    to {
-      stroke-dashoffset: -5.5;
+  @media (prefers-reduced-motion: reduce) {
+    .cardholder[data-ready] .card-art::after {
+      display: none;
     }
   }
 
