@@ -29,7 +29,7 @@ Full CPU-to-GPU range: he works across everything between CPU-side physics simul
 
 - Bilingual site (EN default under `/en/`, ES mirror under `/es/`).
 - Home is the work index; case studies are long technical reads (roughly 700-1200 words each) with numbered figures, videos and code.
-- The GPU gallery holds seven techniques from the owner's GPU programming course exercises, each with a looping capture. The Experiments gallery is not yet populated.
+- The GPU gallery holds seven techniques from the owner's GPU programming course exercises, each with a looping capture. The Experiments gallery holds three simulations from his procedural animation course, also with looping captures.
 
 ## Capabilities and Constraints
 
@@ -47,8 +47,9 @@ Full CPU-to-GPU range: he works across everything between CPU-side physics simul
 - Figures can be wired to `/assets/<slug>/...` paths before the files exist; they render as pending until the file is in `public/`.
 - Real media for every case study in `public/assets/<slug>/`: XPBD cloth videos, bloom captures and pipeline diagram, IK validation captures and charts, and procedural-terrain captures.
 - GPU gallery (EN + ES) in `src/content/gpu-techniques/`: environment mapping, shading models, normal and parallax mapping, image-based lighting with spherical harmonics, adaptive tessellation, geometry shader (explosion and impostors), and compute-shader particles. Each has a looping MP4 and a WebP poster in `public/assets/gpu/`. The blurbs describe only what the exercise code does.
+- Experiments gallery (EN + ES) in `src/content/experiments/`: a steering-behaviors flocking race and A*/Dijkstra pathfinding (both p5.js), and tabular Q-learning agents (Python). Each has a looping MP4 and a WebP poster in `public/assets/experiments/`.
 - About page text and contact links (email, GitHub, LinkedIn) in `src/pages/en/about/` and `src/pages/es/sobre-mi/`.
-- Absent, must not be fabricated: the grid-collision case study; experiments gallery entries; testimonials, employers, metrics.
+- Absent, must not be fabricated: the grid-collision case study; testimonials, employers, metrics.
 
 ## Product Principles
 
