@@ -14,12 +14,12 @@ import VisualPlaceholderPair from '../../components/VisualPlaceholderPair.astro'
 <VisualPlaceholder
   kind="hero"
   src="/assets/xpbd/hero.mp4"
-  description="Hero: GIF corto en loop del experimento 3 (esfera rotando + tela enrollándose con fricción). Duración ideal 5-8s, sin audio."
+  description="Experimento 3: la tela cae sobre una esfera que gira y la fricción la arrastra alrededor de la esfera."
 />
 
 ## Contexto
 
-La simulación basada en posiciones (PBD) es una familia de técnicas usadas en motores de física de tela, cuerdas, cuerpos blandos y fluidos. En lugar de calcular fuerzas y acelerar partículas, corrige directamente las posiciones para que cumplan restricciones. Es rápida y estable, y por eso está en motores como Havok Cloth, Nvidia PhysX y Unity Cloth.
+La simulación basada en posiciones (PBD) es una familia de técnicas usadas en motores de física de tela, cuerdas, cuerpos blandos y fluidos. En lugar de calcular fuerzas y acelerar partículas, corrige directamente las posiciones para que cumplan restricciones. Es rápida y estable, y por eso está en motores como Havok Cloth, NVIDIA PhysX y Unity Cloth.
 
 Este proyecto es un simulador de tela construido desde cero sobre PBD, que evolucioné hacia XPBD (2016) al toparme con la limitación más conocida de la formulación clásica: la rigidez del material depende del solver, no solo de sus parámetros.
 
@@ -43,7 +43,7 @@ Cuatro tipos de constraint: distancia (estructural), shear (ángulo entre arista
 
 ## Solver e integración
 
-Solver Gauss-Seidel secuencial, 2 iteraciones por paso, `dt = 20 ms` (60 fps). Integración semi-implícita de Euler: predicción de posición, proyección de restricciones, reconstrucción de velocidad como `v = (x - x_prev) / dt`. Colisiones resueltas por fuerza bruta O(n·m) contra las esferas de la escena.
+Solver Gauss-Seidel secuencial, 50 iteraciones por paso por defecto (ajustables en vivo desde el teclado para comparar PBD y XPBD), con un `dt = 20 ms` fijo por frame. Integración semi-implícita de Euler: predicción de posición, proyección de restricciones, reconstrucción de velocidad como `v = (x - x_prev) / dt`. Colisiones resueltas por fuerza bruta O(n·m) contra las esferas de la escena.
 
 ## Estabilidad bajo tensión: apertura de esquinas
 

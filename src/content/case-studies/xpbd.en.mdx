@@ -14,12 +14,12 @@ import VisualPlaceholderPair from '../../components/VisualPlaceholderPair.astro'
 <VisualPlaceholder
   kind="hero"
   src="/assets/xpbd/hero.mp4"
-  description="Hero: short looping GIF of experiment 3 (rotating sphere + cloth wrapping around with friction). Ideal duration 5-8s, no audio."
+  description="Experiment 3: the cloth falls onto a rotating sphere and friction drags it around the sphere."
 />
 
 ## Context
 
-Position-based simulation (PBD) is a family of techniques used in cloth, rope, soft body, and fluid physics engines. Instead of computing forces and accelerating particles, it directly corrects positions to satisfy constraints. It's fast and stable, which is why it powers engines like Havok Cloth, Nvidia PhysX, and Unity Cloth.
+Position-based simulation (PBD) is a family of techniques used in cloth, rope, soft body, and fluid physics engines. Instead of computing forces and accelerating particles, it directly corrects positions to satisfy constraints. It's fast and stable, which is why it powers engines like Havok Cloth, NVIDIA PhysX, and Unity Cloth.
 
 This project is a cloth simulator built from scratch on PBD, which I evolved into XPBD (2016) after hitting the classic formulation's best-known limitation: material stiffness depends on the solver, not just on its parameters.
 
@@ -39,11 +39,11 @@ I implemented both formulations inside the same `Constraint` class, which let me
 
 ## Implemented constraints
 
-Four constraint types: distance (structural), shear (angle between edges, analytical gradient `(I - vvᵀ)`), triangle bend (vertex-to-midpoint distance, more numerically stable than a dihedral angle), and sphere collision with Coulomb tangential friction and surface velocity from rotation (`ω × r`).
+Four constraint types: distance (structural), shear (angle between edges, analytical gradient `(I - vvᵀ)`), triangle bend (distance from a vertex to the midpoint of the opposite base, more numerically stable than a dihedral angle), and sphere collision with Coulomb tangential friction and surface velocity from rotation (`ω × r`).
 
 ## Solver and integration
 
-Sequential Gauss-Seidel solver, 2 iterations per step, `dt = 20 ms` (60 fps). Semi-implicit Euler integration: position prediction, constraint projection, velocity reconstruction as `v = (x - x_prev) / dt`. Collisions solved by brute force O(n·m) against the scene's spheres.
+Sequential Gauss-Seidel solver, 50 iterations per step by default (adjustable live from the keyboard to compare PBD and XPBD), with a fixed `dt = 20 ms` per frame. Semi-implicit Euler integration: position prediction, constraint projection, velocity reconstruction as `v = (x - x_prev) / dt`. Collisions solved by brute force O(n·m) against the scene's spheres.
 
 ## Stability under tension: opening the corners
 

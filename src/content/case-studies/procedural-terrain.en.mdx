@@ -107,9 +107,9 @@ The last section of the tool scatters instances of a prefab over a target terrai
 
 Triplanar mapping is a texturing technique that solves the classic problem of applying textures to terrains with steep slopes. With normal UVs, the texture stretches on vertical areas because the coordinates are meant for horizontal surfaces. Triplanar projects the texture from three orthogonal directions (X, Y, Z) and blends the results based on the surface normal, eliminating stretching regardless of orientation. It's the foundation of almost any modern game terrain with cliffs or non-flat geometry.
 
-The triplanar shader samples the same texture three times, once per each orthogonal plane (XY, XZ, YZ), using world coordinates as UVs. It then blends the three samples using the surface normal as weight: the axis whose normal component is largest dominates the result.
+The triplanar shader samples the same texture three times, once per orthogonal plane (XY, XZ, YZ), using world coordinates as UVs. It then blends the three samples using the surface normal as weight: the axis whose normal component is largest dominates the result.
 
-On a horizontal surface (normal pointing up), the XZ projection dominates and you see the texture from the Y axis. On a vertical cliff (normal pointing sideways), the lateral projection wins and the texture is projected correctly, without stretching. The transition between projections is continuous because the blending uses the squared components of the normal, which gives a smooth weight with no discontinuities.
+On a horizontal surface (normal pointing up), the XZ projection dominates and you see the texture from the Y axis. On a vertical cliff (normal pointing sideways), the lateral projection wins and the texture is projected correctly, without stretching. The transition between projections is continuous because the weights are the absolute components of the normal raised to a `BlendFactor` exponent and normalised to add up to 1. The higher the exponent, the narrower the band where two projections mix; the terrain material uses about 10.
 
 <VisualPlaceholder
   kind="hero"
@@ -128,9 +128,9 @@ On a horizontal surface (normal pointing up), the XZ projection dominates and yo
 
 ## Snow accumulation by surface orientation
 
-Snow doesn't cover the entire terrain uniformly. In reality it accumulates on horizontal surfaces and barely appears on vertical ones. The shader replicates this by using the Y component of the normal as a mask: surfaces with a normal pointing upward receive snow, sideways surfaces don't.
+Snow doesn't cover the entire terrain uniformly. In reality it accumulates on horizontal surfaces and barely appears on vertical ones. The shader replicates this with two masks multiplied together. The first uses the Y component of the normal: surfaces facing up receive snow, sideways ones don't. The second is altitude: snow only appears above a snow line (`SnowAltitude`) broken up by noise, and fades in over `SnowBlendRange`.
 
-The result is that snow appears on peaks and flatlands, respects cliffs by leaving them with their original rock texture, and creates natural transitions on intermediate slopes. No extra geometry, no manually painted masks.
+The result is that snow appears on peaks and high flat ground, respects cliffs by leaving them with their original rock texture, and creates natural transitions on intermediate slopes. No extra geometry, no manually painted masks.
 
 <VisualPlaceholder
   kind="inline"
@@ -142,7 +142,7 @@ The result is that snow appears on peaks and flatlands, respects cliffs by leavi
 
 The shader exposes a `_SnowStrenght` parameter that controls how much snow there is in the scene. The `FPSController` in C# adjusts it with the keys `X` (more snow) and `Z` (less), and the change is reflected immediately on the terrain material. `_MaxThickness` is also adjusted, controlling the physical vertex displacement, so raising snow amount doesn't just change color — the actual geometry grows upward.
 
-This is implemented in `SnowVertexDisplacement`, a shader that displaces the terrain mesh vertices upward according to the `_MaxThickness` value, attenuated by the same surface orientation mask. Snow gains physical volume, not just a texture change.
+This is implemented in `SnowVertexDisplacement`, a shader that pushes the terrain mesh vertices out along their normal by up to `_MaxThickness`, attenuated by the same orientation and altitude masks. Snow gains physical volume, not just a texture change.
 
 <VisualPlaceholder
   kind="inline"
@@ -191,7 +191,7 @@ In the fragment stage, a Voronoi node tiled 10 by 10, with a cell density of 3 a
 
 ## Rest of the scene
 
-- **Tree with wind**: shader (this one in Shader Graph) that simulates leaf deformation from wind, using temporal noise.
+- **Tree with wind**: shader (also in Shader Graph) that simulates leaf deformation from wind with a sine wave over time.
 
 Everything integrates into a playable scene with a custom FPS controller (`FPSController`, `MouseLookFPS`), where you can move, shoot, and modify the terrain in real time.
 
