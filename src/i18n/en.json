@@ -47,5 +47,19 @@
   },
   "gallery": {
     "empty": "0 nodes"
+  },
+  "contact": {
+    "node": "contact",
+    "inSleeve": "in sleeve",
+    "out": "out",
+    "role": "Real-time simulation and 3D graphics engineer.",
+    "hint": {
+      "in": "Click the card to take it out",
+      "inTouch": "Tap the card to take it out",
+      "inKeys": "Enter takes the card out",
+      "out": "Drag to turn it over · click to put it back",
+      "outTouch": "Drag to turn it over · tap to put it back",
+      "outKeys": "← → turn it over · Enter puts it back"
+    }
   }
 }

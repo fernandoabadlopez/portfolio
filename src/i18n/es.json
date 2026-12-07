@@ -47,5 +47,19 @@
   },
   "gallery": {
     "empty": "0 nodos"
+  },
+  "contact": {
+    "node": "contacto",
+    "inSleeve": "en la funda",
+    "out": "fuera",
+    "role": "Ingeniero de simulación y gráficos 3D en tiempo real.",
+    "hint": {
+      "in": "Haz clic en el cromo para sacarlo",
+      "inTouch": "Toca el cromo para sacarlo",
+      "inKeys": "Intro saca el cromo",
+      "out": "Arrastra para girarlo · clic para guardarlo",
+      "outTouch": "Arrastra para girarlo · toca para guardarlo",
+      "outKeys": "← → lo giran · Intro lo guarda"
+    }
   }
 }

@@ -1226,10 +1226,399 @@
     letter-spacing: -0.02em;
   }
 
-  .contact-list a {
+  /* --- Contact card ------------------------------------------------------
+     A trading card kept in a clear sleeve on a netbox-grey tray. The card
+     and sleeve are sized in em from --card-w, so the print scales as one
+     object. Transforms are written by scripts/contact-card.ts; at rest there
+     are none and the card is flat, crisp text. */
+
+  .cardholder {
+    --card-w: clamp(14rem, 70vw, 18.5rem);
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--panel-2);
+    border-radius: var(--radius);
+  }
+
+  .cardholder-stage {
+    position: relative;
+    padding: 2.25rem 2rem 1.25rem;
+    perspective: 1400px;
+    perspective-origin: 50% 40%;
+  }
+
+  .pocket {
+    position: relative;
+    width: 19.5em;
+    padding: 0 0.5em 0.5em;
+    font-size: calc(var(--card-w) / 18.5);
+    line-height: 1.4;
+    transform-style: preserve-3d;
+  }
+
+  .card-travel,
+  .card-tilt,
+  .card-spin {
+    transform-style: preserve-3d;
+  }
+
+  .card-travel {
+    position: relative;
+    width: 18.5em;
+    height: 25.9em;
+  }
+
+  .card-tilt,
+  .card-spin {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cardholder[data-ready] .card-travel,
+  .cardholder[data-ready] .sleeve {
+    cursor: pointer;
+  }
+
+  .cardholder[data-state='out'] .card-travel {
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .cardholder[data-dragging] .card-travel {
+    cursor: grabbing;
+  }
+
+  /* Dragging turns the card, so its print can't be selected, except the
+     addresses, which people copy. */
+  .cardholder[data-ready] .card-travel {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .cardholder[data-ready] .card-params dd {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .card-art img {
+    -webkit-user-drag: none;
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .card-front {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+
+  .card-back {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    background: var(--ink);
+    color: var(--viewer-ink);
+    transform: rotateY(180deg) translateZ(0.09em);
+  }
+
+  .cardholder[data-3d] .card-front {
+    transform: translateZ(0.09em);
+  }
+
+  /* Flat at rest: only the face is drawn, so nothing gets composited. */
+  .cardholder:not([data-3d]) .card-back,
+  .cardholder:not([data-3d]) .card-edge {
+    visibility: hidden;
+  }
+
+  /* Out and still, the card is drawn in 2D, so the sleeve no longer sorts
+     behind it by depth; stacking order does it instead. */
+  .cardholder[data-settled] .pocket {
+    transform-style: flat;
+  }
+
+  .cardholder[data-settled] .card-travel {
+    z-index: 2;
+  }
+
+  .cardholder[data-settled] .sleeve {
+    z-index: 1;
+  }
+
+  /* The card's thickness, seen only when it turns or tilts. */
+  .card-edge {
+    position: absolute;
+    background: #cbd0d5;
+  }
+
+  .card-edge-l,
+  .card-edge-r {
+    top: 0.25em;
+    bottom: 0.25em;
+    width: 0.18em;
+    transform: rotateY(90deg);
+  }
+
+  .card-edge-l {
+    left: -0.09em;
+  }
+
+  .card-edge-r {
+    right: -0.09em;
+  }
+
+  .card-edge-t,
+  .card-edge-b {
+    left: 0.25em;
+    right: 0.25em;
+    height: 0.18em;
+    transform: rotateX(90deg);
+  }
+
+  .card-edge-t {
+    top: -0.09em;
+  }
+
+  .card-edge-b {
+    bottom: -0.09em;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5em;
+    width: 100%;
+    padding: 0.45em 0.8em;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-family: var(--font-code);
+    font-size: 0.75em;
+    line-height: 1.5;
+    text-align: left;
+    cursor: inherit;
+    transition: background-color 150ms ease;
+  }
+
+  .card-node {
+    font-weight: 500;
+  }
+
+  .card-state {
+    font-size: 0.9167em;
+  }
+
+  .cardholder[data-state='out'] .card-head {
+    background: var(--accent);
+  }
+
+  .card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0.625em 0.625em 0.75em;
+  }
+
+  .card-art {
+    aspect-ratio: 10 / 7;
+    overflow: hidden;
+    background: var(--viewer-ground);
+    border-radius: calc(var(--radius) - 1px);
+  }
+
+  .card-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-name {
+    margin-top: 0.55em;
+    font-size: 1.3125em;
+    font-weight: 760;
+    font-stretch: 110%;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .card-role {
+    margin-top: 0.4em;
+    font-size: 0.8125em;
+    line-height: 1.4;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .card-params {
+    display: grid;
+    gap: 0.3em;
+    margin-top: auto;
+    padding-top: 0.65em;
+    border-top: 1px solid var(--rule);
+    font-size: 0.8125em;
+  }
+
+  .card-params > div {
+    display: grid;
+    grid-template-columns: 5.4em minmax(0, 1fr);
+    gap: 0.5em;
+    align-items: baseline;
+  }
+
+  .card-params dt {
+    font-family: var(--font-code);
+    font-size: 0.846em;
+    color: var(--ink-2);
+  }
+
+  .card-params dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .card-params a {
     text-decoration-line: underline;
     text-decoration-color: var(--wire);
     text-underline-offset: 0.22em;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .card-back::before {
+    content: '';
+    position: absolute;
+    inset: 0.625em;
+    border: 1px solid #33383d;
+    border-radius: calc(var(--radius) - 1px);
+  }
+
+  .card-mark {
+    font-size: 4.5em;
+    font-weight: 900;
+    font-stretch: 160%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .card-expansion {
+    margin-top: 1em;
+    font-family: var(--font-code);
+    font-size: 0.8125em;
+    color: var(--viewer-ink-2);
+  }
+
+  /* The clear sleeve: a tinted film with two sheen bands, a welded seam and
+     a thumb notch at the mouth. It holds the lower 44% of the card. */
+  .sleeve {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(25.9em * 0.44 + 0.5em);
+    border: 1px solid rgb(16 18 20 / 0.18);
+    border-top-color: rgb(255 255 255 / 0.85);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(
+        circle at 50% 0,
+        transparent 1em,
+        rgb(16 18 20 / 0.22) 1em calc(1em + 1px),
+        transparent calc(1em + 1.5px)
+      ),
+      linear-gradient(
+        104deg,
+        transparent 22%,
+        rgb(255 255 255 / 0.34) 30%,
+        transparent 40% 58%,
+        rgb(255 255 255 / 0.22) 64%,
+        transparent 70%
+      ),
+      rgb(241 243 244 / 0.3);
+    -webkit-mask: radial-gradient(circle at 50% 0, transparent 1em, #000 calc(1em + 0.5px));
+    mask: radial-gradient(circle at 50% 0, transparent 1em, #000 calc(1em + 0.5px));
+  }
+
+  .sleeve::after {
+    content: '';
+    position: absolute;
+    inset: 0 0.3em 0.3em;
+    border: 1px solid rgb(16 18 20 / 0.09);
+    border-top: 0;
+    border-radius: 0 0 2px 2px;
+  }
+
+  /* Without the script the card stays in the sleeve and its links work. */
+  .cardholder:not([data-ready]) .sleeve {
+    pointer-events: none;
+  }
+
+  .card-shadow {
+    position: absolute;
+    top: 0;
+    left: 0.5em;
+    width: 18.5em;
+    height: 25.9em;
+    border-radius: var(--radius);
+    background: rgb(16 18 20 / 0.55);
+    filter: blur(14px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Never widens the holder; it wraps inside it and keeps two lines of room,
+     so the holder doesn't change size when the hint does. */
+  .cardholder-hint {
+    width: 0;
+    min-width: 100%;
+    min-height: 3.125rem;
+    padding: 0 2rem 1rem;
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .cardholder:not([data-ready]) .cardholder-hint {
+    visibility: hidden;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card-params a:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (max-width: 639.98px) {
+    .cardholder {
+      width: auto;
+    }
+
+    .cardholder-stage {
+      padding: 2rem 1rem 1rem;
+    }
+
+    .pocket {
+      margin-inline: auto;
+    }
+
+    .cardholder-hint {
+      padding-inline: 1rem;
+      text-align: center;
+    }
   }
 
   .pending-node {

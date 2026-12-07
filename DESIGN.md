@@ -157,7 +157,7 @@ Density is medium. Nodes are compact, with a mono header strip and a proportiona
 There is one theme: a light ground with dark viewer frames. There is no dark mode and no toggle. The system rejects both the name-hero-over-project-card-grid layout and the near-black neon developer portfolio.
 
 **Key Characteristics:**
-- Cool grey tonal layering (ground, netbox, node body) with hairline rules and no shadows.
+- Cool grey tonal layering (ground, netbox, node body) with hairline rules and no shadows. The contact card lifted out of its sleeve is the one exception.
 - One chartreuse signal for the active path: the flowing wire, the selected node header and its port, the current rail section, and text selection.
 - Wide, heavy Martian Grotesk for display. Martian Mono only for things a tool would print.
 - A single 4px corner radius on every surface. Ports and rail markers are square 7px nodes.
@@ -234,6 +234,8 @@ The system is flat, with no box-shadows anywhere. Depth comes from three tonal l
 ### Named Rules
 **The Hairline, Not Shadow Rule.** Separate with a 1px Hairline or a tonal step, never with a shadow. Hover and focus change stroke colour, never elevation.
 
+**The Object Exception.** The contact card is a physical object in 3D, not UI chrome. When it is lifted out of its sleeve it casts a soft shadow (ink at 55%, 14px blur, up to 0.3 opacity, offset down and right) on whatever is beneath it. No other element gets a shadow.
+
 ## Shapes
 
 One gentle radius (4px) covers nodes, boxes, frames, panes, tokens, the switch and the language control. Inline code uses 3px, and the node header and hatched pending body inset theirs by 1px so they sit flush inside their parent. Ports, bus terminals and rail markers are square 7px nodes with a 1px stroke. Wires are cubic beziers, 1.5px at rest and 2px with 7/5 dashes over a 4.5px ink casing when active. Pending media is hatched at 135° in Hairline (1px lines every 11px) over Node Body. Lists use square markers.
@@ -279,6 +281,16 @@ A Node Body pane with a hairline border and 0.875rem padding. It holds the mono 
 ### Figures
 A mono figure bar printing `FIG major.minor` from CSS counters. Below it sits a dark 4px box holding video or image at cover fit. Without an asset, the box becomes the hatched pending body: a node still cooking. A Node Body plate (hairline border, 4px radius) is centred in it. The plate prints "in progress" / "en proceso" in mono at 0.75rem / 500, after a 56px wire between two square 7px ports. The figure's description is not shown while it cooks. It only becomes the asset's alt text. Looping videos play only while on screen and never autoplay under reduced motion.
 
+### Contact Card
+On About, the contact links are printed on a trading card kept in a clear sleeve, inside a Netbox Grey holder that fits the sleeve.
+- **Front:** A node in card proportions (5:7, sized in em from `--card-w`, 18.5rem at most). It has a mono header strip ("contact" and a printed state, "in sleeve" or "out") and a dark viewer window with a still of the home cloth. Below are the name in the Title style, the role line in Ink Quiet, and a parameter list with mono labels and underlined links.
+- **Back:** An ink face with a 1px inset frame, the NaN mark at 4.5em in the Brand style, and "Not a Number" in mono Viewer Ink Quiet.
+- **Sleeve:** A tinted film over the lower 44% of the card, with two white sheen bands, a white top edge, a faint welded seam and a thumb notch at the mouth. The card's edges are 0.18em thick, seen only when it turns.
+- **States:** In the sleeve, the header is plain. Out, it fills with Chartreuse Signal, because the card in hand is the live item. A mono hint under the sleeve names the action for mouse, touch or keyboard.
+- **Interaction:** A click or tap lifts the card straight out of the sleeve, then carries it on an arc beside the holder, or in front of the sleeve when there is no room. Out of the sleeve, it tilts towards the pointer and turns over when dragged sideways (← → on the keyboard). Another click puts it back, and a click mid-flight reverses it. The addresses stay selectable. Tabbing onto a link takes the card out.
+- **Rendering:** 3D transforms are used only while something moves. At rest the card is plain 2D. Out and still, it gets an equivalent 2D transform, so the text stays crisp.
+- **Without script:** The card stays in the sleeve and its links work through it.
+
 ### Code
 Inline code is a Node Body chip with a hairline border and 3px radius at 0.84em. Code blocks are dark viewer-ground panels at 0.8125rem / 1.65 that span both body tracks.
 
@@ -288,6 +300,7 @@ Inline code is a Node Body chip with a hairline border and 3px radius at 0.84em.
 - **Active wire flow:** After the entrance, the active wire's dashes flow continuously (700ms linear loop). This only runs when motion is allowed.
 - **Cooking plate:** A pending figure's small wire flows on the same 700ms loop, only while the figure is on screen and motion is allowed. Nothing else in the plate moves.
 - **Figure reveal:** Behind `@supports (animation-timeline: view())`, figure boxes unclip from a 10% top inset and 0.4 opacity across the first 55% of their view entry.
+- **Contact card:** The card travels for 900ms with an ease-in-out cubic. It rises straight out until its bottom edge clears the sleeve, then arcs into place, leaning back up to 9° on the way. On fine pointers it rises 0.55em while hovered in the sleeve. Tilt follows the pointer (up to 8° and 10°), and turning snaps to the nearest face on a spring. Under reduced motion it jumps between places, never tilts, and turns without easing.
 - **Navigation:** The node name morphs into the case study's "Node" parameter via a shared view-transition name. The header does not animate.
 - Content is always visible without motion. Every animation here is additive.
 

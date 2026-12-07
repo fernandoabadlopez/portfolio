@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ContactCard from '../../../components/ContactCard.astro';
 ---
 
 <BaseLayout title="About | Fernando Abad López" lang="en">
@@ -32,26 +33,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 
     <section class="contact" aria-labelledby="contact">
       <h2 id="contact" class="contact-title">Contact</h2>
-      <dl class="params-list contact-list">
-        <div>
-          <dt>Email</dt>
-          <dd><a href="mailto:nando.al2000@gmail.com">nando.al2000@gmail.com</a></dd>
-        </div>
-        <div>
-          <dt>GitHub</dt>
-          <dd>
-            <a href="https://github.com/fernandoabadlopez">github.com/fernandoabadlopez</a>
-          </dd>
-        </div>
-        <div>
-          <dt>LinkedIn</dt>
-          <dd>
-            <a href="https://linkedin.com/in/fernando-abad-engineer">
-              linkedin.com/in/fernando-abad-engineer
-            </a>
-          </dd>
-        </div>
-      </dl>
+      <ContactCard lang="en" />
     </section>
   </article>
 </BaseLayout>

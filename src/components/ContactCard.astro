@@ -1,0 +1,92 @@
+---
+import { ui, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].contact;
+const labels = { in: t.inSleeve, out: t.out };
+---
+
+<!-- The contact links as a trading card kept in a clear sleeve. Clicking pulls
+     it out; out of the sleeve it can be turned over to show its back, and
+     another click puts it back. Without JavaScript the card stays in the sleeve
+     and its links work through it. -->
+<div class="cardholder" data-cardholder data-state="in">
+  <div class="cardholder-stage" data-stage>
+    <div class="pocket" data-pocket>
+      <div class="card-shadow" data-shadow aria-hidden="true"></div>
+      <div class="card-travel" data-travel>
+        <div class="card-tilt" data-tilt>
+          <div class="card-spin" data-spin>
+            <div class="card-face card-front">
+              <button
+                type="button"
+                class="card-head"
+                data-card-toggle
+                data-labels={JSON.stringify(labels)}
+                aria-describedby="cardholder-hint"
+              >
+                <span class="card-node">{t.node}</span>
+                <span class="card-state" data-card-state>{t.inSleeve}</span>
+              </button>
+              <div class="card-body">
+                <div class="card-art">
+                  <img
+                    src="/assets/contact/cloth.webp"
+                    alt=""
+                    width="840"
+                    height="588"
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  />
+                </div>
+                <p class="card-name">Fernando Abad López</p>
+                <p class="card-role">{t.role}</p>
+                <dl class="card-params">
+                  <div>
+                    <dt>Email</dt>
+                    <dd><a href="mailto:nando.al2000@gmail.com">nando.al2000@gmail.com</a></dd>
+                  </div>
+                  <div>
+                    <dt>GitHub</dt>
+                    <dd><a href="https://github.com/fernandoabadlopez">fernandoabadlopez</a></dd>
+                  </div>
+                  <div>
+                    <dt>LinkedIn</dt>
+                    <dd>
+                      <a href="https://linkedin.com/in/fernando-abad-engineer">
+                        fernando-abad-engineer
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <div class="card-face card-back">
+              <p class="card-mark">NaN</p>
+              <p class="card-expansion">Not a Number</p>
+            </div>
+            <span class="card-edge card-edge-l" aria-hidden="true"></span>
+            <span class="card-edge card-edge-r" aria-hidden="true"></span>
+            <span class="card-edge card-edge-t" aria-hidden="true"></span>
+            <span class="card-edge card-edge-b" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <div class="sleeve" data-sleeve aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="cardholder-hint" id="cardholder-hint" data-hints={JSON.stringify(t.hint)}>
+    {t.hint.in}
+  </p>
+</div>
+
+<script>
+  import { initContactCard } from '../scripts/contact-card';
+
+  document.addEventListener('astro:page-load', initContactCard);
+</script>
