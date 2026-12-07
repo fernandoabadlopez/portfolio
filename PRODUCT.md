@@ -29,7 +29,7 @@ Full CPU-to-GPU range: he works across everything between CPU-side physics simul
 
 - Bilingual site (EN default under `/en/`, ES mirror under `/es/`).
 - Home is the work index; case studies are long technical reads (roughly 700-1200 words each) with numbered figures, videos and code.
-- Experiments and GPU galleries are not yet populated.
+- The GPU gallery holds seven techniques from the owner's GPU programming course exercises, each with a looping capture. The Experiments gallery is not yet populated.
 
 ## Capabilities and Constraints
 
@@ -45,9 +45,10 @@ Full CPU-to-GPU range: he works across everything between CPU-side physics simul
 
 - Case studies (EN + ES): bloom, xpbd, ik-validation, procedural-terrain in `src/content/case-studies/`. Grid-collision is planned but absent. Procedural-terrain covers the whole Unity terrain project: editor tool (Midpoint, Diamond-Square, hybrid multifractal FBM), thermal erosion, object spawning, triplanar and snow shaders with impact bounce, and the water shader.
 - Figures can be wired to `/assets/<slug>/...` paths before the files exist; they render as pending until the file is in `public/`.
-- Real media: five XPBD cloth simulation videos in `public/assets/xpbd/` (hero, corners-wide, corners-close, sphere-drape, center-bounce).
+- Real media for every case study in `public/assets/<slug>/`: XPBD cloth videos, bloom captures and pipeline diagram, IK validation captures and charts, and procedural-terrain captures.
+- GPU gallery (EN + ES) in `src/content/gpu-techniques/`: environment mapping, shading models, normal and parallax mapping, image-based lighting with spherical harmonics, adaptive tessellation, geometry shader (explosion and impostors), and compute-shader particles. Each has a looping MP4 and a WebP poster in `public/assets/gpu/`. The blurbs describe only what the exercise code does.
 - About page text and contact links (email, GitHub, LinkedIn) in `src/pages/en/about/` and `src/pages/es/sobre-mi/`.
-- Absent, must not be fabricated: media for bloom, ik-validation and procedural-terrain (placeholders); experiments and GPU gallery entries; testimonials, employers, metrics.
+- Absent, must not be fabricated: the grid-collision case study; experiments gallery entries; testimonials, employers, metrics.
 
 ## Product Principles
 

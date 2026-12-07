@@ -224,6 +224,10 @@ The page sits in a centred shell (90rem max) with a fluid gutter (clamp 1–2.5r
 
 **Case study.** The body is a two-track grid: prose at `min(68ch, 100%)` plus trailing space, capped at 64rem. Figures, code blocks and full-width elements span both tracks. Figure boxes use 16:9 for hero figures and 4:3 for inline and gallery figures.
 
+**Gallery.** One netbox under the page title holds the whole gallery. Its mono label prints the count ("7 nodes"), and every entry hangs off the bus as a gallery node. From 900px the capture and the text sit side by side at 3fr/2fr, with the text at least 17rem wide. Below 900px they stack, capture first.
+
+**About.** Two boxes, like the home network's two. The text sits in a Netbox Grey box on the left, as wide as its reading measure plus padding. The contact card's holder sits on the right. They are side by side from 960px and stack below it.
+
 ### Named Rules
 **The Wires Only Where They Land Rule.** Draw SVG wires only when the output node sits below the graph. Wherever it follows the viewer, each box keeps its own bus lane instead.
 
@@ -280,6 +284,12 @@ A Node Body pane with a hairline border and 0.875rem padding. It holds the mono 
 
 ### Figures
 A mono figure bar printing `FIG major.minor` from CSS counters. Below it sits a dark 4px box holding video or image at cover fit. Without an asset, the box becomes the hatched pending body: a node still cooking. A Node Body plate (hairline border, 4px radius) is centred in it. The plate prints "in progress" / "en proceso" in mono at 0.75rem / 500, after a 56px wire between two square 7px ports. The figure's description is not shown while it cooks. It only becomes the asset's alt text. Looping videos play only while on screen and never autoplay under reduced motion.
+
+### Gallery Node
+A node that shows a technique instead of linking to one. It has the same border and mono header strip (slug only, no state) but no hover, press or active state.
+- **Body:** A grid with 0.625rem padding. It holds a dark viewer box with the looping capture, then the title in the Title style, the blurb in Ink Quiet at 1.6 line height (56ch at most) and the stack chips.
+- **Capture:** A muted MP4 with a WebP poster. Nothing loads until the node nears the screen, it plays only while on screen, and under reduced motion the poster stays with native controls. A dark key chip burned into the capture names the program's current mode in mono, after a chartreuse square (`[R] refraction`).
+- **Missing media:** An entry without its file shows the pending plate from Figures. An empty gallery is a single pending node.
 
 ### Contact Card
 On About, the contact links are printed on a trading card kept in a clear sleeve, inside a Netbox Grey holder that fits the sleeve.

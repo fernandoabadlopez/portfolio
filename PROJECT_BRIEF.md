@@ -44,7 +44,7 @@ Contact is a section inside About, not a separate page.
 Content lives in `src/content/`. Three collections:
 - case-studies (5 entries × 2 languages = 10 files)
 - experiments (5 entries × 2 languages = 10 files)
-- gpu-techniques (4 entries × 2 languages = 8 files)
+- gpu-techniques (7 entries × 2 languages = 14 files)
 
 Each entry is an `.mdx` file loaded by the glob loader from `src/content/<collection>/**/*.mdx`.
 The canonical schema lives in `src/content/config.ts`; this section mirrors it.
@@ -66,6 +66,8 @@ experiments and gpu-techniques frontmatter:
 - lang             "en" | "es"
 - slug             string
 - gifPlaceholder   boolean (default true)
+
+Gallery media is a looping, muted MP4 with a WebP poster, not a GIF: `/assets/gpu/<slug>.mp4` and `<slug>.webp` for gpu-techniques. `gifPlaceholder` keeps its original name and means the entry has no media yet.
 
 Case study bodies follow this structure: Context, Overview, then 3-6 technical sections chosen per project, ending in Links.
 
