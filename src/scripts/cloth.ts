@@ -40,11 +40,19 @@ const ROWS = 16;
 const SPACING = 1 / (COLS - 1);
 const N = COLS * ROWS;
 const FRAME_DT = 1 / 60;
-const SUBSTEPS = 20;
+// Two Gauss-Seidel sweeps per substep. With a single sweep the stiff bending
+// constraints, compressed where the top edge gathers at the pins, fought the
+// structural ones and the cloth shivered there. Same 20 sweeps per frame.
+const SUBSTEPS = 10;
+const ITERATIONS = 2;
 const GRAVITY = -9.81;
 
 /** Solver settings, exposed so the viewer can print what it actually runs. */
-export const SOLVER = { substeps: SUBSTEPS, iterations: 1, dtMs: FRAME_DT * 1000 } as const;
+export const SOLVER = {
+  substeps: SUBSTEPS,
+  iterations: ITERATIONS,
+  dtMs: FRAME_DT * 1000,
+} as const;
 // Two top corners, pulled inward after rest lengths are measured so the cloth
 // hangs with slack and folds instead of a flat curtain.
 const PINS = [0, COLS - 1];
@@ -127,6 +135,7 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
 
   const constraintCount = kinds.length;
   const restLength = new Float32Array(constraintCount);
+  const lambda = new Float32Array(constraintCount);
   for (let c = 0; c < constraintCount; c++) {
     const a = pairs[c * 2] * 3;
     const b = pairs[c * 2 + 1] * 3;
@@ -158,32 +167,38 @@ export function mountCloth(canvas: HTMLCanvasElement, options: ClothOptions): Cl
       pos[o + 2] += vel[o + 2] * h;
     }
 
-    // XPBD distance projection. One iteration per substep, so the Lagrange
-    // multiplier starts at zero: delta lambda = -C / (w_a + w_b + alpha / h^2).
+    // XPBD distance projection. The Lagrange multiplier accumulates over the
+    // iterations of a substep: delta lambda = (-C - alpha~ * lambda) / (w + alpha~),
+    // with alpha~ = alpha / h^2.
     const h2 = h * h;
-    for (let c = 0; c < constraintCount; c++) {
-      const ia = pairs[c * 2];
-      const ib = pairs[c * 2 + 1];
-      const wa = invMass[ia];
-      const wb = invMass[ib];
-      const w = wa + wb;
-      if (w === 0) continue;
-      const a = ia * 3;
-      const b = ib * 3;
-      const dx = pos[b] - pos[a];
-      const dy = pos[b + 1] - pos[a + 1];
-      const dz = pos[b + 2] - pos[a + 2];
-      const len = Math.hypot(dx, dy, dz);
-      if (len < 1e-9) continue;
-      const C = len - restLength[c];
-      const dLambda = -C / (w + COMPLIANCE[kinds[c]] / h2);
-      const s = dLambda / len;
-      pos[a] -= wa * s * dx;
-      pos[a + 1] -= wa * s * dy;
-      pos[a + 2] -= wa * s * dz;
-      pos[b] += wb * s * dx;
-      pos[b + 1] += wb * s * dy;
-      pos[b + 2] += wb * s * dz;
+    lambda.fill(0);
+    for (let it = 0; it < ITERATIONS; it++) {
+      for (let c = 0; c < constraintCount; c++) {
+        const ia = pairs[c * 2];
+        const ib = pairs[c * 2 + 1];
+        const wa = invMass[ia];
+        const wb = invMass[ib];
+        const w = wa + wb;
+        if (w === 0) continue;
+        const a = ia * 3;
+        const b = ib * 3;
+        const dx = pos[b] - pos[a];
+        const dy = pos[b + 1] - pos[a + 1];
+        const dz = pos[b + 2] - pos[a + 2];
+        const len = Math.hypot(dx, dy, dz);
+        if (len < 1e-9) continue;
+        const C = len - restLength[c];
+        const alpha = COMPLIANCE[kinds[c]] / h2;
+        const dLambda = (-C - alpha * lambda[c]) / (w + alpha);
+        lambda[c] += dLambda;
+        const s = dLambda / len;
+        pos[a] -= wa * s * dx;
+        pos[a + 1] -= wa * s * dy;
+        pos[a + 2] -= wa * s * dz;
+        pos[b] += wb * s * dx;
+        pos[b + 1] += wb * s * dy;
+        pos[b + 2] += wb * s * dz;
+      }
     }
 
     // Pointer attachment as a zero-rest-length XPBD constraint to the target.

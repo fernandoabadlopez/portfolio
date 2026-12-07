@@ -16,7 +16,7 @@
     "canvas": "Live XPBD cloth simulation. Drag to pull it.",
     "note": "Every technique is drawn on the same live XPBD cloth, as an illustration. It is not output from the projects.",
     "open": "Open case study",
-    "solver": "{substeps} substeps, 1 iteration, dt {dt} ms",
+    "solver": "{substeps} substeps, {iterations} iterations, dt {dt} ms",
     "switch": {
       "xpbd": "strain",
       "snow": "snow",

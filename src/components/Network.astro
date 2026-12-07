@@ -37,6 +37,7 @@ const pinned = withTechnique.find((n) => n.technique === 'xpbd') ?? withTechniqu
 const labels = JSON.stringify({ modes: t.modes, stats: t.stats });
 const solver = t.solver
   .replace('{substeps}', String(SOLVER.substeps))
+  .replace('{iterations}', String(SOLVER.iterations))
   .replace('{dt}', SOLVER.dtMs.toFixed(1));
 ---
 

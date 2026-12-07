@@ -16,7 +16,7 @@
     "canvas": "Simulación de tela XPBD en vivo. Arrástrala para estirarla.",
     "note": "Todas las técnicas se dibujan sobre la misma tela XPBD en vivo, a modo de ilustración. No es el resultado de los proyectos.",
     "open": "Abrir caso de estudio",
-    "solver": "{substeps} substeps, 1 iteración, dt {dt} ms",
+    "solver": "{substeps} substeps, {iterations} iteraciones, dt {dt} ms",
     "switch": {
       "xpbd": "tensión",
       "snow": "nieve",
