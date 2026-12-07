@@ -9,10 +9,12 @@ heroPlaceholder: true
 ---
 
 import VisualPlaceholder from '../../components/VisualPlaceholder.astro';
+import VisualAside from '../../components/VisualAside.astro';
 
 <VisualPlaceholder
   kind="hero"
-  description="Hero: el vídeo silencioso de 1 minuto ya existente, mostrando el add-on funcionando. En loop, autoplay silencioso."
+  src="/assets/ik-validation/hero.mp4"
+  description="El panel del add-on usado en Blender: alinea los dos esqueletos, crea los empties de muñeca, colorea los esqueletos y añade las tres restricciones Copy Location, y después reproduce la toma con el MoCap en azul y el IK en rojo."
 />
 
 ## Contexto
@@ -31,6 +33,11 @@ El objetivo del TFG no era optimizar solvers, era construir el entorno que permi
 
 ## El pipeline: cinco fases operativas
 
+<VisualAside
+  src="/assets/ik-validation/addon-panel.png"
+  description="El panel del add-on en Blender con sus cinco secciones: coloreado y Pose Mode, alineación de MoCap e IK, empties de muñeca, restricciones Copy Location, y métricas de error posicional con el mapeo de huesos y la exportación a CSV."
+>
+
 El add-on presenta un panel propio en Blender con cinco secciones que se ejecutan en orden. Cada una resuelve una parte concreta del problema de validación.
 
 **Identificación y coloreado**. Los dos esqueletos entran en escena diferenciados por color (MoCap en azul, IK en rojo). Suena trivial, pero cuando estás depurando 240 fotogramas de dos esqueletos superpuestos, no lo es.
@@ -43,10 +50,7 @@ El add-on presenta un panel propio en Blender con cinco secciones que se ejecuta
 
 **Métricas y exportación**. Antes de medir, el add-on establece un mapeo entre los huesos de ambos esqueletos, asignando a cada hueso del MoCap su equivalente funcional en el IK. Los dos esqueletos no son idénticos en estructura ni en proporciones, así que este mapeo introduce un error de base presente en los tres solvers por igual. Con el mapeo establecido, se mide el error posicional euclidiano articulación por articulación en cada fotograma, con dos salidas: verbose por pantalla para depuración en vivo, y exportación a CSV para el análisis posterior.
 
-<VisualPlaceholder
-  kind="inline"
-  description="Captura del panel del add-on en Blender, mostrando las cinco secciones. Ya existe en la presentación de la defensa."
-/>
+</VisualAside>
 
 ## Los tres solvers evaluados
 
@@ -66,21 +70,27 @@ Los tres se someten a la misma secuencia: 8 segundos, 240 fotogramas, datos MoCa
 
 <VisualPlaceholder
   kind="inline"
-  description="Boxplot del error por articulación para el Estándar. Ya existe en la presentación."
+  src="/assets/ik-validation/standard-boxplot-es.png"
+  fit="contain"
+  description="Diagrama de caja del error por articulación del solver Estándar, en cm: medianas de unos 17,5 en la muñeca izquierda y 13 en la derecha, unos 6 en las tres articulaciones de la columna, 8 en el cuello y 10 en la cabeza."
 />
 
 **iTaSC Simulation** entra en inestabilidad progresiva. El error crece a lo largo de la secuencia y aparecen picos periódicos cíclicos. Cabeza y cuello superan los 30 cm, tronco alrededor de 12-15 cm (el doble que el Estándar). La causa está identificada: el motor físico tiene sentido en robótica, pero el movimiento humano real es variable, con cambios de dirección bruscos, y el solver no puede seguirlo. Responde con retraso, acumula error y lo libera de golpe.
 
 <VisualPlaceholder
   kind="inline"
-  description="Gráfica temporal del tronco para iTaSC Simulation, mostrando los picos periódicos crecientes."
+  src="/assets/ik-validation/itasc-simulation-trunk-es.png"
+  fit="contain"
+  description="Error del tronco a lo largo de los 8 segundos con iTaSC Simulation: cabeza y cuello suben de menos de 10 cm a entre 23 y 35 cm con picos recurrentes, mientras la media del tronco sube hasta unos 13 cm."
 />
 
 **iTaSC Animation** colapsa en el primer segundo. El solver no consigue inicializarse correctamente con el jacobiano amortiguado y queda atrapado en una configuración incorrecta de la que nunca se recupera. Luego se estabiliza pero en niveles altos (cabeza en 28 cm, cuello en 23 cm). Numéricamente parece competitivo con el Estándar en tronco, pero es un espejismo: comportamentalmente son opuestos, uno es constante y predecible, el otro colapsa desde el arranque.
 
 <VisualPlaceholder
   kind="inline"
-  description="Gráfica temporal del tronco para iTaSC Animation, mostrando el colapso inicial y la estabilización posterior."
+  src="/assets/ik-validation/itasc-animation-trunk-es.png"
+  fit="contain"
+  description="Error del tronco a lo largo de los 8 segundos con iTaSC Animation: grandes picos durante el primer segundo, y después la cabeza cerca de 28 cm, el cuello cerca de 23 cm y la media del tronco cerca de 13 cm, casi planos hasta el final."
 />
 
 ## Conclusión de la validación

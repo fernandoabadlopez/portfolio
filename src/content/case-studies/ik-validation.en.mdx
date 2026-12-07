@@ -9,10 +9,12 @@ heroPlaceholder: true
 ---
 
 import VisualPlaceholder from '../../components/VisualPlaceholder.astro';
+import VisualAside from '../../components/VisualAside.astro';
 
 <VisualPlaceholder
   kind="hero"
-  description="Hero: existing silent 1-minute video showing the add-on in action. Looping, silent autoplay."
+  src="/assets/ik-validation/hero.mp4"
+  description="The add-on panel used in Blender: aligning the two skeletons, creating the wrist empties, coloring the skeletons and adding the three Copy Location constraints, then playing the take with MoCap in blue and IK in red."
 />
 
 ## Context
@@ -31,6 +33,11 @@ The goal wasn't to optimize solvers, it was to build the environment that lets y
 
 ## The pipeline: five operational stages
 
+<VisualAside
+  src="/assets/ik-validation/addon-panel.png"
+  description="The add-on panel in Blender with its five sections: coloring and Pose Mode, MoCap and IK alignment, wrist empties, Copy Location constraints, and positional error metrics with the bone mapping and CSV export."
+>
+
 The add-on presents a custom panel in Blender with five sections executed in order. Each one solves a specific part of the validation problem.
 
 **Identification and coloring**. Both skeletons enter the scene color-coded (MoCap in blue, IK in red). It sounds trivial, but when you're debugging 240 frames of two overlapping skeletons, it isn't.
@@ -43,10 +50,7 @@ The add-on presents a custom panel in Blender with five sections executed in ord
 
 **Metrics and export**. Before measuring, the add-on establishes a mapping between the bones of both skeletons, assigning each MoCap bone its functional equivalent in the IK skeleton. The two skeletons are not identical in structure or proportions, so this mapping introduces a baseline error present equally in all three solvers. With the mapping in place, the Euclidean positional error is measured joint by joint on every frame, with two outputs: verbose print for live debugging, and CSV export for downstream analysis.
 
-<VisualPlaceholder
-  kind="inline"
-  description="Screenshot of the add-on panel in Blender, showing the five sections. Already exists in the defense slides."
-/>
+</VisualAside>
 
 ## The three evaluated solvers
 
@@ -66,21 +70,27 @@ The three are run against the same sequence: 8 seconds, 240 frames, real MoCap d
 
 <VisualPlaceholder
   kind="inline"
-  description="Boxplot of per-joint error for Standard. Already exists in the defense slides."
+  src="/assets/ik-validation/standard-boxplot-en.png"
+  fit="contain"
+  description="Box plot of the per-joint error for the Standard solver, in cm: medians around 17.5 for the left wrist and 13 for the right, about 6 for the three spine joints, 8 for the neck and 10 for the head."
 />
 
 **iTaSC Simulation** enters progressive instability. The error grows across the sequence and cyclic periodic peaks appear. Head and neck exceed 30 cm, trunk around 12-15 cm (twice the Standard). The cause is identified: the physics engine makes sense in robotics, but real human motion is variable with abrupt direction changes, and the solver can't follow it. It responds with delay, accumulates error, and releases it in bursts.
 
 <VisualPlaceholder
   kind="inline"
-  description="Time series of the trunk for iTaSC Simulation, showing the growing periodic peaks."
+  src="/assets/ik-validation/itasc-simulation-trunk-en.png"
+  fit="contain"
+  description="Trunk error over the 8 seconds for iTaSC Simulation: head and neck climb from under 10 cm to between 23 and 35 cm with recurring spikes, while the trunk mean rises to about 13 cm."
 />
 
 **iTaSC Animation** collapses in the first second. The solver fails to initialize properly with the damped Jacobian and gets stuck in an incorrect configuration it never recovers from. It later stabilizes but at high levels (head at 28 cm, neck at 23 cm). Numerically it looks competitive with Standard on the trunk, but that's a mirage: behaviorally they're opposites. One is stable and predictable, the other collapses from the start.
 
 <VisualPlaceholder
   kind="inline"
-  description="Time series of the trunk for iTaSC Animation, showing the initial collapse and later stabilization."
+  src="/assets/ik-validation/itasc-animation-trunk-en.png"
+  fit="contain"
+  description="Trunk error over the 8 seconds for iTaSC Animation: large spikes during the first second, then head near 28 cm, neck near 23 cm and the trunk mean near 13 cm, roughly flat until the end."
 />
 
 ## Conclusion of the validation
