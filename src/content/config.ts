@@ -28,6 +28,14 @@ const galleryEntry = z.object({
   lang,
   slug: z.string(),
   gifPlaceholder: z.boolean().default(true),
+  /**
+   * The program's own key presses, shown over the capture as it plays: each
+   * from `at` seconds until the next. Keys go in brackets (`[R] reflection`);
+   * `off` marks the program's starting state, before any key.
+   */
+  keys: z
+    .array(z.object({ at: z.number(), text: z.string(), off: z.boolean().default(false) }))
+    .default([]),
 });
 
 const experiments = defineCollection({

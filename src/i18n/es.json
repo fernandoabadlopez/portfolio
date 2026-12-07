@@ -51,7 +51,6 @@
   },
   "contact": {
     "node": "contacto",
-    "takeOut": "sacar",
     "hint": {
       "in": "Haz clic en el cromo para sacarlo",
       "inTouch": "Toca el cromo para sacarlo",

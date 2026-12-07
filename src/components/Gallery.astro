@@ -20,6 +20,13 @@ interface Props {
 const { entries, lang, name, assets, pending } = Astro.props;
 const t = ui[lang].gallery;
 
+/** Splits a key chip's text into plain runs and bracketed keys. */
+const keyParts = (text: string) =>
+  text
+    .split(/(\[[^\]]+\])/)
+    .filter(Boolean)
+    .map((part) => ({ text: part, key: part.startsWith('[') }));
+
 const nodes = entries.map(({ data }) => {
   const video = `/assets/${assets}/${data.slug}.mp4`;
   const poster = `/assets/${assets}/${data.slug}.webp`;
@@ -51,15 +58,31 @@ const nodes = entries.map(({ data }) => {
               <div class="gallery-body">
                 <div class:list={['fig-box', 'gallery-media', !node.video && 'is-pending']}>
                   {node.video ? (
-                    <video
-                      src={node.video}
-                      poster={node.poster}
-                      muted
-                      loop
-                      playsinline
-                      preload="none"
-                      data-autopause
-                    />
+                    <>
+                      <video
+                        src={node.video}
+                        poster={node.poster}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        data-autopause
+                      />
+                      {node.keys.length > 0 && (
+                        <ol class="gallery-keys" data-keys aria-hidden="true">
+                          {node.keys.map((chip) => (
+                            <li
+                              class:list={['gallery-key', chip.off && 'is-off']}
+                              data-at={chip.at}
+                            >
+                              {keyParts(chip.text).map((part) =>
+                                part.key ? <span class="key">{part.text}</span> : part.text,
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </>
                   ) : (
                     <PendingPlate />
                   )}
@@ -84,6 +107,6 @@ const nodes = entries.map(({ data }) => {
   import { initFigures } from '../scripts/figures';
 
   // Videos load and play only on screen; under reduced motion they keep their
-  // poster and show native controls instead.
+  // poster and show native controls instead. Key chips follow the frame shown.
   document.addEventListener('astro:page-load', initFigures);
 </script>

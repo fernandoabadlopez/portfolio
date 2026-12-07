@@ -35,14 +35,14 @@ interface Path {
   roll: number;
   /** Depth the card is lifted to, px. */
   lift: number;
-  /** Card and sleeve depth above the tray while in 3D, px. */
-  cardZ: number;
-  sleeveZ: number;
   /** One em of the card's print, px. */
   em: number;
 }
 
-/** Must match `perspective` and `perspective-origin` on .cardholder-stage. */
+/**
+ * Must match `perspective` on .pocket. The origin is a share of the stage's
+ * box; measure() writes it onto the pocket in px.
+ */
 const PERSPECTIVE = 1400;
 const PERSPECTIVE_ORIGIN_X = 0.5;
 const PERSPECTIVE_ORIGIN_Y = 0.4;
@@ -184,6 +184,12 @@ export function initContactCard() {
       roll = -1.5;
     }
 
+    // The pocket holds the perspective, so its origin is the stage's, moved
+    // into the pocket's own box.
+    pocket!.style.perspectiveOrigin =
+      `${stage!.offsetWidth * PERSPECTIVE_ORIGIN_X - pocket!.offsetLeft}px ` +
+      `${stage!.offsetHeight * PERSPECTIVE_ORIGIN_Y - pocket!.offsetTop}px`;
+
     const arc: [Vec, Vec, Vec, Vec] = [
       { x: 0, y: -clear, z: 0 },
       // Leaves the mouth still heading up, so the lift flows into the arc.
@@ -197,8 +203,6 @@ export function initContactCard() {
       arc,
       roll,
       lift: end.z,
-      cardZ: 0.4 * em,
-      sleeveZ: 0.8 * em,
       em,
     };
   }
@@ -215,30 +219,36 @@ export function initContactCard() {
     return { ...at, roll: path.roll * smooth(s), pitch: 9 * Math.sin(Math.PI * s) };
   }
 
-  function setLayer(mode: 'flat' | '3d' | 'settled') {
+  /**
+   * The card and the sleeve are never sorted by depth, which would let a
+   * turning card cut through the sleeve's plane. Stacking order decides: the
+   * sleeve covers the card until its bottom edge has cleared the mouth, and
+   * from then on the card is in front, whatever it does.
+   */
+  function setLayer(mode: 'flat' | '3d' | 'settled', clear: boolean) {
     root!.toggleAttribute('data-3d', mode === '3d');
     root!.toggleAttribute('data-settled', mode === 'settled');
+    root!.toggleAttribute('data-clear', clear);
   }
 
   function render() {
     const needs3d = progress > 0 || spin !== 0 || tiltX !== 0 || tiltY !== 0;
     if (!needs3d) {
       // In the sleeve, at most lifted a little: plain 2D, so the print is crisp.
-      setLayer('flat');
-      for (const el of [travel!, spinner!, sleeve!, shadow!]) el.style.transform = '';
+      setLayer('flat', false);
+      for (const el of [travel!, spinner!, shadow!]) el.style.transform = '';
       shadow!.style.opacity = '';
       tilt!.style.transform = rise ? `translateY(${rise}px)` : '';
       return;
     }
 
-    setLayer('3d');
+    setLayer('3d', easeInOut(progress) > path.split);
     const at = pose(progress);
     travel!.style.transform =
-      `translate3d(${at.x}px, ${at.y}px, ${path.cardZ + at.z}px) ` +
+      `translate3d(${at.x}px, ${at.y}px, ${at.z}px) ` +
       `rotateZ(${at.roll}deg) rotateX(${at.pitch}deg)`;
     tilt!.style.transform = `translateY(${rise}px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
     spinner!.style.transform = `rotateY(${spin}deg)`;
-    sleeve!.style.transform = `translateZ(${path.sleeveZ}px)`;
 
     const lifted = path.lift > 0 ? clamp(at.z / path.lift, 0, 1) : 0;
     shadow!.style.opacity = (0.3 * lifted).toFixed(3);
@@ -255,7 +265,7 @@ export function initContactCard() {
    */
   function settle() {
     const at = pose(1);
-    const depth = path.cardZ + at.z + 0.09 * path.em;
+    const depth = at.z + 0.09 * path.em;
     const s = PERSPECTIVE / (PERSPECTIVE - depth);
     const ox = stage!.offsetWidth * PERSPECTIVE_ORIGIN_X;
     const oy = stage!.offsetHeight * PERSPECTIVE_ORIGIN_Y;
@@ -264,9 +274,9 @@ export function initContactCard() {
     const tx = (cx + at.x - ox) * s + ox - cx;
     const ty = (cy + at.y - oy) * s + oy - cy;
 
-    setLayer('settled');
+    setLayer('settled', true);
     travel!.style.transform = `translate(${tx}px, ${ty}px) rotate(${at.roll}deg) scale(${s})`;
-    for (const el of [tilt!, spinner!, sleeve!]) el.style.transform = '';
+    for (const el of [tilt!, spinner!]) el.style.transform = '';
     shadow!.style.transform = `translate(${at.x + 12}px, ${at.y + 24}px) rotate(${at.roll}deg)`;
   }
 

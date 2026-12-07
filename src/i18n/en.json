@@ -51,7 +51,6 @@
   },
   "contact": {
     "node": "contact",
-    "takeOut": "take out",
     "hint": {
       "in": "Click the card to take it out",
       "inTouch": "Tap the card to take it out",
