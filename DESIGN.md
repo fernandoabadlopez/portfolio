@@ -226,7 +226,7 @@ The page sits in a centred shell (90rem max) with a fluid gutter (clamp 1–2.5r
 
 **Gallery.** One netbox under the page title holds the whole gallery. Its mono label prints the count ("7 nodes"), and every entry hangs off the bus as a gallery node. From 900px the capture and the text sit side by side at 3fr/2fr, with the text at least 17rem wide. Below 900px they stack, capture first.
 
-**About.** Two boxes, like the home network's two. The text sits in a Netbox Grey box on the left, as wide as its reading measure plus padding. The contact card's holder sits on the right. They are side by side from 960px and stack below it.
+**About.** Two boxes, like the home network's two. The text sits in a Netbox Grey box on the left that takes whatever width the holder leaves, so the two boxes fill the row; its paragraphs keep the reading measure. The contact card's holder sits on the right. They are side by side from 960px and stack below it.
 
 ### Named Rules
 **The Wires Only Where They Land Rule.** Draw SVG wires only when the output node sits below the graph. Wherever it follows the viewer, each box keeps its own bus lane instead.
@@ -293,13 +293,14 @@ A node that shows a technique instead of linking to one. It has the same border 
 
 ### Contact Card
 On About, the contact links are printed on a trading card kept in a clear sleeve, inside a Netbox Grey holder that fits the sleeve.
-- **Front:** A node in card proportions (5:7, sized in em from `--card-w`, 18.5rem at most). It has a mono header strip ("contact" and a printed state, "in sleeve" or "out") and a dark viewer window with a still of the home cloth. Below are the name in the Title style, the role line in Ink Quiet, and a parameter list with mono labels and underlined links.
+- **Front:** A node in card proportions (5:7, sized in em from `--card-w`, 18.5rem at most). It has a mono header strip ("contact" and a printed state, "in sleeve" or "out") and a dark viewer window with a still of the home cloth, which takes all the height the print leaves. Below are the name in the Title style and a parameter list with mono labels and underlined links.
 - **Back:** An ink face with a 1px inset frame, the NaN mark at 4.5em in the Brand style, and "Not a Number" in mono Viewer Ink Quiet.
-- **Sleeve:** A tinted film over the lower 44% of the card, with two white sheen bands, a white top edge, a faint welded seam and a thumb notch at the mouth. The card's edges are 0.18em thick, seen only when it turns.
+- **Sleeve:** A frosted film over the lower 44% of the card (Node Body at 42% over a 0.2em backdrop blur), with two white sheen bands, a white top edge, a faint welded seam and a thumb notch at the mouth. Through it the name and links read as shapes, not text, so the way to them is taking the card out. An ink tab under the notch says so in mono ("↑ take out"). It fades out as the card leaves and back in once it has returned. The card's edges are 0.18em thick, seen only when it turns.
 - **States:** In the sleeve, the header is plain. Out, it fills with Chartreuse Signal, because the card in hand is the live item. A mono hint under the sleeve names the action for mouse, touch or keyboard.
 - **Interaction:** A click or tap lifts the card straight out of the sleeve, then carries it on an arc beside the holder, or in front of the sleeve when there is no room. Out of the sleeve, it tilts towards the pointer and turns over when dragged sideways (← → on the keyboard). Another click puts it back, and a click mid-flight reverses it. The addresses stay selectable. Tabbing onto a link takes the card out.
 - **Rendering:** 3D transforms are used only while something moves. At rest the card is plain 2D. Out and still, it gets an equivalent 2D transform, so the text stays crisp.
-- **Without script:** The card stays in the sleeve and its links work through it.
+- **Hit-testing:** Only the card's faces and edges take the pointer, never the 3D wrappers around them, so a link under a tilted card is still the link.
+- **Without script:** The sleeve stays clear and carries no tab. The card stays in it and its links work through it.
 
 ### Code
 Inline code is a Node Body chip with a hairline border and 3px radius at 0.84em. Code blocks are dark viewer-ground panels at 0.8125rem / 1.65 that span both body tracks.

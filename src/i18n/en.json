@@ -53,7 +53,7 @@
     "node": "contact",
     "inSleeve": "in sleeve",
     "out": "out",
-    "role": "Real-time simulation and 3D graphics engineer.",
+    "takeOut": "take out",
     "hint": {
       "in": "Click the card to take it out",
       "inTouch": "Tap the card to take it out",

@@ -12,8 +12,9 @@ const labels = { in: t.inSleeve, out: t.out };
 
 <!-- The contact links as a trading card kept in a clear sleeve. Clicking pulls
      it out; out of the sleeve it can be turned over to show its back, and
-     another click puts it back. Without JavaScript the card stays in the sleeve
-     and its links work through it. -->
+     another click puts it back. The sleeve is frosted, so the links only read
+     once the card is out. Without JavaScript the sleeve stays clear, the card
+     stays in it and its links work through it. -->
 <div class="cardholder" data-cardholder data-state="in">
   {
     Astro.slots.has('default') && (
@@ -52,7 +53,6 @@ const labels = { in: t.inSleeve, out: t.out };
                   />
                 </div>
                 <p class="card-name">Fernando Abad López</p>
-                <p class="card-role">{t.role}</p>
                 <dl class="card-params">
                   <div>
                     <dt>Email</dt>
@@ -84,7 +84,9 @@ const labels = { in: t.inSleeve, out: t.out };
           </div>
         </div>
       </div>
-      <div class="sleeve" data-sleeve aria-hidden="true"></div>
+      <div class="sleeve" data-sleeve aria-hidden="true">
+        <span class="sleeve-label">{t.takeOut}</span>
+      </div>
     </div>
   </div>
   <p class="cardholder-hint" id="cardholder-hint" data-hints={JSON.stringify(t.hint)}>

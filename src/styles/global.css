@@ -1256,9 +1256,12 @@
     }
 
     .about-grid .page-prose {
-      flex: 0 1 auto;
+      flex: 1 1 0;
       min-width: 0;
-      max-width: calc(var(--measure) + 2 * var(--box-pad));
+    }
+
+    .about-grid .page-prose > * {
+      max-width: var(--measure);
     }
 
     .about-grid .contact {
@@ -1310,6 +1313,17 @@
   .card-tilt,
   .card-spin {
     transform-style: preserve-3d;
+  }
+
+  /* Only the card itself takes the pointer. When it tilts, the side under
+     the pointer sinks behind these wrappers' own flat planes, and they would
+     catch clicks meant for the links. Events still bubble through them. */
+  .cardholder[data-ready] :is(.card-travel, .card-tilt, .card-spin) {
+    pointer-events: none;
+  }
+
+  .cardholder[data-ready] :is(.card-face, .card-edge) {
+    pointer-events: auto;
   }
 
   .card-travel {
@@ -1482,7 +1496,8 @@
   }
 
   .card-art {
-    aspect-ratio: 10 / 7;
+    flex: 1 1 0;
+    min-height: 0;
     overflow: hidden;
     background: var(--viewer-ground);
     border-radius: calc(var(--radius) - 1px);
@@ -1504,18 +1519,10 @@
     letter-spacing: -0.02em;
   }
 
-  .card-role {
-    margin-top: 0.4em;
-    font-size: 0.8125em;
-    line-height: 1.4;
-    color: var(--ink-2);
-    text-wrap: pretty;
-  }
-
   .card-params {
     display: grid;
     gap: 0.3em;
-    margin-top: auto;
+    margin-top: 0.75em;
     padding-top: 0.65em;
     border-top: 1px solid var(--rule);
     font-size: 0.8125em;
@@ -1612,6 +1619,44 @@
   /* Without the script the card stays in the sleeve and its links work. */
   .cardholder:not([data-ready]) .sleeve {
     pointer-events: none;
+  }
+
+  /* With it, the film is frosted: what it holds reads as shapes, not text,
+     until the card is taken out. */
+  .cardholder[data-ready] .sleeve {
+    background-color: rgb(241 243 244 / 0.42);
+    -webkit-backdrop-filter: blur(0.2em);
+    backdrop-filter: blur(0.2em);
+  }
+
+  .sleeve-label {
+    display: none;
+  }
+
+  .cardholder[data-ready] .sleeve-label {
+    position: absolute;
+    top: 1.45em;
+    left: 50%;
+    display: block;
+    translate: -50% 0;
+    padding: 0.2em 0.55em 0.25em;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--panel);
+    font-family: var(--font-code);
+    font-size: 0.6875em;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition: opacity 200ms ease 650ms;
+  }
+
+  .sleeve-label::before {
+    content: '↑\00a0';
+  }
+
+  .cardholder[data-state='out'] .sleeve-label {
+    opacity: 0;
+    transition: opacity 120ms ease;
   }
 
   .card-shadow {

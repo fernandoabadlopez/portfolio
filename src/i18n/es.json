@@ -53,7 +53,7 @@
     "node": "contacto",
     "inSleeve": "en la funda",
     "out": "fuera",
-    "role": "Ingeniero de simulación y gráficos 3D en tiempo real.",
+    "takeOut": "sacar",
     "hint": {
       "in": "Haz clic en el cromo para sacarlo",
       "inTouch": "Toca el cromo para sacarlo",
