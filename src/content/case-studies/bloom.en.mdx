@@ -38,7 +38,8 @@ The reason for splitting the steps into five programs instead of fusing operatio
 
 <VisualPlaceholder
   kind="inline"
-  description="Pipeline diagram. Placeholder for now; to be redone in SVG consistent with the portfolio style."
+  src="/assets/bloom/pipeline-en.svg"
+  description="Node diagram of the five passes. The base box holds pass 1, the shadow map into depth_FBO at 512×512. The bloom box holds pass 2, the lit scene into scene_FBO in GL_RGB16F at window size; pass 3, the brightness filter into bright_FBO with Rec.709 luminance above 0.85; and passes 4a and 4b, the horizontal and vertical blur into blur_h_FBO and blur_v_FBO with 5 taps at 256×256. Pass 5, the additive composite into framebuffer 0, takes the scene directly and the bloom through the highlighted branch."
 />
 
 ## HDR format and render-to-texture
@@ -49,7 +50,7 @@ For the depth attachment I used a Renderbuffer instead of a texture. Renderbuffe
 
 ## Brightness extraction with perceptual luminance
 
-Pass 2 takes the HDR texture and produces one where only pixels whose luminance exceeds a threshold remain. The rest is painted black.
+Pass 3 takes the HDR texture and produces one where only pixels whose luminance exceeds a threshold remain. The rest is painted black.
 
 For luminance I use the Rec.709 perceptual formula (digital television standard): `0.2126·R + 0.7152·G + 0.0722·B`. The weights reflect human eye sensitivity: green dominates, blue barely contributes. Plain RGB average (the naive formula) would give a bloom that responds equally to a saturated blue and a saturated green, which doesn't match how we perceive brightness.
 
@@ -67,7 +68,7 @@ The critical step algorithmically is the blur. A 2D Gaussian kernel of size N×N
 
 *GPU Pro 2* quantifies it for a 9×9 kernel: direct 2D convolution costs 242 operations per pixel; separable costs 53. A 78% reduction for the same visual result. The bigger the kernel, the wider the gap.
 
-I implemented both passes (horizontal and vertical) reusing the same shader through a `uHorizontal` uniform that acts as a direction switch. The input texture changes between passes: `bright_texture` in pass 3a, `blur_h_texture` in pass 3b. The final result lands in `blur_v_texture`.
+I implemented both passes (horizontal and vertical) reusing the same shader through a `uHorizontal` uniform that acts as a direction switch. The input texture changes between passes: `bright_texture` in pass 4a, `blur_h_texture` in pass 4b. The final result lands in `blur_v_texture`.
 
 I also dropped the blur resolution to 256×256. Downsampling the blur pass is standard post-processing practice: it cuts cost and further softens the halo, which is what we want. Bloom doesn't need fine detail, we're after the opposite.
 

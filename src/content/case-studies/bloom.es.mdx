@@ -38,7 +38,8 @@ La razón de separar los pasos en cinco programas y no fusionar operaciones es q
 
 <VisualPlaceholder
   kind="inline"
-  description="Diagrama del pipeline. Placeholder por ahora; se rehace en SVG consistente con el estilo del portfolio."
+  src="/assets/bloom/pipeline-es.svg"
+  description="Diagrama de nodos de las cinco pasadas. La caja base contiene la pasada 1, el mapa de sombras hacia depth_FBO a 512×512. La caja bloom contiene la pasada 2, la escena iluminada hacia scene_FBO en GL_RGB16F a resolución de ventana; la pasada 3, el filtro de brillo hacia bright_FBO con luminancia Rec.709 por encima de 0.85; y las pasadas 4a y 4b, el blur horizontal y vertical hacia blur_h_FBO y blur_v_FBO con 5 muestras a 256×256. La pasada 5, la composición aditiva hacia el framebuffer 0, recibe la escena directamente y el bloom por la rama resaltada."
 />
 
 ## Formato HDR y captura a textura
@@ -49,7 +50,7 @@ Para el depth attachment usé un Renderbuffer en lugar de una textura. Los Rende
 
 ## Extracción de brillos con luminancia perceptual
 
-La pasada 2 recibe la textura HDR y produce otra donde solo quedan los píxeles cuya luminosidad supera un umbral. El resto se pinta negro.
+La pasada 3 recibe la textura HDR y produce otra donde solo quedan los píxeles cuya luminosidad supera un umbral. El resto se pinta negro.
 
 Para calcular luminosidad uso la fórmula perceptual Rec.709 (estándar de televisión digital): `0.2126·R + 0.7152·G + 0.0722·B`. Los pesos reflejan la sensibilidad del ojo humano: el verde domina, el azul apenas contribuye. La media aritmética RGB (la fórmula ingenua) daría un bloom que responde igual a un azul saturado que a un verde saturado, y eso no coincide con cómo percibimos el brillo.
 
@@ -67,7 +68,7 @@ El paso crítico a nivel algorítmico es el blur. Un kernel gaussiano 2D de tama
 
 *GPU Pro 2* lo cuantifica para un kernel 9×9: convolución 2D directa cuesta 242 operaciones por píxel; separable, 53. Reducción del 78% para el mismo resultado visual. Cuanto más grande el kernel, más se dispara la diferencia.
 
-Implementé las dos pasadas (horizontal y vertical) reutilizando el mismo shader mediante un uniform `uHorizontal` que actúa como interruptor de dirección. La textura de entrada cambia entre pasadas: `bright_texture` en la 3a, `blur_h_texture` en la 3b. El resultado final queda en `blur_v_texture`.
+Implementé las dos pasadas (horizontal y vertical) reutilizando el mismo shader mediante un uniform `uHorizontal` que actúa como interruptor de dirección. La textura de entrada cambia entre pasadas: `bright_texture` en la 4a, `blur_h_texture` en la 4b. El resultado final queda en `blur_v_texture`.
 
 Además reduje la resolución del blur a 256×256. Bajar resolución en la pasada de blur es técnica estándar de post-procesado: reduce el coste y suaviza más el halo, que es lo que queremos. El bloom no necesita detalle fino, buscamos exactamente lo opuesto.
 
