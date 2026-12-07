@@ -12,7 +12,8 @@ import VisualPlaceholder from '../../components/VisualPlaceholder.astro';
 
 <VisualPlaceholder
   kind="hero"
-  description="Hero: GIF corto en loop mostrando la escena con la tecla B activando/desactivando el bloom. Duración ideal 5-8s, sin audio."
+  src="/assets/bloom/hero.mp4"
+  description="La escena con la tetera, la esfera, el toro y la cabeza texturizada sobre un suelo iluminado, alternando el bloom con la tecla B cada 2,5 segundos mientras la luz oscila: con el bloom activo, la zona más brillante del suelo se satura en un resplandor y los brillos especulares de la tetera y la esfera se expanden."
 />
 
 ## Contexto
@@ -42,7 +43,7 @@ La razón de separar los pasos en cinco programas y no fusionar operaciones es q
 
 ## Formato HDR y captura a textura
 
-La primera pasada del bloom renderiza la escena completa a `scene_FBO`. La textura de color usa `GL_RGB16F` (16 bits en punto flotante por canal) en lugar del entero estándar de 8 bits. El motivo: el filtro de brillo de la pasada siguiente necesita valores por encima de 1.0 para separar "iluminado" de "muy brillante". En 8 bits todo se satura al mismo valor y el filtro no distingue nada. En float sí hay margen para que los brillos especulares metálicos superen 1.0 y destaquen.
+La primera pasada del bloom renderiza la escena completa a `scene_FBO`. La textura de color usa `GL_RGB16F` (16 bits en punto flotante por canal) en lugar del entero estándar de 8 bits. La idea es tener margen por encima de 1.0: en 8 bits todo lo que pasa de 1.0 se satura al mismo valor, mientras que en float los brillos especulares metálicos pueden superar 1.0 y el filtro de brillo de la pasada siguiente puede separar "iluminado" de "muy brillante". En mi implementación, sin embargo, el shader de la escena todavía recorta su salida a [0, 1] antes de escribirla (`clamp(ambient + diffAndSpec, 0.0, 1.0)`), así que ese margen no se llega a usar: el filtro trabaja con valores entre 0 y 1 y un umbral de 0.85. Quitar ese `clamp` es el paso que falta para que los brillos superen 1.0.
 
 Para el depth attachment usé un Renderbuffer en lugar de una textura. Los Renderbuffers son más eficientes cuando el depth solo se necesita para el test de profundidad y no se va a leer después. Aquí no lo leo, así que textura habría sido overkill.
 
@@ -56,7 +57,8 @@ Esta pasada, como todas las siguientes, se ejecuta sobre un quad de pantalla com
 
 <VisualPlaceholder
   kind="inline"
-  description="Captura de la textura de bright pass sola, mostrando solo los brillos aislados sobre fondo negro."
+  src="/assets/bloom/bright-pass.png"
+  description="Salida del filtro de brillo para la misma vista del vídeo inicial: todo lo que queda por debajo del umbral de luminancia es negro, así que los objetos y sus sombras aparecen como siluetas negras. Solo quedan la zona más brillante del suelo y los brillos especulares de la tetera, la esfera y el toro."
 />
 
 ## Blur gaussiano separable
@@ -69,9 +71,13 @@ Implementé las dos pasadas (horizontal y vertical) reutilizando el mismo shader
 
 Además reduje la resolución del blur a 256×256. Bajar resolución en la pasada de blur es técnica estándar de post-procesado: reduce el coste y suaviza más el halo, que es lo que queremos. El bloom no necesita detalle fino, buscamos exactamente lo opuesto.
 
+Hay un detalle que se ve en la comparativa: el shader calcula la separación entre muestras como `1.0 / textureSize(uBlurTexture, 0)`. En la pasada vertical eso es un texel de la textura de 256×256, pero la horizontal lee `bright_texture` a resolución de pantalla, así que sus muestras quedan a un píxel de pantalla de distancia. Con la ventana por defecto de 512×512 el blur horizontal llega a la mitad de distancia que el vertical, y cuanto más grande es la ventana, más estrecho queda. Para que las dos pasadas fueran simétricas, la horizontal tendría que usar también el tamaño de texel de 256×256.
+
 <VisualPlaceholder
   kind="inline"
-  description="Comparativa lado a lado: bright pass antes del blur / después del blur horizontal / después del blur vertical."
+  src="/assets/bloom/blur-passes.png"
+  fit="contain"
+  description="Cuatro paneles ampliados de la misma zona, renderizados con la ventana por defecto de la app, de 512×512: 1, bright_FBO con bordes nítidos; 2, blur_h_FBO a 256×256, suavizado; 3, blur_v_FBO, suavizado además en vertical; 4, la imagen final con el bloom sumado sobre la escena."
 />
 
 ## Composición aditiva final
@@ -88,14 +94,15 @@ El uniform `uBloomIntensity` ajusta la fuerza del efecto en tiempo real. `uBloom
 
 <VisualPlaceholder
   kind="inline"
-  description="GIF del toggle en acción, alternando bloom on/off sobre la misma escena en tiempo real."
+  src="/assets/bloom/toggle.mp4"
+  description="Primer plano de la escena iluminada desde detrás, alternando el bloom cada 1,5 segundos: con el bloom activo, el suelo brillante detrás de los objetos se convierte en un resplandor blanco que invade el borde del toro."
 />
 
 ## Extensiones
 
 Dos añadidos fuera del scope original:
 
-- Carga de un modelo OBJ externo (LPS Head, ~18.000 vértices) mediante `tinyobjloader`, con textura original cargada por `stb_image`.
+- Carga de un modelo OBJ externo (LPS Head, ~8.800 vértices y ~17.700 triángulos) mediante `tinyobjloader`, con textura original cargada por `stb_image`.
 - Uniform `uUseTexture` en el fragment shader para conmutar entre material procedural y textura de color, permitiendo mezclar en la misma escena objetos con material clásico (esfera, tetera, torus) y objetos texturizados.
 
 ## Links

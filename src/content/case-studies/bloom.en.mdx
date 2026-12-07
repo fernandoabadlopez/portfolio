@@ -12,7 +12,8 @@ import VisualPlaceholder from '../../components/VisualPlaceholder.astro';
 
 <VisualPlaceholder
   kind="hero"
-  description="Hero: short looping GIF of the scene with the B key toggling bloom on and off. Ideal duration 5-8s, no audio."
+  src="/assets/bloom/hero.mp4"
+  description="The scene with the teapot, sphere, torus and textured head on a lit floor, with bloom toggled on the B key every 2.5 seconds while the light sways: with bloom on, the brightest part of the floor saturates into a glow and the specular highlights on the teapot and sphere spread."
 />
 
 ## Context
@@ -42,7 +43,7 @@ The reason for splitting the steps into five programs instead of fusing operatio
 
 ## HDR format and render-to-texture
 
-The first bloom pass renders the full scene into `scene_FBO`. The color texture uses `GL_RGB16F` (16-bit floating point per channel) instead of the standard 8-bit integer format. The reason: the brightness filter in the next pass needs values above 1.0 to tell "lit" from "very bright". In 8-bit everything saturates to the same value and the filter can't distinguish anything. In float there's headroom for metallic specular highlights to exceed 1.0 and stand out.
+The first bloom pass renders the full scene into `scene_FBO`. The color texture uses `GL_RGB16F` (16-bit floating point per channel) instead of the standard 8-bit integer format. The idea is headroom above 1.0: in 8-bit anything past 1.0 saturates to the same value, while in float metallic specular highlights can exceed 1.0, so the brightness filter in the next pass can tell "lit" from "very bright". In my implementation, though, the scene shader still clamps its output to [0, 1] before writing it (`clamp(ambient + diffAndSpec, 0.0, 1.0)`), so that headroom goes unused: the filter works on values between 0 and 1 with a 0.85 threshold. Removing that `clamp` is the missing step for highlights to go past 1.0.
 
 For the depth attachment I used a Renderbuffer instead of a texture. Renderbuffers are more efficient when depth is only needed for the depth test and never read back. I don't read it here, so a texture would have been overkill.
 
@@ -56,7 +57,8 @@ This pass, like all the following ones, runs on a full-screen quad (two triangle
 
 <VisualPlaceholder
   kind="inline"
-  description="Capture of the bright pass texture alone, showing only the isolated highlights on a black background."
+  src="/assets/bloom/bright-pass.png"
+  description="Output of the brightness pass for the same view as the opening video: everything under the luminance threshold is black, so the objects and their shadows show as black silhouettes. Only the brightest area of the floor and the specular highlights on the teapot, sphere and torus remain."
 />
 
 ## Separable Gaussian blur
@@ -69,9 +71,13 @@ I implemented both passes (horizontal and vertical) reusing the same shader thro
 
 I also dropped the blur resolution to 256×256. Downsampling the blur pass is standard post-processing practice: it cuts cost and further softens the halo, which is what we want. Bloom doesn't need fine detail, we're after the opposite.
 
+One detail shows up in the comparison: the shader computes the tap spacing as `1.0 / textureSize(uBlurTexture, 0)`. In the vertical pass that's one texel of the 256×256 texture, but the horizontal pass reads `bright_texture` at screen resolution, so its taps are one screen pixel apart. At the default 512×512 window the horizontal blur reaches half as far as the vertical one, and the larger the window, the narrower it gets. For the two passes to be symmetric, the horizontal one would also need the 256×256 texel size.
+
 <VisualPlaceholder
   kind="inline"
-  description="Side-by-side comparison: bright pass before blur / after horizontal blur / after vertical blur."
+  src="/assets/bloom/blur-passes.png"
+  fit="contain"
+  description="Four zoomed panels of the same area, rendered at the app's default 512×512 window: 1, bright_FBO with sharp edges; 2, blur_h_FBO at 256×256, softened; 3, blur_v_FBO, softened further in the vertical direction; 4, the final image with the bloom added over the scene."
 />
 
 ## Additive final composition
@@ -88,14 +94,15 @@ The `uBloomIntensity` uniform controls the strength of the effect at runtime. `u
 
 <VisualPlaceholder
   kind="inline"
-  description="GIF of the toggle in action, alternating bloom on/off over the same scene in real time."
+  src="/assets/bloom/toggle.mp4"
+  description="Close-up of the scene lit from behind, toggling bloom every 1.5 seconds: with bloom on, the bright floor behind the objects turns into a white glow that bleeds over the edge of the torus."
 />
 
 ## Extensions
 
 Two additions beyond the original scope:
 
-- Loading an external OBJ model (LPS Head, ~18,000 vertices) via `tinyobjloader`, with its original texture loaded through `stb_image`.
+- Loading an external OBJ model (LPS Head, ~8,800 vertices and ~17,700 triangles) via `tinyobjloader`, with its original texture loaded through `stb_image`.
 - A `uUseTexture` uniform in the fragment shader to switch between procedural material and color texture, allowing the same scene to mix classic-material objects (sphere, teapot, torus) and textured ones.
 
 ## Links
