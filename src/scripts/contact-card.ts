@@ -167,21 +167,33 @@ export function initContactCard() {
     const restLeft = pocket!.offsetLeft + travel!.offsetLeft;
     const lift = Math.min(110, w * 0.32);
     const grow = PERSPECTIVE / (PERSPECTIVE - lift);
-    // Room to the right of the tray, up to the edge of the contact section.
+    const needed = w * grow + 0.5 * em;
+    const stageStyle = getComputedStyle(stage!);
+
+    // Beside the sleeve if the holder is wide enough, else beside the holder
+    // if its section has room, else in front of the sleeve.
+    const besideSleeve = pocket!.offsetLeft + pocket!.offsetWidth + 1.75 * em;
+    const insideRoom = stage!.clientWidth - parseFloat(stageStyle.paddingRight) - besideSleeve;
     const host = (root!.parentElement ?? root!).getBoundingClientRect();
     const tray = stage!.getBoundingClientRect();
-    const sideLeft = stage!.offsetWidth + 1.5 * em;
-    const room = host.right - tray.left - sideLeft;
+    const besideHolder = stage!.offsetWidth + 1.5 * em;
+    const outsideRoom = host.right - tray.left - besideHolder;
+    const sideLeft = insideRoom >= needed ? besideSleeve : outsideRoom >= needed ? besideHolder : 0;
 
     let end: Vec;
     let roll: number;
-    if (room >= w * grow + 0.5 * em) {
-      // Wide layout: the card comes to rest beside the holder.
+    if (sideLeft > 0) {
       end = { x: sideLeft - restLeft + (w * (grow - 1)) / 2, y: -0.04 * h, z: lift };
       roll = 2.5;
     } else {
-      // Narrow layout: it settles in front of the sleeve, a little higher.
-      end = { x: 0, y: -0.07 * h, z: lift * 0.8 };
+      // In front of the sleeve, raised only as far as the space above the
+      // card allows, so it never covers a heading over the holder.
+      const z = lift * 0.8;
+      const restTop = pocket!.offsetTop + travel!.offsetTop;
+      const origin = stage!.offsetHeight * PERSPECTIVE_ORIGIN_Y;
+      const growth = (origin - restTop) * (PERSPECTIVE / (PERSPECTIVE - z) - 1);
+      const free = parseFloat(stageStyle.paddingTop) - growth - 0.75 * em;
+      end = { x: 0, y: -clamp(free, 0, 0.07 * h), z };
       roll = -1.5;
     }
 

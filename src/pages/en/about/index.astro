@@ -7,33 +7,36 @@ import ContactCard from '../../../components/ContactCard.astro';
   <article class="shell page">
     <h1 class="page-title">About</h1>
 
-    <div class="prose page-prose">
-      <p>
-        I work on real-time simulation systems and 3D graphics. My territory is GPU shader
-        programming, position-based physics simulation (PBD, XPBD), kinematic system validation, and
-        everything that happens between the CPU and the graphics pipeline. I currently develop
-        industrial simulation systems within a digital twin environment.
-      </p>
+    <div class="about-grid">
+      <div class="prose page-prose">
+        <p>
+          I work on real-time simulation systems and 3D graphics. My territory is GPU shader
+          programming, position-based physics simulation (PBD, XPBD), kinematic system validation,
+          and everything that happens between the CPU and the graphics pipeline. I currently develop
+          industrial simulation systems within a digital twin environment.
+        </p>
 
-      <p>
-        I came to engineering the long way. I studied a higher vocational degree in Business
-        Administration and Finance, and it was in advanced office software that the question that
-        changed everything appeared: how does the thing inside a computer that makes it execute
-        something actually work. I moved to Valencia to study Multimedia Engineering and specialized
-        in GPU shaders, physics simulation, and algorithm validation against real data. My final
-        degree project, in collaboration with the Instituto de Biomecánica de Valencia, was awarded
-        Distinction (<em>Matrícula de Honor</em>).
-      </p>
+        <p>
+          I came to engineering the long way. I studied a higher vocational degree in Business
+          Administration and Finance, and it was in advanced office software that the question that
+          changed everything appeared: how does the thing inside a computer that makes it execute
+          something actually work. I moved to Valencia to study Multimedia Engineering and
+          specialized in GPU shaders, physics simulation, and algorithm validation against real
+          data. My final degree project, in collaboration with the Instituto de Biomecánica de
+          Valencia, was awarded Distinction (<em>Matrícula de Honor</em>).
+        </p>
 
-      <p>
-        I'm looking for international remote positions or relocation within the EU, in technical
-        teams working on simulation, real-time graphics, or adjacent systems.
-      </p>
+        <p>
+          I'm looking for international remote positions or relocation within the EU, in technical
+          teams working on simulation, real-time graphics, or adjacent systems.
+        </p>
+      </div>
+
+      <section class="contact" aria-labelledby="contact">
+        <ContactCard lang="en">
+          <h2 id="contact" class="contact-title">Contact</h2>
+        </ContactCard>
+      </section>
     </div>
-
-    <section class="contact" aria-labelledby="contact">
-      <h2 id="contact" class="contact-title">Contact</h2>
-      <ContactCard lang="en" />
-    </section>
   </article>
 </BaseLayout>

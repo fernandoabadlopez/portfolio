@@ -1211,19 +1211,63 @@
     margin-top: clamp(1.75rem, 3vw, 2.5rem);
   }
 
-  .contact {
-    max-width: 48rem;
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--rule);
-  }
-
   .contact-title {
-    margin-bottom: 1rem;
     font-weight: 760;
     font-stretch: 110%;
     font-size: clamp(1.375rem, 2.2vw, 1.75rem);
     letter-spacing: -0.02em;
+  }
+
+  /* About is two boxes, like the home network's two: the text on the left
+     and the contact card's holder on the right. They stack below 960px. */
+  .about-grid {
+    --box-pad: clamp(1.25rem, 3vw, 2rem);
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    max-width: 48rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .about-grid .page-prose {
+    max-width: none;
+    margin-top: 0;
+    padding: var(--box-pad);
+    background: var(--panel-2);
+    border-radius: var(--radius);
+  }
+
+  .about-grid .page-prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  .about-grid .contact {
+    display: grid;
+  }
+
+  .about-grid .cardholder {
+    width: auto;
+  }
+
+  @media (min-width: 960px) {
+    .about-grid {
+      display: flex;
+      align-items: stretch;
+      max-width: none;
+    }
+
+    .about-grid .page-prose {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: calc(var(--measure) + 2 * var(--box-pad));
+    }
+
+    .about-grid .contact {
+      flex: none;
+    }
+
+    .about-grid .cardholder {
+      width: fit-content;
+    }
   }
 
   /* --- Contact card ------------------------------------------------------
@@ -1242,9 +1286,13 @@
     border-radius: var(--radius);
   }
 
+  .cardholder-title {
+    padding: var(--box-pad, 1.5rem) 2rem 0;
+  }
+
   .cardholder-stage {
     position: relative;
-    padding: 2.25rem 2rem 1.25rem;
+    padding: 2.75rem 2rem 1.25rem;
     perspective: 1400px;
     perspective-origin: 50% 40%;
   }
@@ -1607,8 +1655,12 @@
       width: auto;
     }
 
+    .cardholder-title {
+      padding-inline: 1rem;
+    }
+
     .cardholder-stage {
-      padding: 2rem 1rem 1rem;
+      padding: 2.75rem 1rem 1rem;
     }
 
     .pocket {

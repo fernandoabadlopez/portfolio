@@ -7,33 +7,36 @@ import ContactCard from '../../../components/ContactCard.astro';
   <article class="shell page">
     <h1 class="page-title">Sobre mí</h1>
 
-    <div class="prose page-prose">
-      <p>
-        Trabajo en sistemas de simulación en tiempo real y gráficos 3D. Mi terreno es la
-        programación de shaders sobre GPU, la simulación física basada en posiciones (PBD, XPBD), la
-        validación de sistemas cinemáticos, y todo lo que ocurre entre la CPU y el pipeline gráfico.
-        Actualmente desarrollo sistemas de simulación industrial dentro de un entorno de digital
-        twins.
-      </p>
+    <div class="about-grid">
+      <div class="prose page-prose">
+        <p>
+          Trabajo en sistemas de simulación en tiempo real y gráficos 3D. Mi terreno es la
+          programación de shaders sobre GPU, la simulación física basada en posiciones (PBD, XPBD),
+          la validación de sistemas cinemáticos, y todo lo que ocurre entre la CPU y el pipeline
+          gráfico. Actualmente desarrollo sistemas de simulación industrial dentro de un entorno de
+          digital twins.
+        </p>
 
-      <p>
-        Llegué a la ingeniería por el camino largo. Estudié un ciclo superior de Administración y
-        Finanzas y en la ofimática avanzada apareció la pregunta que lo cambió todo: cómo funciona
-        por dentro lo que hace que un ordenador ejecute algo. Me trasladé a Valencia para estudiar
-        Ingeniería Multimedia y me especialicé en shaders GPU, simulación física y validación de
-        algoritmos contra datos reales. Mi Trabajo Fin de Grado, en colaboración con el Instituto de
-        Biomecánica de Valencia, obtuvo Matrícula de Honor.
-      </p>
+        <p>
+          Llegué a la ingeniería por el camino largo. Estudié un ciclo superior de Administración y
+          Finanzas y en la ofimática avanzada apareció la pregunta que lo cambió todo: cómo funciona
+          por dentro lo que hace que un ordenador ejecute algo. Me trasladé a Valencia para estudiar
+          Ingeniería Multimedia y me especialicé en shaders GPU, simulación física y validación de
+          algoritmos contra datos reales. Mi Trabajo Fin de Grado, en colaboración con el Instituto
+          de Biomecánica de Valencia, obtuvo Matrícula de Honor.
+        </p>
 
-      <p>
-        Busco puestos remotos internacionales o reubicación dentro de la UE, en equipos técnicos que
-        trabajen en simulación, gráficos en tiempo real, o sistemas cercanos.
-      </p>
+        <p>
+          Busco puestos remotos internacionales o reubicación dentro de la UE, en equipos técnicos
+          que trabajen en simulación, gráficos en tiempo real, o sistemas cercanos.
+        </p>
+      </div>
+
+      <section class="contact" aria-labelledby="contacto">
+        <ContactCard lang="es">
+          <h2 id="contacto" class="contact-title">Contacto</h2>
+        </ContactCard>
+      </section>
     </div>
-
-    <section class="contact" aria-labelledby="contacto">
-      <h2 id="contacto" class="contact-title">Contacto</h2>
-      <ContactCard lang="es" />
-    </section>
   </article>
 </BaseLayout>

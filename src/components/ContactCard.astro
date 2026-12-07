@@ -15,6 +15,13 @@ const labels = { in: t.inSleeve, out: t.out };
      another click puts it back. Without JavaScript the card stays in the sleeve
      and its links work through it. -->
 <div class="cardholder" data-cardholder data-state="in">
+  {
+    Astro.slots.has('default') && (
+      <div class="cardholder-title">
+        <slot />
+      </div>
+    )
+  }
   <div class="cardholder-stage" data-stage>
     <div class="pocket" data-pocket>
       <div class="card-shadow" data-shadow aria-hidden="true"></div>
