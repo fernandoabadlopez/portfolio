@@ -93,6 +93,42 @@ const nodes = entries.map(({ data }) => {
                   </h2>
                   <p class="gallery-blurb">{node.blurb}</p>
                   <StackList stack={node.stack} />
+                  {node.credits.length > 0 && (
+                    <div class="gallery-credits">
+                      <p class="gallery-credits-label" id={`${name}-${node.slug}-credits`}>
+                        {t.credits}
+                      </p>
+                      <ul aria-labelledby={`${name}-${node.slug}-credits`}>
+                        {node.credits.map((credit) => (
+                          <li>
+                            {credit.href ? (
+                              <a href={credit.href} target="_blank" rel="noopener noreferrer">
+                                {credit.text}
+                              </a>
+                            ) : (
+                              credit.text
+                            )}
+                            {credit.license && (
+                              <>
+                                {' · '}
+                                {credit.licenseHref ? (
+                                  <a
+                                    href={credit.licenseHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer license"
+                                  >
+                                    {credit.license}
+                                  </a>
+                                ) : (
+                                  credit.license
+                                )}
+                              </>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             </article>

@@ -4,46 +4,277 @@
   "title": "Design System: NaN",
   "extensions": {
     "colorMeta": {
-      "chartreuse-signal": { "role": "primary", "displayName": "Chartreuse Signal", "canonical": "#c6f432", "tonalRamp": ["#2a3606", "#44570b", "#607b12", "#7fa21a", "#a1cb24", "#c6f432", "#dcf98a", "#f1fdd6"] },
-      "network-ground": { "role": "neutral", "displayName": "Network Ground", "canonical": "#e3e6e9", "tonalRamp": ["#1e2124", "#363a3e", "#51565b", "#6f757b", "#90969c", "#b5babf", "#e3e6e9", "#f5f6f7"] },
-      "node-body": { "role": "neutral", "displayName": "Node Body", "canonical": "#f1f3f4", "tonalRamp": ["#1f2122", "#383b3d", "#54585a", "#73777a", "#95999c", "#bcc0c2", "#dfe2e3", "#f1f3f4"] },
-      "netbox-grey": { "role": "neutral", "displayName": "Netbox Grey", "canonical": "#d8dce0", "tonalRamp": ["#1d2023", "#35393d", "#4f555a", "#6d7379", "#8e949a", "#b3b8bd", "#d8dce0", "#eff1f3"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#101214", "tonalRamp": ["#101214", "#262a2e", "#3f454b", "#5b6168", "#7b8188", "#a0a5ab", "#c9cdd1", "#eef0f2"] },
-      "ink-quiet": { "role": "neutral", "displayName": "Ink Quiet", "canonical": "#4a5057", "tonalRamp": ["#1a1c1f", "#2f3337", "#4a5057", "#666d74", "#868c93", "#a9aeb4", "#cfd2d6", "#eff0f2"] },
-      "wire-grey": { "role": "neutral", "displayName": "Wire Grey", "canonical": "#8a9096", "tonalRamp": ["#1c1e20", "#33373a", "#4e5357", "#6b7075", "#8a9096", "#abb0b5", "#cfd2d5", "#eff0f1"] },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#c3c8ce", "tonalRamp": ["#1d2023", "#35393e", "#50565c", "#6e757c", "#9097a0", "#c3c8ce", "#dde0e3", "#f2f3f5"] },
-      "viewer-ground": { "role": "neutral", "displayName": "Viewer Ground", "canonical": "#101214", "tonalRamp": ["#101214", "#262a2e", "#3f454b", "#5b6168", "#7b8188", "#a0a5ab", "#c9cdd1", "#eef0f2"] },
-      "viewer-ink": { "role": "neutral", "displayName": "Viewer Ink", "canonical": "#e3e6e9", "tonalRamp": ["#1e2124", "#363a3e", "#51565b", "#6f757b", "#90969c", "#b5babf", "#e3e6e9", "#f5f6f7"] },
-      "viewer-ink-quiet": { "role": "neutral", "displayName": "Viewer Ink Quiet", "canonical": "#9aa2aa", "tonalRamp": ["#1c1f22", "#34393e", "#4f565d", "#6d757d", "#9aa2aa", "#b4bac0", "#d3d7db", "#f0f2f3"] },
-      "viewer-hairline": { "role": "neutral", "displayName": "Viewer Hairline", "canonical": "#262a2e", "tonalRamp": ["#101214", "#262a2e", "#3f454b", "#5b6168", "#7b8188", "#a0a5ab", "#c9cdd1", "#eef0f2"] }
+      "chartreuse-signal": {
+        "role": "primary",
+        "displayName": "Chartreuse Signal",
+        "canonical": "#c6f432",
+        "tonalRamp": [
+          "#2a3606",
+          "#44570b",
+          "#607b12",
+          "#7fa21a",
+          "#a1cb24",
+          "#c6f432",
+          "#dcf98a",
+          "#f1fdd6"
+        ]
+      },
+      "network-ground": {
+        "role": "neutral",
+        "displayName": "Network Ground",
+        "canonical": "#e3e6e9",
+        "tonalRamp": [
+          "#1e2124",
+          "#363a3e",
+          "#51565b",
+          "#6f757b",
+          "#90969c",
+          "#b5babf",
+          "#e3e6e9",
+          "#f5f6f7"
+        ]
+      },
+      "node-body": {
+        "role": "neutral",
+        "displayName": "Node Body",
+        "canonical": "#f1f3f4",
+        "tonalRamp": [
+          "#1f2122",
+          "#383b3d",
+          "#54585a",
+          "#73777a",
+          "#95999c",
+          "#bcc0c2",
+          "#dfe2e3",
+          "#f1f3f4"
+        ]
+      },
+      "netbox-grey": {
+        "role": "neutral",
+        "displayName": "Netbox Grey",
+        "canonical": "#d8dce0",
+        "tonalRamp": [
+          "#1d2023",
+          "#35393d",
+          "#4f555a",
+          "#6d7379",
+          "#8e949a",
+          "#b3b8bd",
+          "#d8dce0",
+          "#eff1f3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#101214",
+        "tonalRamp": [
+          "#101214",
+          "#262a2e",
+          "#3f454b",
+          "#5b6168",
+          "#7b8188",
+          "#a0a5ab",
+          "#c9cdd1",
+          "#eef0f2"
+        ]
+      },
+      "ink-quiet": {
+        "role": "neutral",
+        "displayName": "Ink Quiet",
+        "canonical": "#4a5057",
+        "tonalRamp": [
+          "#1a1c1f",
+          "#2f3337",
+          "#4a5057",
+          "#666d74",
+          "#868c93",
+          "#a9aeb4",
+          "#cfd2d6",
+          "#eff0f2"
+        ]
+      },
+      "wire-grey": {
+        "role": "neutral",
+        "displayName": "Wire Grey",
+        "canonical": "#8a9096",
+        "tonalRamp": [
+          "#1c1e20",
+          "#33373a",
+          "#4e5357",
+          "#6b7075",
+          "#8a9096",
+          "#abb0b5",
+          "#cfd2d5",
+          "#eff0f1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#c3c8ce",
+        "tonalRamp": [
+          "#1d2023",
+          "#35393e",
+          "#50565c",
+          "#6e757c",
+          "#9097a0",
+          "#c3c8ce",
+          "#dde0e3",
+          "#f2f3f5"
+        ]
+      },
+      "viewer-ground": {
+        "role": "neutral",
+        "displayName": "Viewer Ground",
+        "canonical": "#101214",
+        "tonalRamp": [
+          "#101214",
+          "#262a2e",
+          "#3f454b",
+          "#5b6168",
+          "#7b8188",
+          "#a0a5ab",
+          "#c9cdd1",
+          "#eef0f2"
+        ]
+      },
+      "viewer-ink": {
+        "role": "neutral",
+        "displayName": "Viewer Ink",
+        "canonical": "#e3e6e9",
+        "tonalRamp": [
+          "#1e2124",
+          "#363a3e",
+          "#51565b",
+          "#6f757b",
+          "#90969c",
+          "#b5babf",
+          "#e3e6e9",
+          "#f5f6f7"
+        ]
+      },
+      "viewer-ink-quiet": {
+        "role": "neutral",
+        "displayName": "Viewer Ink Quiet",
+        "canonical": "#9aa2aa",
+        "tonalRamp": [
+          "#1c1f22",
+          "#34393e",
+          "#4f565d",
+          "#6d757d",
+          "#9aa2aa",
+          "#b4bac0",
+          "#d3d7db",
+          "#f0f2f3"
+        ]
+      },
+      "viewer-hairline": {
+        "role": "neutral",
+        "displayName": "Viewer Hairline",
+        "canonical": "#262a2e",
+        "tonalRamp": [
+          "#101214",
+          "#262a2e",
+          "#3f454b",
+          "#5b6168",
+          "#7b8188",
+          "#a0a5ab",
+          "#c9cdd1",
+          "#eef0f2"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "The home name only; wide and very heavy." },
+      "display": {
+        "displayName": "Display",
+        "purpose": "The home name only; wide and very heavy."
+      },
       "headline": { "displayName": "Headline", "purpose": "Case study and page titles, max 17em." },
       "title": { "displayName": "Title", "purpose": "Prose h2 and the contact heading." },
       "subtitle": { "displayName": "Subtitle", "purpose": "Prose h3." },
-      "node-title": { "displayName": "Node Title", "purpose": "Titles inside nodes; 1.0625rem on the output node." },
+      "node-title": {
+        "displayName": "Node Title",
+        "purpose": "Titles inside nodes; 1.0625rem on the output node."
+      },
       "body": { "displayName": "Body", "purpose": "Case-study prose at a 68ch measure." },
-      "brand": { "displayName": "Brand", "purpose": "The NaN mark in the header and on the output node." },
-      "label": { "displayName": "Label", "purpose": "Mono node names, netbox labels, parameter names, path bar." },
-      "label-small": { "displayName": "Label Small", "purpose": "Mono stack tokens, switch buttons, viewer bands, figure bars, language switch." }
+      "brand": {
+        "displayName": "Brand",
+        "purpose": "The NaN mark in the header and on the output node."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono node names, netbox labels, parameter names, path bar."
+      },
+      "label-small": {
+        "displayName": "Label Small",
+        "purpose": "Mono stack tokens, switch buttons, viewer bands, figure bars, language switch."
+      }
     },
     "shadows": [],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Entrances, press scale, parameter pane swap." },
-      { "name": "ease-in-out", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Wire draw during the first-visit evaluation order." },
-      { "name": "colour-transition", "value": "150ms ease", "purpose": "Colour, border and underline changes on hover and state; plain ease is deliberate." },
-      { "name": "press", "value": "transform 160ms var(--ease-out); scale(0.98) nodes, scale(0.97) switch buttons", "purpose": ":active feedback on nodes and technique buttons." },
-      { "name": "node-resolve", "value": "460ms var(--ease-out), stagger 70ms by --i, output node at 820ms; from opacity 0.4, translateY(6px), blur(2px)", "purpose": "First-visit home entrance, gated by [data-cook] and prefers-reduced-motion: no-preference." },
-      { "name": "wire-draw", "value": "480ms var(--ease-in-out), delay 360ms + --i * 70ms, pathLength 1 dashoffset 1 to 0", "purpose": "Wires draw after their nodes during the entrance; same gating." },
-      { "name": "wire-flow", "value": "700ms linear infinite, dasharray 7 5", "purpose": "Flow along the active wire after the entrance, motion allowed only." },
-      { "name": "params-swap", "value": "180ms var(--ease-out); opacity 0.35 to 1, blur 2px to 0 (WAAPI)", "purpose": "Parameter pane content change on node preview; skipped under reduced motion." },
-      { "name": "fig-reveal", "value": "animation-timeline: view(); range entry 0% to entry 55%; clip-path inset(10% 0 0 0) to 0, opacity 0.4 to 1", "purpose": "Scroll-linked figure reveal behind @supports (animation-timeline: view())." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Entrances, press scale, parameter pane swap."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Wire draw during the first-visit evaluation order."
+      },
+      {
+        "name": "colour-transition",
+        "value": "150ms ease",
+        "purpose": "Colour, border and underline changes on hover and state; plain ease is deliberate."
+      },
+      {
+        "name": "press",
+        "value": "transform 160ms var(--ease-out); scale(0.98) nodes, scale(0.97) switch buttons",
+        "purpose": ":active feedback on nodes and technique buttons."
+      },
+      {
+        "name": "node-resolve",
+        "value": "460ms var(--ease-out), stagger 70ms by --i, output node at 820ms; from opacity 0.4, translateY(6px), blur(2px)",
+        "purpose": "First-visit home entrance, gated by [data-cook] and prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "wire-draw",
+        "value": "480ms var(--ease-in-out), delay 360ms + --i * 70ms, pathLength 1 dashoffset 1 to 0",
+        "purpose": "Wires draw after their nodes during the entrance; same gating."
+      },
+      {
+        "name": "wire-flow",
+        "value": "700ms linear infinite, dasharray 7 5",
+        "purpose": "Flow along the active wire after the entrance, motion allowed only."
+      },
+      {
+        "name": "params-swap",
+        "value": "180ms var(--ease-out); opacity 0.35 to 1, blur 2px to 0 (WAAPI)",
+        "purpose": "Parameter pane content change on node preview; skipped under reduced motion."
+      },
+      {
+        "name": "fig-reveal",
+        "value": "animation-timeline: view(); range entry 0% to entry 55%; clip-path inset(10% 0 0 0) to 0, opacity 0.4 to 1",
+        "purpose": "Scroll-linked figure reveal behind @supports (animation-timeline: view())."
+      }
     ],
     "breakpoints": [
-      { "name": "phone-narrow", "value": "max-width 479.98px", "purpose": "Nav splits to two rows; technique switch becomes 2x2; parameter lists stack label over value." },
-      { "name": "tablet", "value": "min-width 768px", "purpose": "Graph two columns; lower row flex with 15rem output node; node details hide; pane shows tagline and stack; viewer 3fr/2fr up to 1179px; figure pairs two-up." },
-      { "name": "desktop", "value": "min-width 1180px", "purpose": "Network 7fr/5fr with spanning viewer; SVG wires and box ports shown; output node left of pane; sticky 13.5rem case rail." }
+      {
+        "name": "phone-narrow",
+        "value": "max-width 479.98px",
+        "purpose": "Nav splits to two rows; technique switch becomes 2x2; parameter lists stack label over value."
+      },
+      {
+        "name": "tablet",
+        "value": "min-width 768px",
+        "purpose": "Graph two columns; lower row flex with 15rem output node; node details hide; pane shows tagline and stack; viewer 3fr/2fr up to 1179px; figure pairs two-up."
+      },
+      {
+        "name": "desktop",
+        "value": "min-width 1180px",
+        "purpose": "Network 7fr/5fr with spanning viewer; SVG wires and box ports shown; output node left of pane; sticky 13.5rem case rail."
+      }
     ]
   },
   "components": [
@@ -115,7 +346,7 @@
       "name": "Gallery Node",
       "kind": "card",
       "refersTo": "node",
-      "description": "A gallery entry as a static node: mono slug header, a dark 4:3 viewer with the looping capture and the program's key chip over it, in sync, then title, blurb and stack chips beside it from 900px.",
+      "description": "A gallery entry as a static node: mono slug header, a dark 4:3 viewer with the looping capture and the program's key chip over it, in sync, then title, blurb, stack chips and any third-party credits beside it from 900px.",
       "html": "<article class=\"ds-gnode\"><span class=\"ds-gnode-head\">environment-mapping</span><div class=\"ds-gnode-body\"><div class=\"ds-gnode-media\"><span class=\"ds-key\"><i></i><b>[R]</b> refraction</span></div><div class=\"ds-gnode-text\"><p class=\"ds-gnode-title\">Environment mapping</p><p class=\"ds-gnode-blurb\">A cube map wraps the scene, and the shaders sample it along each surface's reflected or refracted view direction.</p><ul class=\"ds-gnode-stack\"><li>OpenGL</li><li>GLSL 1.50</li><li>C++</li></ul></div></div></article>",
       "css": ".ds-gnode { max-width: 44rem; background: var(--panel, #f1f3f4); color: var(--ink, #101214); border: 1px solid var(--rule, #c3c8ce); border-radius: 4px; font-family: 'Martian Grotesk', ui-sans-serif, system-ui, sans-serif; } .ds-gnode-head { display: block; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--rule, #c3c8ce); font-family: 'Martian Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; } .ds-gnode-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(12rem, 2fr); gap: 1rem 1.75rem; padding: 0.625rem; } .ds-gnode-media { position: relative; aspect-ratio: 4 / 3; background: var(--viewer, #101214); border-radius: 4px; } .ds-key { position: absolute; left: 0.75rem; bottom: 0.75rem; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.5rem; background: var(--viewer, #101214); color: var(--viewer-ink, #e3e6e9); border-radius: 2px; font-family: 'Martian Mono', ui-monospace, monospace; font-size: 0.625rem; } .ds-key i { width: 0.4rem; height: 0.4rem; background: var(--accent, #c6f432); } .ds-key b { font-weight: 400; color: var(--viewer-ink-2, #9aa2aa); } .ds-gnode-text { display: grid; align-content: start; justify-items: start; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 0; } .ds-gnode-title { margin: 0; font-size: 1.375rem; font-weight: 760; font-stretch: 110%; line-height: 1.12; letter-spacing: -0.02em; } .ds-gnode-blurb { margin: 0; max-width: 56ch; line-height: 1.6; color: var(--ink-2, #4a5057); } .ds-gnode-stack { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0; padding: 0; list-style: none; } .ds-gnode-stack li { padding: 0.125rem 0.4rem; border: 1px solid var(--rule, #c3c8ce); border-radius: 4px; color: var(--ink-2, #4a5057); font-family: 'Martian Mono', ui-monospace, monospace; font-size: 0.6875rem; }"
     },
@@ -140,13 +371,40 @@
       "Motion follows evaluation order: nodes resolve, wires draw, the output resolves last."
     ],
     "rules": [
-      { "name": "The One Signal Rule", "body": "Chartreuse means \"this is the live path\". If an element isn't active, selected or current, it doesn't get chartreuse.", "section": "colors" },
-      { "name": "The Rendered-Goes-Dark Rule", "body": "Anything computed or rendered (canvas, video, image, code) sits on the viewer ground. UI chrome never does.", "section": "colors" },
-      { "name": "The Tool Prints In Mono Rule", "body": "Mono is for things a node editor would print: slugs, parameters, readouts, figure numbers, code. Sentences use the grotesk.", "section": "typography" },
-      { "name": "The Width Is Weight Rule", "body": "Hierarchy climbs by weight and stretch together. The larger the role, the wider and heavier it gets (110% → 118% → 138% → 160% for the mark).", "section": "typography" },
-      { "name": "The Wires Only Where They Land Rule", "body": "Draw SVG wires only when the output node sits below the graph. Wherever it follows the viewer, each box keeps its own bus lane instead.", "section": "layout" },
-      { "name": "The Hairline, Not Shadow Rule", "body": "Separate with a 1px Hairline or a tonal step, never with a shadow. Hover and focus change stroke colour, never elevation.", "section": "elevation" },
-      { "name": "The Object Exception", "body": "The contact card is a physical object in 3D, not UI chrome. When it is lifted out of its sleeve it casts a soft shadow (ink at 55%, 14px blur, up to 0.3 opacity, offset down and right) on whatever is beneath it. No other element gets a shadow." }
+      {
+        "name": "The One Signal Rule",
+        "body": "Chartreuse means \"this is the live path\". If an element isn't active, selected or current, it doesn't get chartreuse.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rendered-Goes-Dark Rule",
+        "body": "Anything computed or rendered (canvas, video, image, code) sits on the viewer ground. UI chrome never does.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tool Prints In Mono Rule",
+        "body": "Mono is for things a node editor would print: slugs, parameters, readouts, figure numbers, code. Sentences use the grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Width Is Weight Rule",
+        "body": "Hierarchy climbs by weight and stretch together. The larger the role, the wider and heavier it gets (110% → 118% → 138% → 160% for the mark).",
+        "section": "typography"
+      },
+      {
+        "name": "The Wires Only Where They Land Rule",
+        "body": "Draw SVG wires only when the output node sits below the graph. Wherever it follows the viewer, each box keeps its own bus lane instead.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline, Not Shadow Rule",
+        "body": "Separate with a 1px Hairline or a tonal step, never with a shadow. Hover and focus change stroke colour, never elevation.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Object Exception",
+        "body": "The contact card is a physical object in 3D, not UI chrome. When it is lifted out of its sleeve it casts a soft shadow (ink at 55%, 14px blur, up to 0.3 opacity, offset down and right) on whatever is beneath it. No other element gets a shadow."
+      }
     ],
     "dos": [
       "Do reserve Chartreuse Signal for the active or current item, and keep it off body text and large fills.",

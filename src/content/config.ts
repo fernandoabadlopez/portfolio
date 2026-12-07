@@ -36,6 +36,20 @@ const galleryEntry = z.object({
   keys: z
     .array(z.object({ at: z.number(), text: z.string(), off: z.boolean().default(false) }))
     .default([]),
+  /**
+   * Third-party assets the capture shows, credited under the stack: what it
+   * is and whose (`text`, linked to `href`), and its licence if it has one.
+   */
+  credits: z
+    .array(
+      z.object({
+        text: z.string(),
+        href: z.string().url().optional(),
+        license: z.string().optional(),
+        licenseHref: z.string().url().optional(),
+      }),
+    )
+    .default([]),
 });
 
 const experiments = defineCollection({

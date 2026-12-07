@@ -47,7 +47,8 @@
   },
   "gallery": {
     "empty": "0 nodes",
-    "count": "{n} nodes"
+    "count": "{n} nodes",
+    "credits": "Credits"
   },
   "contact": {
     "node": "contact",

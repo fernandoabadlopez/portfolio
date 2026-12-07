@@ -1971,6 +1971,47 @@
     text-wrap: pretty;
   }
 
+  /* Third-party assets in the capture, credited small under the stack. */
+  .gallery-credits {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 56ch;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .gallery-credits-label {
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+
+  .gallery-credits ul {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  /* .nodes li makes every li in a node a flex row; a credit is running text. */
+  .gallery-credits li {
+    display: block;
+  }
+
+  .gallery-credits a {
+    text-decoration-line: underline;
+    text-decoration-color: var(--wire);
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gallery-credits a:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
+  }
+
   @media (min-width: 900px) {
     .gallery-body {
       grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);

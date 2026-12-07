@@ -67,7 +67,7 @@ experiments and gpu-techniques frontmatter:
 - slug             string
 - gifPlaceholder   boolean (default true)
 
-Gallery media is a looping, muted MP4 with a WebP poster, not a GIF: `/assets/gpu/<slug>.mp4` and `<slug>.webp` for gpu-techniques, `/assets/experiments/` for experiments. `gifPlaceholder` keeps its original name and means the entry has no media yet. The program's key presses are not burned into the video: an entry lists them under `keys` (time in seconds and text, keys in brackets), and the gallery shows them over the capture in sync.
+Gallery media is a looping, muted MP4 with a WebP poster, not a GIF: `/assets/gpu/<slug>.mp4` and `<slug>.webp` for gpu-techniques, `/assets/experiments/` for experiments. `gifPlaceholder` keeps its original name and means the entry has no media yet. The program's key presses are not burned into the video: an entry lists them under `keys` (time in seconds and text, keys in brackets), and the gallery shows them over the capture in sync. Third-party assets a capture shows are credited under `credits` (text, optional `href`, `license` and `licenseHref`), in each language.
 
 Case study bodies follow this structure: Context, Overview, then 3-6 technical sections chosen per project, ending in Links.
 
