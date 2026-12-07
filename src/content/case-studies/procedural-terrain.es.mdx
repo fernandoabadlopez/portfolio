@@ -64,7 +64,7 @@ Midpoint Displacement rellena los puntos medios de las aristas de cada celda. Di
 
 ## Fractal Brownian motion e híbrido multifractal
 
-Fractal Brownian motion suma varias capas, u octavas, de ruido. Cada octava multiplica la frecuencia por el delta de frecuencia y la amplitud por el delta de amplitud, así que cada capa añade detalle más fino y más tenue. La captura usa 8 octavas, amplitud base 0.5 y frecuencia 1, un delta de amplitud (gain) de 0.5 y un delta de frecuencia de 2.
+Fractal Brownian motion suma varias capas, u octavas, de ruido. Cada octava multiplica la frecuencia por el delta de frecuencia y la amplitud por el delta de amplitud, así que cada capa añade detalle más fino y más tenue. En el vídeo la amplitud base se mantiene en 0.5 y el delta de frecuencia en 2, mientras las octavas pasan de 1 a 8, el delta de amplitud (gain) de 0.5 a 0.62 y la frecuencia base de 3 a 5.
 
 Con **Hybrid Multifractal** activado, cada octava se pondera con el valor de las anteriores. Las zonas bajas y suaves se mantienen suaves y el detalle se concentra en las zonas altas, lo que da a valles y crestas un carácter distinto en lugar de una superficie uniformemente ruidosa.
 
@@ -83,7 +83,7 @@ Con **Hybrid Multifractal** activado, cada octava se pondera con el valor de las
 
 ## Erosión térmica
 
-La erosión térmica simula el material que se desliza por pendientes demasiado inclinadas para sostenerlo. Para cada celda se compara la diferencia de altura con sus vecinos más bajos con un umbral `T`; donde se supera, una fracción `c` del exceso se desplaza pendiente abajo. Repetir la pasada suaviza los picos afilados y acumula material al pie de las pendientes. La captura usa `c = 0.5` y `T = 0.01`, y la herramienta informa de la altura mínima y máxima del terreno tras la erosión (0.0108 y 1.0).
+La erosión térmica simula el material que se desliza por pendientes demasiado inclinadas para sostenerlo. Para cada celda se compara la diferencia de altura con sus vecinos más bajos con un umbral `T`; donde se supera, una fracción `c` del exceso se desplaza pendiente abajo. Repetir la pasada suaviza los picos afilados y acumula material al pie de las pendientes. El vídeo usa `c = 0.5` y `T = 0.01` y aplica 20 pasadas. Tras cada pasada la herramienta informa de la altura mínima y máxima del terreno: a lo largo de esas pasadas la máxima baja de 0.34 a 0.26, mientras la mínima se queda en 0.0006.
 
 <VisualPlaceholder
   kind="inline"

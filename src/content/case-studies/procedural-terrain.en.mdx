@@ -64,7 +64,7 @@ Midpoint Displacement fills the midpoints along the edges of each cell. Diamond-
 
 ## Fractal Brownian motion and hybrid multifractal
 
-Fractal Brownian motion sums several layers, or octaves, of noise. Each octave multiplies the frequency by the frequency delta and the amplitude by the amplitude delta, so every layer adds finer and fainter detail. The capture uses 8 octaves, a base amplitude of 0.5 and frequency of 1, an amplitude delta (gain) of 0.5 and a frequency delta of 2.
+Fractal Brownian motion sums several layers, or octaves, of noise. Each octave multiplies the frequency by the frequency delta and the amplitude by the amplitude delta, so every layer adds finer and fainter detail. In the video the base amplitude stays at 0.5 and the frequency delta at 2, while the octaves go from 1 to 8, the amplitude delta (gain) from 0.5 to 0.62 and the base frequency from 3 to 5.
 
 With **Hybrid Multifractal** enabled, each octave is weighted by the value of the ones before it. Low, smooth areas stay smooth and detail concentrates on higher ground, which gives valleys and ridges a different character instead of a uniformly noisy surface.
 
@@ -83,7 +83,7 @@ With **Hybrid Multifractal** enabled, each octave is weighted by the value of th
 
 ## Thermal erosion
 
-Thermal erosion simulates material sliding down slopes that are too steep to hold it. For each cell, the height difference with its lower neighbours is compared to a threshold `T`; where it is exceeded, a fraction `c` of the excess moves downhill. Repeating the pass softens sharp peaks and piles material at the foot of slopes. The capture uses `c = 0.5` and `T = 0.01`, and the tool reports the minimum and maximum height of the terrain after erosion (0.0108 and 1.0).
+Thermal erosion simulates material sliding down slopes that are too steep to hold it. For each cell, the height difference with its lower neighbours is compared to a threshold `T`; where it is exceeded, a fraction `c` of the excess moves downhill. Repeating the pass softens sharp peaks and piles material at the foot of slopes. The video uses `c = 0.5` and `T = 0.01` and applies 20 passes. After each pass the tool reports the minimum and maximum height of the terrain: over those passes the maximum drops from 0.34 to 0.26, while the minimum stays at 0.0006.
 
 <VisualPlaceholder
   kind="inline"
