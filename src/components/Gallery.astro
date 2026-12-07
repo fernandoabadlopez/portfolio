@@ -1,0 +1,89 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PendingGallery from './PendingGallery.astro';
+import PendingPlate from './PendingPlate.astro';
+import StackList from './StackList.astro';
+import { ui, type Lang } from '../i18n/utils';
+import { assetExists } from '../lib/media';
+
+interface Props {
+  entries: CollectionEntry<'gpu-techniques'>[] | CollectionEntry<'experiments'>[];
+  lang: Lang;
+  /** Node name for the box, and for the pending node while it is empty. */
+  name: string;
+  /** Folder under /assets/ holding `<slug>.mp4` and its `<slug>.webp` poster. */
+  assets: string;
+  /** Placeholder text shown while the gallery has no entries. */
+  pending: string;
+}
+
+const { entries, lang, name, assets, pending } = Astro.props;
+const t = ui[lang].gallery;
+
+const nodes = entries.map(({ data }) => {
+  const video = `/assets/${assets}/${data.slug}.mp4`;
+  const poster = `/assets/${assets}/${data.slug}.webp`;
+  const hasVideo = !data.gifPlaceholder && assetExists(video);
+  if (!data.gifPlaceholder && !hasVideo) {
+    console.warn(`Gallery: ${video} is not in public/ yet, rendering placeholder`);
+  }
+  return {
+    ...data,
+    video: hasVideo ? video : null,
+    poster: hasVideo && assetExists(poster) ? poster : undefined,
+  };
+});
+---
+
+{
+  nodes.length === 0 ? (
+    <PendingGallery name={name} pending={pending} />
+  ) : (
+    <section class="netbox gallery" aria-label={name}>
+      <p class="netbox-label">{t.count.replace('{n}', String(nodes.length))}</p>
+      <ol class="nodes gallery-nodes">
+        {nodes.map((node) => (
+          <li>
+            <article class="node gallery-node" aria-labelledby={`${name}-${node.slug}`}>
+              <span class="node-head">
+                <span class="node-name">{node.slug}</span>
+              </span>
+              <div class="gallery-body">
+                <div class:list={['fig-box', 'gallery-media', !node.video && 'is-pending']}>
+                  {node.video ? (
+                    <video
+                      src={node.video}
+                      poster={node.poster}
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      data-autopause
+                    />
+                  ) : (
+                    <PendingPlate />
+                  )}
+                </div>
+                <div class="gallery-text">
+                  <h2 class="gallery-title" id={`${name}-${node.slug}`}>
+                    {node.title}
+                  </h2>
+                  <p class="gallery-blurb">{node.blurb}</p>
+                  <StackList stack={node.stack} />
+                </div>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+<script>
+  import { initFigures } from '../scripts/figures';
+
+  // Videos load and play only on screen; under reduced motion they keep their
+  // poster and show native controls instead.
+  document.addEventListener('astro:page-load', initFigures);
+</script>

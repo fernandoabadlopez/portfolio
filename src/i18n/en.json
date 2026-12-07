@@ -46,7 +46,8 @@
     "inProgress": "in progress"
   },
   "gallery": {
-    "empty": "0 nodes"
+    "empty": "0 nodes",
+    "count": "{n} nodes"
   },
   "contact": {
     "node": "contact",

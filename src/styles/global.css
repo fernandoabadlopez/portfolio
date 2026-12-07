@@ -1693,6 +1693,62 @@
     background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 11px);
     border-radius: calc(var(--radius) - 1px);
   }
+
+  /* --- Galleries: one network box, each entry a node on its bus holding a
+     viewer with the technique's recording beside its notes. ------------ */
+
+  .gallery {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .gallery-nodes {
+    gap: clamp(0.75rem, 1.5vw, 1rem);
+  }
+
+  .gallery-body {
+    display: grid;
+    gap: 1rem 1.75rem;
+    padding: 0.5rem;
+  }
+
+  .gallery-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery-text {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 0.75rem;
+    padding: 0 0.25rem 0.5rem;
+  }
+
+  .gallery-title {
+    font-weight: 760;
+    font-stretch: 110%;
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .gallery-blurb {
+    max-width: 56ch;
+    line-height: 1.6;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 900px) {
+    .gallery-body {
+      grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);
+      padding: 0.625rem;
+    }
+
+    .gallery-text {
+      padding: 0.5rem 0.5rem 0.5rem 0;
+    }
+  }
 }
 
 /* ---------------------------------------------------------------------------
