@@ -68,6 +68,17 @@ const nodes = entries.map(({ data }) => {
                         preload="none"
                         data-autopause
                       />
+                      <button
+                        type="button"
+                        class="gallery-zoom"
+                        data-zoom={node.slug}
+                        aria-haspopup="dialog"
+                        aria-label={`${t.zoom}: ${node.title}`}
+                      >
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />
+                        </svg>
+                      </button>
                       {node.keys.length > 0 && (
                         <ol class="gallery-keys" data-keys aria-hidden="true">
                           {node.keys.map((chip) => (
@@ -135,6 +146,22 @@ const nodes = entries.map(({ data }) => {
           </li>
         ))}
       </ol>
+      {/* One enlarged view per gallery: the script fills it with the capture
+          that was opened, at the moment it had reached. */}
+      <dialog class="zoom" data-zoom-dialog aria-labelledby={`${name}-zoom-name`}>
+        <div class="zoom-frame" data-zoom-frame>
+          <div class="node-head zoom-head">
+            <span class="node-name" id={`${name}-zoom-name`} data-zoom-name />
+            <button type="button" class="zoom-close" data-zoom-close>
+              {t.close}
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+              </svg>
+            </button>
+          </div>
+          <div class="gallery-media zoom-media" data-zoom-media />
+        </div>
+      </dialog>
     </section>
   )
 }
@@ -142,7 +169,13 @@ const nodes = entries.map(({ data }) => {
 <script>
   import { initFigures } from '../scripts/figures';
 
+  import { initVideoZoom } from '../scripts/video-zoom';
+
   // Videos load and play only on screen; under reduced motion they keep their
   // poster and show native controls instead. Key chips follow the frame shown.
-  document.addEventListener('astro:page-load', initFigures);
+  // Any capture can be enlarged into the gallery's dialog.
+  document.addEventListener('astro:page-load', () => {
+    initFigures();
+    initVideoZoom();
+  });
 </script>

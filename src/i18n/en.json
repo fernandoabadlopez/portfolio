@@ -48,7 +48,9 @@
   "gallery": {
     "empty": "0 nodes",
     "count": "{n} nodes",
-    "credits": "Credits"
+    "credits": "Credits",
+    "zoom": "Enlarge video",
+    "close": "Close"
   },
   "contact": {
     "node": "contact",

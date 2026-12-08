@@ -2006,6 +2006,122 @@
     bottom: auto;
   }
 
+  /* Enlarge: a small ink button in the capture's top corner, drawn like the
+     key chips. The capture itself also opens it while it has no controls. */
+  .gallery-node .gallery-media video:not([controls]) {
+    cursor: zoom-in;
+  }
+
+  .gallery-zoom {
+    position: absolute;
+    top: 3.33%;
+    right: 2.5%;
+    display: grid;
+    place-items: center;
+    width: clamp(1.75rem, 4.6cqi, 2.25rem);
+    aspect-ratio: 1;
+    padding: 0;
+    background: rgb(16 18 20 / 0.82);
+    border: 1px solid #262a2e;
+    border-radius: var(--radius);
+    color: var(--viewer-ink);
+    cursor: zoom-in;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .gallery-zoom svg,
+  .zoom-close svg {
+    width: 55%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: square;
+  }
+
+  .gallery-zoom:hover {
+    background: var(--ink);
+    color: var(--accent);
+  }
+
+  /* The enlarged capture: a node over the dimmed page, as big as the screen
+     allows at 4:3. The dialog fills the viewport, so a click beside the node
+     lands on it and closes. */
+  .zoom {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: clamp(0.75rem, 3vw, 2rem);
+    background: transparent;
+    border: 0;
+    overflow: hidden;
+  }
+
+  .zoom[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .zoom::backdrop {
+    background: rgb(16 18 20 / 0.88);
+  }
+
+  html:has(.zoom[open]) {
+    overflow: hidden;
+  }
+
+  .zoom-frame {
+    width: min(100%, 80rem, (100dvh - 2 * clamp(0.75rem, 3vw, 2rem) - 3rem) * 4 / 3);
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    transform-origin: 0 0;
+  }
+
+  .zoom-head {
+    align-items: center;
+    flex-wrap: nowrap;
+  }
+
+  .zoom-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.15rem 0.2rem 0.15rem 0.45rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .zoom-close svg {
+    width: 0.9rem;
+  }
+
+  .zoom-close:hover {
+    background: var(--accent);
+  }
+
+  .zoom-media {
+    margin: 0.5rem;
+    overflow: hidden;
+    background: var(--viewer-ground);
+    border-radius: var(--radius);
+  }
+
+  .zoom-media video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
   .gallery-text {
     display: grid;
     align-content: start;

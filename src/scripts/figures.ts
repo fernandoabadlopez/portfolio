@@ -11,7 +11,7 @@ type FrameVideo = HTMLVideoElement & {
  * callbacks give the presented frame's own time, so a chip changes on the
  * exact frame its key was pressed; timeupdate is the coarse fallback.
  */
-function syncKeys(video: FrameVideo, list: HTMLElement) {
+export function syncKeys(video: FrameVideo, list: HTMLElement) {
   if (list.dataset.synced) return;
   list.dataset.synced = '';
   const chips = Array.from(list.children) as HTMLElement[];
