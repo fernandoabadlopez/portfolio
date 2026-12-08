@@ -12,6 +12,9 @@ const t = ui[lang].contact;
 // once it is tilted. global.css sets it so that one NaN shows whole.
 const wallRow = Array(10).fill('NaN').join(' ');
 const wallRows = Array.from({ length: 19 }, () => wallRow);
+
+// The contact file, also behind the QR code on the card's back.
+const vcf = '/fernando-abad-lopez.vcf';
 ---
 
 <!-- The contact links as a trading card kept in a clear sleeve. Clicking pulls
@@ -91,6 +94,17 @@ const wallRows = Array.from({ length: 19 }, () => wallRow);
             <div class="card-face card-back">
               <p class="card-mark">NaN</p>
               <p class="card-expansion">Not a Number</p>
+              <figure class="card-qr">
+                <img
+                  src="/assets/contact/qr.svg"
+                  width="33"
+                  height="33"
+                  alt={t.qr}
+                  decoding="async"
+                  draggable="false"
+                />
+                <figcaption>{t.scan}</figcaption>
+              </figure>
             </div>
             <span class="card-edge card-edge-l" aria-hidden="true"></span>
             <span class="card-edge card-edge-r" aria-hidden="true"></span>
@@ -118,6 +132,22 @@ const wallRows = Array.from({ length: 19 }, () => wallRow);
   <p class="cardholder-hint" id="cardholder-hint" data-hints={JSON.stringify(t.hint)}>
     {t.hint.in}
   </p>
+  <!-- The contact as a file anyone's phone can add, and the system share sheet
+       where there is one (the script shows that button). -->
+  <div class="cardholder-actions">
+    <a class="card-action" href={vcf}>{t.save}</a>
+    <button
+      type="button"
+      class="card-action"
+      data-card-share
+      data-vcf={vcf}
+      data-file="Fernando Abad López.vcf"
+      data-title="Fernando Abad López"
+      hidden
+    >
+      {t.share}
+    </button>
+  </div>
 </div>
 
 <script>

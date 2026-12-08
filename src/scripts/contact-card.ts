@@ -86,6 +86,37 @@ function arcLength(arc: [Vec, Vec, Vec, Vec]): number {
   return length;
 }
 
+/**
+ * The share button opens the system share sheet with the contact file, or
+ * with the page where files can't be shared, and only shows where there is a
+ * share sheet. The file is fetched ahead: Safari opens the sheet only straight
+ * from the tap, not after a wait.
+ */
+function setUpShare(button: HTMLButtonElement, signal: AbortSignal) {
+  if (!('share' in navigator)) return;
+  const { vcf = '', file: name = '', title = '' } = button.dataset;
+  let file: File | null = null;
+  if ('canShare' in navigator) {
+    fetch(vcf, { signal })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!blob) return;
+        const candidate = new File([blob], name, { type: 'text/vcard' });
+        if (navigator.canShare({ files: [candidate] })) file = candidate;
+      })
+      .catch(() => {});
+  }
+  button.hidden = false;
+  button.addEventListener(
+    'click',
+    () => {
+      const data: ShareData = file ? { files: [file], title } : { title, url: location.href };
+      navigator.share(data).catch(() => {});
+    },
+    { signal },
+  );
+}
+
 export function initContactCard() {
   controller?.abort();
   controller = null;
@@ -110,6 +141,9 @@ export function initContactCard() {
   const ac = new AbortController();
   controller = ac;
   const { signal } = ac;
+
+  const share = root.querySelector<HTMLButtonElement>('[data-card-share]');
+  if (share) setUpShare(share, signal);
 
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fineQuery = window.matchMedia('(hover: hover) and (pointer: fine)');

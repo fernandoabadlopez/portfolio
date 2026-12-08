@@ -53,6 +53,10 @@
   "contact": {
     "node": "contacto",
     "portrait": "Retrato de Fernando Abad López",
+    "save": "Guardar contacto",
+    "share": "Compartir",
+    "scan": "Escanea y guarda mi contacto",
+    "qr": "Código QR que abre mi ficha de contacto",
     "hint": {
       "in": "Haz clic en el cromo para sacarlo",
       "inTouch": "Toca el cromo para sacarlo",

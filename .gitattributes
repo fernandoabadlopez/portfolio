@@ -3,3 +3,6 @@
 *.woff2 binary
 *.mp4 binary
 *.webm binary
+
+# vCard needs CRLF line endings; keep the bytes as they are.
+*.vcf -text

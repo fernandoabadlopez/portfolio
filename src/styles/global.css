@@ -709,7 +709,8 @@
     color: var(--viewer-ink-2);
   }
 
-  .modes {
+  .modes,
+  .cardholder-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 1px;
@@ -726,7 +727,8 @@
     }
   }
 
-  .mode {
+  .mode,
+  .card-action {
     flex: 1 1 auto;
     padding: 0.4rem 0.5rem;
     background: var(--panel);
@@ -740,7 +742,8 @@
       transform 160ms var(--ease-out);
   }
 
-  .mode:active {
+  .mode:active,
+  .card-action:active {
     transform: scale(0.97);
   }
 
@@ -750,7 +753,8 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .mode:not([aria-pressed='true']):hover {
+    .mode:not([aria-pressed='true']):hover,
+    .card-action:hover {
       background: var(--ground);
       color: var(--ink);
     }
@@ -1635,6 +1639,31 @@
     color: var(--viewer-ink-2);
   }
 
+  /* The QR code opens the contact file. Ink squares on a Node Body plate whose
+     padding is the code's quiet zone, so a phone reads it off the dark back. */
+  .card-qr {
+    display: grid;
+    justify-items: center;
+    gap: 0.75em;
+    margin-top: 2em;
+  }
+
+  .card-qr img {
+    width: 8.5em;
+    height: 8.5em;
+    padding: 0.85em;
+    background: var(--panel);
+    border-radius: calc(var(--radius) - 1px);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .card-qr figcaption {
+    font-family: var(--font-code);
+    font-size: 0.6875em;
+    color: var(--viewer-ink-2);
+  }
+
   /* The clear sleeve: a tinted film with two sheen bands, a welded seam and
      a thumb notch at the mouth. It holds the lower 44% of the card. */
   .sleeve {
@@ -1757,6 +1786,18 @@
     visibility: hidden;
   }
 
+  /* Save and share: the switch strip under the hint. Like the hint, it never
+     widens the holder. */
+  .cardholder-actions {
+    width: 0;
+    min-width: calc(100% - 4rem);
+    margin: 0 2rem 1.5rem;
+  }
+
+  .card-action {
+    text-align: center;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .card-params a:hover {
       text-decoration-color: currentColor;
@@ -1783,6 +1824,11 @@
     .cardholder-hint {
       padding-inline: 1rem;
       text-align: center;
+    }
+
+    .cardholder-actions {
+      min-width: calc(100% - 2rem);
+      margin-inline: 1rem;
     }
   }
 
