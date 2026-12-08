@@ -193,8 +193,7 @@
 
   .nav-links a,
   .path a,
-  .params-link,
-  .site-foot a {
+  .params-link {
     text-decoration-line: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 1px;
@@ -272,8 +271,7 @@
   @media (hover: hover) and (pointer: fine) {
     .nav-links a:hover,
     .path a:hover,
-    .params-link:hover,
-    .site-foot a:hover {
+    .params-link:hover {
       text-decoration-color: currentColor;
     }
 

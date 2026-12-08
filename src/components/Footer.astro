@@ -1,18 +1,9 @@
 ---
-import LanguageSwitch from './LanguageSwitch.astro';
-import type { Lang } from '../i18n/utils';
-
-interface Props {
-  lang: Lang;
-}
-
-const { lang } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-foot">
   <div class="shell site-foot-row">
     <p>© {year} Fernando Abad López</p>
-    <LanguageSwitch lang={lang} />
   </div>
 </footer>
