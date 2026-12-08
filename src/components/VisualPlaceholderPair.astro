@@ -1,5 +1,5 @@
 ---
-import { assetExists, mediaType } from '../lib/media';
+import { assetExists, mediaType, versioned } from '../lib/media';
 import PendingPlate from './PendingPlate.astro';
 
 interface Props {
@@ -15,14 +15,7 @@ interface Props {
   fit?: 'cover' | 'contain';
 }
 
-const {
-  kind = 'inline',
-  descriptionA,
-  descriptionB,
-  srcA,
-  srcB,
-  fit = 'cover',
-} = Astro.props;
+const { kind = 'inline', descriptionA, descriptionB, srcA, srcB, fit = 'cover' } = Astro.props;
 
 function resolve(src: string | undefined, description: string) {
   const media = mediaType(src);
@@ -38,7 +31,7 @@ function resolve(src: string | undefined, description: string) {
     console.warn(`VisualPlaceholderPair: ${src} is not in public/ yet, rendering placeholder`);
   }
 
-  return { media, hasAsset, src, description };
+  return { media, hasAsset, src: hasAsset ? versioned(src!) : src, description };
 }
 
 const boxes = [resolve(srcA, descriptionA), resolve(srcB, descriptionB)];

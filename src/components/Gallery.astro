@@ -4,7 +4,7 @@ import PendingGallery from './PendingGallery.astro';
 import PendingPlate from './PendingPlate.astro';
 import StackList from './StackList.astro';
 import { ui, type Lang } from '../i18n/utils';
-import { assetExists } from '../lib/media';
+import { assetExists, versioned } from '../lib/media';
 
 interface Props {
   entries: CollectionEntry<'gpu-techniques'>[] | CollectionEntry<'experiments'>[];
@@ -36,8 +36,8 @@ const nodes = entries.map(({ data }) => {
   }
   return {
     ...data,
-    video: hasVideo ? video : null,
-    poster: hasVideo && assetExists(poster) ? poster : undefined,
+    video: hasVideo ? versioned(video) : null,
+    poster: hasVideo && assetExists(poster) ? versioned(poster) : undefined,
   };
 });
 ---

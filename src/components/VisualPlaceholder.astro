@@ -1,5 +1,5 @@
 ---
-import { assetExists, mediaType } from '../lib/media';
+import { assetExists, mediaType, versioned } from '../lib/media';
 import PendingPlate from './PendingPlate.astro';
 
 interface Props {
@@ -39,11 +39,23 @@ if (isMedia && !hasAsset) {
   <div class:list={['fig-box', !hasAsset && 'is-pending']} data-fit={fit}>
     {
       hasAsset && media === 'video' && (
-        <video src={src} autoplay muted loop playsinline preload="metadata" data-autopause />
+        <video
+          src={versioned(src!)}
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          data-autopause
+        />
       )
     }
 
-    {hasAsset && media === 'image' && <img src={src} alt={description} loading="lazy" />}
+    {
+      hasAsset && media === 'image' && (
+        <img src={versioned(src!)} alt={description} loading="lazy" />
+      )
+    }
 
     {!hasAsset && <PendingPlate />}
   </div>

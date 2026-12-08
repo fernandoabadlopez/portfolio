@@ -1,5 +1,6 @@
 ---
 import { ui, type Lang } from '../i18n/utils';
+import { versioned } from '../lib/media';
 
 interface Props {
   lang: Lang;
@@ -52,7 +53,7 @@ const vcf = '/fernando-abad-lopez.vcf';
                     {wallRows.map((row) => <span>{row}</span>)}
                   </div>
                   <img
-                    src="/assets/contact/portrait.webp"
+                    src={versioned('/assets/contact/portrait.webp')}
                     width="800"
                     height="712"
                     alt={t.portrait}
@@ -103,7 +104,7 @@ const vcf = '/fernando-abad-lopez.vcf';
               <p class="card-expansion">Not a Number</p>
               <figure class="card-qr">
                 <img
-                  src="/assets/contact/qr.svg"
+                  src={versioned('/assets/contact/qr.svg')}
                   width="33"
                   height="33"
                   alt={t.qr}

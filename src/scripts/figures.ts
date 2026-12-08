@@ -63,7 +63,13 @@ export function initFigures() {
         const target = entry.target;
         if (target instanceof HTMLVideoElement) {
           if (entry.isIntersecting && !reduced) {
-            target.play().catch(() => {});
+            target.play().catch((error: unknown) => {
+              // Autoplay refused (iOS Low Power Mode, data saver): hand the
+              // video to the visitor instead of leaving a still frame.
+              if (error instanceof DOMException && error.name === 'NotAllowedError') {
+                target.controls = true;
+              }
+            });
           } else {
             target.pause();
           }
@@ -76,6 +82,10 @@ export function initFigures() {
   );
 
   for (const video of videos) {
+    // After a client-side navigation the page is parsed in a detached
+    // document first; a video that tried to load there has given up with
+    // "no source" and never retries on its own.
+    if (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) video.load();
     const keys = video.parentElement?.querySelector<HTMLElement>('[data-keys]');
     if (keys) syncKeys(video, keys);
     if (reduced) {
