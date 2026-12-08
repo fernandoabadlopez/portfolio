@@ -134,6 +134,7 @@ export function initContactCard() {
   const toggle = root.querySelector<HTMLButtonElement>('[data-card-toggle]');
   const hint = root.querySelector<HTMLElement>('.cardholder-hint');
   const art = root.querySelector<HTMLElement>('[data-art]');
+  const back = root.querySelector<HTMLElement>('.card-back');
   if (!stage || !pocket || !travel || !tilt || !spinner || !sleeve || !shadow || !toggle || !hint) {
     return;
   }
@@ -281,6 +282,21 @@ export function initContactCard() {
     art.style.setProperty('--foil-o', Math.max(turned, 0.85 * swept).toFixed(3));
   }
 
+  /**
+   * The velvet on the back. Its pile lights up at grazing angles, so as the
+   * card leans the dark centre slides across the face and the rim of light
+   * grows. `leanX` and `leanY` are the back's own tilt in degrees.
+   */
+  function nap(leanX: number, leanY: number) {
+    if (!back) return;
+    const x = clamp(leanY, -20, 20);
+    const y = clamp(leanX, -20, 20);
+    const strength = reducedQuery.matches ? 0 : smooth(clamp(Math.hypot(x, y) / 12, 0, 1));
+    back.style.setProperty('--nap-x', `${(50 - x * 2.5).toFixed(1)}%`);
+    back.style.setProperty('--nap-y', `${(46 + y * 2.5).toFixed(1)}%`);
+    back.style.setProperty('--nap-o', strength.toFixed(3));
+  }
+
   function render() {
     const needs3d = progress > 0 || spin !== 0 || tiltX !== 0 || tiltY !== 0;
     if (!needs3d) {
@@ -306,6 +322,9 @@ export function initContactCard() {
       tiltY + 0.5 * facing - 0.4 * tiltX,
       e > path.split ? (e - path.split) / (1 - path.split) : 0,
     );
+    // The back faces the viewer when the front is half a turn away.
+    const backFacing = (((spin % 360) + 360) % 360) - 180;
+    nap(tiltX, -(tiltY + backFacing));
 
     const lifted = path.lift > 0 ? clamp(at.z / path.lift, 0, 1) : 0;
     shadow!.style.opacity = (0.3 * lifted).toFixed(3);
