@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { path, ui, type Lang } from '../i18n/utils';
 import { assetExists, versioned } from '../lib/media';
+import ContactCard from './ContactCard.astro';
 
 interface Props {
   entries: CollectionEntry<'case-studies'>[];
@@ -12,6 +13,7 @@ const { entries, lang } = Astro.props;
 const t = ui[lang].factory;
 const c = t.station;
 const hints: Record<string, string> = c.hints;
+const steps: Record<string, string> = t.idea.steps;
 const base = path('work', lang);
 
 // Each card loops the most striking stretch of the project's footage
@@ -141,9 +143,25 @@ const short: Record<string, string> = {
       ))
     }
 
+    <!-- What the line does to the idea, said on the way to each station. -->
+    <div class="factory-caption" aria-hidden="true">
+      <p data-cap="raw">{t.idea.raw}</p>
+      {stations.map((s) => (steps[s.slug] ? <p data-cap={s.slug}>{steps[s.slug]}</p> : null))}
+    </div>
+
+    <!-- The end of the line: a lit frame on the wall with the contact card. -->
+    <div class="factory-contact" data-contact inert>
+      <div class="factory-frame">
+        <ContactCard lang={lang}>
+          <h2 class="contact-title">{lang === 'es' ? 'Contacto' : 'Contact'}</h2>
+        </ContactCard>
+      </div>
+    </div>
+
     <div class="factory-rail" aria-hidden="true">
       <span data-rail="nan">NaN</span>
       {stations.map((s) => <span data-rail={s.slug}>{short[s.slug] ?? s.slug}</span>)}
+      <span data-rail="contact">{lang === 'es' ? 'Contacto' : 'Contact'}</span>
       <span data-rail="game">{t.game}</span>
     </div>
   </div>

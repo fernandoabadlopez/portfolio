@@ -22,7 +22,7 @@ const sections = headings.filter((heading) => heading.depth === 2);
 const domain = domainOf(stack);
 ---
 
-<BaseLayout title={title} lang={lang} theme="night">
+<BaseLayout title={title} lang={lang} theme="night" reading>
   <article class="shell case">
     <header class="case-head">
       <h1 class="case-title">
@@ -54,6 +54,14 @@ const domain = domainOf(stack);
           )
         }
       </dl>
+
+      <div class="case-reading" role="group" aria-label={t.reading} data-reading-switch>
+        <span>{t.reading}</span>
+        <span class="factory-seg">
+          <button type="button" data-paper-set="0" aria-pressed="true">{t.night}</button>
+          <button type="button" data-paper-set="1" aria-pressed="false">{t.paper}</button>
+        </span>
+      </div>
     </header>
 
     <div class="case-grid">
@@ -87,5 +95,25 @@ const domain = domainOf(stack);
   document.addEventListener('astro:page-load', () => {
     initCaseRail();
     initFigures();
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-paper-set]');
+    const sync = () =>
+      buttons.forEach((b) =>
+        b.setAttribute(
+          'aria-pressed',
+          String((b.dataset.paperSet === '1') === root.hasAttribute('data-paper')),
+        ),
+      );
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const on = b.dataset.paperSet === '1';
+        root.toggleAttribute('data-paper', on);
+        try {
+          localStorage.setItem('nan-paper', on ? '1' : '0');
+        } catch {}
+        sync();
+      }),
+    );
+    sync();
   });
 </script>

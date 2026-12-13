@@ -44,19 +44,29 @@ interface Spark {
   life: number;
 }
 
-/** Rasterises the word large, then keeps every grid cell whose centre is ink. */
+/**
+ * Rasterises the word large, one letter at a time on whole cells, so the same
+ * letter always lands on the grid the same way, then keeps every cell that is
+ * at least half ink.
+ */
 function bricksFor(word: string, vw: number): Brick[] {
   const c = document.createElement('canvas');
   const t = c.getContext('2d', { willReadFrequently: true });
   if (!t) return [];
   const font = '800 200px "Martian Grotesk", system-ui, sans-serif';
+  const cell = 18;
   t.font = font;
-  c.width = Math.ceil(t.measureText(word).width) + 20;
+  const chars = [...word];
+  const adv = chars.map((ch) => Math.ceil(t.measureText(ch).width / cell) * cell);
+  c.width = adv.reduce((a, b) => a + b, 0) + cell * 2;
   c.height = 220;
   t.font = font;
-  t.fillText(word, 10, 180);
+  let x = cell;
+  chars.forEach((ch, i) => {
+    t.fillText(ch, x, 180);
+    x += adv[i];
+  });
   const data = t.getImageData(0, 0, c.width, c.height).data;
-  const cell = 18;
   const cols = Math.floor(c.width / cell);
   const rows = Math.floor(c.height / cell);
   const cells: [number, number][] = [];
@@ -66,9 +76,16 @@ function bricksFor(word: string, vw: number): Brick[] {
     maxC = 0;
   for (let r = 0; r < rows; r++) {
     for (let q = 0; q < cols; q++) {
-      const x = Math.floor((q + 0.5) * cell);
-      const y = Math.floor((r + 0.5) * cell);
-      if (data[(y * c.width + x) * 4 + 3] > 140) {
+      // Coverage on a 6×6 sample of the cell.
+      let ink = 0;
+      for (let j = 0; j < 6; j++) {
+        for (let k = 0; k < 6; k++) {
+          const sx = Math.floor((q + (k + 0.5) / 6) * cell);
+          const sy = Math.floor((r + (j + 0.5) / 6) * cell);
+          if (data[(sy * c.width + sx) * 4 + 3] > 127) ink++;
+        }
+      }
+      if (ink >= 18) {
         cells.push([q, r]);
         minR = Math.min(minR, r);
         maxR = Math.max(maxR, r);

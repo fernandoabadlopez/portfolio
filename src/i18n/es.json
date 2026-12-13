@@ -29,6 +29,15 @@
         "ik-validation": "<b>Mueve el objetivo lima.</b> El brazo decide solo cómo doblar cada articulación para que su cámara lo encuadre; la pantalla del fondo muestra lo que ve. Si lo llevas fuera de su alcance, se estira al máximo y la línea discontinua marca lo que le falta.",
         "procedural-terrain": "<b>Gira la maqueta</b> arrastrando. Cambia la semilla, erosiona o inunda el relieve. La pantalla del fondo es el mapa de alturas del que sale."
       }
+    },
+    "idea": {
+      "raw": "Tu idea, en bruto.",
+      "steps": {
+        "bloom": "Ilumina tu idea.",
+        "xpbd": "Púlela.",
+        "ik-validation": "Obsérvala.",
+        "procedural-terrain": "Dale forma."
+      }
     }
   },
   "game": {
@@ -55,7 +64,10 @@
     "domains": {
       "cpu": "CPU",
       "gpu": "GPU"
-    }
+    },
+    "reading": "Lectura",
+    "night": "Noche",
+    "paper": "Papel"
   },
   "contact": {
     "node": "contacto",

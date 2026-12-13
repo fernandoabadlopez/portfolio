@@ -83,6 +83,29 @@
     color-scheme: dark;
   }
 
+  /* Long reading at night: a lifted ground and off-white ink, less glare. */
+  [data-theme='night'][data-reading] {
+    --ground: #101215;
+    --panel: #171a1e;
+    --panel-2: #1f2226;
+    --ink: #dadcd8;
+    --ink-2: #a2a9b0;
+    --rule: #272a2f;
+  }
+
+  /* Or paper: the daylight tokens again, chosen per visitor. */
+  [data-theme='night'][data-reading][data-paper] {
+    --ground: #e3e6e9;
+    --panel: #f1f3f4;
+    --panel-2: #d8dce0;
+    --ink: #101214;
+    --ink-2: #4a5057;
+    --wire: #8a9096;
+    --rule: #c3c8ce;
+
+    color-scheme: light;
+  }
+
   html {
     font-family: var(--font-body);
     font-size: 100%;
@@ -391,7 +414,7 @@
   /* A tall scroll track; the stage stays pinned while the story plays. */
   .factory {
     position: relative;
-    height: 1400svh;
+    height: 1550svh;
     margin-top: calc(-1 * var(--nav-h) - 1px);
   }
 
@@ -457,6 +480,123 @@
     height: 2.2rem;
     background: linear-gradient(var(--accent), transparent);
     transform-origin: top;
+  }
+
+  /* DEMO: the idea's step, set like a chapter title over the scene. */
+  /* What the line does to the idea: one line at a time, on the way to each
+     station, gone once the station's card is up. */
+  .factory-caption {
+    position: absolute;
+    z-index: 3;
+    left: var(--gutter);
+    top: calc(var(--nav-h) + clamp(1rem, 5vh, 3rem));
+    pointer-events: none;
+  }
+
+  .factory-caption p {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    max-width: min(40rem, calc(100vw - 2 * var(--gutter)));
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(2rem, 5.2vw, 4.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--ink);
+    text-shadow: 0 2px 28px rgb(0 0 0 / 0.55);
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 260ms ease,
+      translate 480ms var(--ease-out);
+  }
+
+  .factory-caption p.is-on {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .factory-caption p {
+      translate: none;
+    }
+  }
+
+  /* The end of the line: the contact card in a lit frame on the wall. */
+  .factory-contact {
+    position: absolute;
+    z-index: 4;
+    inset: var(--nav-h) 0 calc(var(--gutter) + 2.5rem);
+    display: grid;
+    place-items: center end;
+    padding: 1rem clamp(1rem, 9vw, 9rem) 0.5rem var(--gutter);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 16px;
+    transition:
+      opacity 300ms ease,
+      translate 420ms var(--ease-out),
+      visibility 0s linear 420ms;
+  }
+
+  .factory-contact.is-on {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  @media (max-width: 759.98px) {
+    .factory-contact {
+      place-items: center;
+      padding-inline: var(--gutter);
+    }
+  }
+
+  .factory-frame {
+    pointer-events: auto;
+    max-height: 100%;
+    overflow: auto;
+    padding: 0.6rem;
+    border-radius: 10px;
+    background: linear-gradient(#1d2024, #121417);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 30px 70px -20px #000,
+      0 0 0 6px #0b0c0e;
+  }
+
+  /* The card is sized to the height left between the nav and the rail, so
+     the frame never needs its own scroll. */
+  .factory-frame .cardholder {
+    --card-w: clamp(10.5rem, calc((100svh - var(--nav-h) - 19rem) / 1.45), 18.5rem);
+    background: radial-gradient(70% 60% at 50% 35%, rgb(235 238 230 / 0.09), transparent 70%);
+  }
+
+  .factory-frame .cardholder-title {
+    padding: 0.9rem 1.5rem 0;
+    text-align: center;
+  }
+
+  .factory-frame .cardholder-stage {
+    padding: 2rem 1.5rem 0.75rem;
+  }
+
+  /* The card keeps its daylight print here too. */
+  .factory-frame .pocket {
+    --ground: #e3e6e9;
+    --panel: #f1f3f4;
+    --panel-2: #d8dce0;
+    --ink: #101214;
+    --ink-2: #4a5057;
+    --wire: #8a9096;
+    --rule: #c3c8ce;
+    color: var(--ink);
+    color-scheme: light;
   }
 
   /* Station cards: a work order, lit by the line. */
@@ -720,6 +860,30 @@
     background:
       linear-gradient(var(--accent), var(--accent)) 0 0 / calc(var(--fill, 0) * 100%) 2px no-repeat,
       linear-gradient(var(--track), var(--track)) 0 0 / 100% 2px no-repeat;
+  }
+
+  /* On the home line, the stretch where the station can be played with is a
+     thicker band; the fill runs over its top half, so it stays readable. */
+  .factory-rail span {
+    --ma: 0;
+    --mb: 0;
+    padding-top: calc(0.4rem + 4px);
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 0 / calc(var(--fill, 0) * 100%) 2px no-repeat,
+      linear-gradient(
+          to right,
+          transparent calc(var(--ma) * 100%),
+          var(--mark) calc(var(--ma) * 100%),
+          var(--mark) calc(var(--mb) * 100%),
+          transparent calc(var(--mb) * 100%)
+        )
+        0 0 / 100% 4px no-repeat,
+      linear-gradient(var(--track), var(--track)) 0 0 / 100% 2px no-repeat;
+    --mark: rgb(233 235 230 / 0.55);
+  }
+
+  .factory-rail span.is-on {
+    --mark: #e9ebe6;
   }
 
   .factory-rail span.is-done,
@@ -1759,6 +1923,26 @@
     text-wrap: pretty;
   }
 
+  /* Reading switch: night or paper, remembered per visitor. */
+  .case-reading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+
+  .case-reading .factory-seg {
+    border-color: var(--rule);
+  }
+
+  /* Text on a dark ground reads a touch lighter in weight. */
+  [data-theme='night'][data-reading]:not([data-paper]) .prose {
+    font-weight: 370;
+  }
+
   .case-head .params-list {
     max-width: 48rem;
     margin-top: 1.75rem;
@@ -2032,11 +2216,11 @@
   /* The IK charts are the original white plots. On the night page they are
      shown inverted, the hues turned back, so paper becomes ground and the
      series keep their colours. */
-  .fig-box[data-tone='chart'] {
+  :root:not([data-paper]) .fig-box[data-tone='chart'] {
     background: #0b0c0e;
   }
 
-  .fig-box[data-tone='chart'] img {
+  :root:not([data-paper]) .fig-box[data-tone='chart'] img {
     filter: invert(0.94) hue-rotate(180deg);
   }
 

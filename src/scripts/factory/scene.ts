@@ -26,6 +26,7 @@ import {
 } from './kit';
 import { Camera, Spring, vec, type Vec3 } from './sim';
 import { bloomStation, ikStation, terrainStation, xpbdStation } from './stations';
+import { idea, type Mold } from './idea';
 
 // Metres; y up, the belt runs along +x.
 const BEAM = 7.4;
@@ -45,7 +46,10 @@ const T = {
   cascade: 0.315,
   drop: 0.355,
   run0: 0.4,
-  run1: 0.94,
+  run1: 0.86,
+  // The end of the line: the contact frame, then the game below.
+  contact: 0.9,
+  game: 0.965,
 };
 const MOON = vec.norm([-0.3, 0.6, 0.75]);
 const FONT = '800 200px "Martian Grotesk"';
@@ -62,6 +66,12 @@ export function initFactory(root: HTMLElement): () => void {
   let gctx: CanvasRenderingContext2D = gctx0;
   const cards = [...root.querySelectorAll<HTMLElement>('[data-station]')];
   const rails = [...root.querySelectorAll<HTMLElement>('[data-rail]')];
+  const contactEl = root.querySelector<HTMLElement>('[data-contact]');
+  const caps = [...root.querySelectorAll<HTMLElement>('[data-cap]')];
+  // The idea the line works on, and how far each station has shaped it.
+  const ideaMesh = idea();
+  const mold: Mold = { light: 0, polish: 0, mark: 0, shape: 0 };
+  const KEY = vec.norm([-0.35, 0.8, 0.5]);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canBloom = 'filter' in CanvasRenderingContext2D.prototype;
 
@@ -541,30 +551,57 @@ export function initFactory(root: HTMLElement): () => void {
   const landed = [false, false, false];
   const ball = { x: HOPPER, vx: 0, y: 6.4, vy: 0, dropped: false };
   let ballLight: { pos: Vec3; k: number } | null = null;
-  const sparks: { p: Vec3; v: Vec3; life: number }[] = [];
-  const dust: { p: Vec3; r: number; life: number }[] = [];
+  // Sparks are hot steel: they leave white, cool through yellow and orange
+  // to a dull red, fall, and skip once off the surface they came from.
+  const sparks: { p: Vec3; v: Vec3; life: number; life0: number; floor: number; x0: number }[] = [];
+  const dust: { p: Vec3; v: Vec3; r: number; life: number }[] = [];
+  // Crumbs of clay knocked off the raw idea when it lands.
+  const crumbs: { p: Vec3; v: Vec3; r: number; life: number; c: number }[] = [];
   const sparkBurst = (p: Vec3, n: number, power: number, up = 2.5) => {
     if (still) return;
     for (let i = 0; i < (narrow ? n / 2 : n); i++) {
       const a = Math.random() * Math.PI * 2;
-      const s = power * (0.3 + Math.random());
+      const s = power * (0.25 + Math.random() * Math.random());
+      const life = 0.35 + Math.random() * 0.55;
       sparks.push({
-        p: [...p],
-        v: [Math.cos(a) * s, up + Math.random() * up, Math.sin(a) * s * 0.6],
-        life: 0.5 + Math.random() * 0.6,
+        p: [p[0] + (Math.random() - 0.5) * 0.6, p[1], p[2] + (Math.random() - 0.5) * 0.3],
+        v: [Math.cos(a) * s, up * (0.4 + Math.random()), Math.sin(a) * s * 0.5],
+        life,
+        life0: life,
+        floor: p[1],
+        x0: p[0],
       });
     }
   };
-  const dustPuff = (p: Vec3, n: number) => {
+  const dustPuff = (p: Vec3, n: number, spread = 1.1) => {
     if (still) return;
     for (let i = 0; i < n; i++) {
+      const side = Math.random() < 0.5 ? -1 : 1;
       dust.push({
-        p: [p[0] + (Math.random() - 0.5) * 2.2, p[1], p[2] + (Math.random() - 0.5)],
-        r: 0.2,
-        life: 1.4 + Math.random(),
+        p: [p[0] + side * Math.random() * 0.4, p[1], p[2] + (Math.random() - 0.5) * 0.6],
+        v: [side * spread * (0.5 + Math.random()), 0.15 + Math.random() * 0.2, 0],
+        r: 0.16,
+        life: 1.2 + Math.random(),
       });
     }
   };
+  const crumble = (p: Vec3, speed: number) => {
+    if (still) return;
+    const n = Math.round(Math.min(narrow ? 7 : 12, speed * 2));
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 0.6 + Math.random() * speed * 0.25;
+      crumbs.push({
+        p: [p[0] + Math.cos(a) * R * 0.7, p[1] + 0.05, p[2] + Math.sin(a) * R * 0.5],
+        v: [Math.cos(a) * s, 0.8 + Math.random() * speed * 0.3, Math.sin(a) * s * 0.5],
+        r: 0.025 + Math.random() * 0.035,
+        life: 2.5 + Math.random() * 1.5,
+        c: 70 + Math.random() * 40,
+      });
+    }
+  };
+  // The raw idea is soft: it squashes on landing and springs back.
+  const squash = { s: 1, v: 0 };
 
   // ── Scroll → story ────────────────────────────────────────────────────────
   const progress = () => {
@@ -638,7 +675,10 @@ export function initFactory(root: HTMLElement): () => void {
       pos: [bx - (narrow ? 2.4 : 3.4), 2.85, 6.9 * zoom],
       tgt: [bx + (narrow ? 0.8 : 1.8), 2.1, -0.6],
     };
-    const end: Pose = { pos: [bx - 1.5, 6.5, 12 * zoom], tgt: [bx + 1, 1.2, 0] };
+    // The end of the line faces the wall where the contact frame hangs.
+    const end: Pose = narrow
+      ? { pos: [BALL_END - 1.2, 3.4, 11], tgt: [BALL_END + 1.2, 2.9, -2] }
+      : { pos: [BALL_END - 3.6, 3.1, 9], tgt: [BALL_END + 1.4, 2.7, -2] };
     const blend = (a: Pose, b: Pose, t: number): Pose => ({
       pos: mix3(a.pos, b.pos, t),
       tgt: mix3(a.tgt, b.tgt, t),
@@ -652,7 +692,7 @@ export function initFactory(root: HTMLElement): () => void {
       const q = s.ctl.pose(narrow);
       c = blend(c, { pos: vec.add(q.pos, [s.x, 0, 0]), tgt: vec.add(q.tgt, [s.x, 0, 0]) }, s.dwell);
     }
-    return blend(c, end, phase(p, T.run1, 1));
+    return blend(c, end, smooth(phase(p, T.run1 - 0.01, T.contact)));
   };
 
   // ── Pointer: at a stop, the station takes the gesture ──────────────────
@@ -811,8 +851,8 @@ export function initFactory(root: HTMLElement): () => void {
     glyphs.forEach((_, i) => {
       const down = letterState(i, craneQ.x) === 2;
       if (down && !landed[i]) {
-        sparkBurst([slots[i], PLINTH, 0.3], 60, 4.5);
-        dustPuff([slots[i], PLINTH, 0.2], narrow ? 5 : 10);
+        sparkBurst([slots[i], PLINTH, 0.3], 26, 3.2, 2.2);
+        dustPuff([slots[i], PLINTH, 0.2], narrow ? 6 : 12, 1.4);
         if (!still) shake.v += 9;
       }
       landed[i] = down;
@@ -832,11 +872,14 @@ export function initFactory(root: HTMLElement): () => void {
       ball.y += ball.vy * dt;
       if (ball.y < BELT + R) {
         if (ball.vy < -1.5) {
-          sparkBurst([ball.x, BELT, 0.4], Math.min(40, -ball.vy * 6), 2.5, 1.5);
-          shake.v += -ball.vy * 0.6;
+          // Clay on rubber: a thud, a squash, crumbs and a low puff of dust.
+          crumble([ball.x, BELT, 0], -ball.vy);
+          dustPuff([ball.x, BELT, 0.2], narrow ? 4 : 8, 0.9);
+          squash.v -= -ball.vy * 0.9 * (1 - mold.polish);
+          shake.v += -ball.vy * 0.5;
         }
         ball.y = BELT + R;
-        ball.vy = -ball.vy * 0.45;
+        ball.vy = -ball.vy * 0.22;
         if (Math.abs(ball.vy) < 0.4) ball.vy = 0;
       }
     }
@@ -868,6 +911,14 @@ export function initFactory(root: HTMLElement): () => void {
       if (s.dwell > 0.35) activeId = s.id;
     }
     if (activeId !== heldBy) release();
+    // The idea takes each station's work while it waits there.
+    for (const s of stations) {
+      const k = phase(p, s.a + 0.004, s.a + 0.034);
+      if (s.id === 'bloom') mold.light = k;
+      else if (s.id === 'xpbd') mold.polish = k;
+      else if (s.id === 'ik-validation') mold.mark = k;
+      else if (s.id === 'procedural-terrain') mold.shape = k;
+    }
 
     // Camera with mass, plus the jolt.
     const cp = camFor(p, ball.x);
@@ -916,18 +967,38 @@ export function initFactory(root: HTMLElement): () => void {
 
     for (const s of sparks) {
       s.v[1] -= 9.81 * dt;
+      s.v = vec.mul(s.v, 1 - 0.6 * dt);
       s.p = vec.add(s.p, vec.mul(s.v, dt));
-      if (s.p[1] < 0.02) {
-        s.p[1] = 0.02;
-        s.v[1] *= -0.3;
-        s.v[0] *= 0.6;
+      // Off the edge of what they came from, they fall to the floor.
+      const floor = Math.abs(s.p[0] - s.x0) < 1.6 ? s.floor : 0.02;
+      if (s.p[1] < floor && s.v[1] < 0) {
+        s.p[1] = floor;
+        s.v[1] *= -0.35;
+        s.v[0] *= 0.55;
+        s.v[2] *= 0.55;
       }
       s.life -= dt;
     }
+    for (const c of crumbs) {
+      c.v[1] -= 9.81 * dt;
+      c.p = vec.add(c.p, vec.mul(c.v, dt));
+      const floor = Math.abs(c.p[2]) < 0.75 ? BELT + c.r : 0.02 + c.r;
+      if (c.p[1] < floor && c.v[1] < 0) {
+        c.p[1] = floor;
+        c.v[1] *= -0.25;
+        c.v[0] *= 0.5;
+        c.v[2] *= 0.5;
+      }
+      c.life -= dt;
+    }
+    for (let i = crumbs.length - 1; i >= 0; i--) if (crumbs[i].life <= 0) crumbs.splice(i, 1);
+    squash.v += (90 * (1 - squash.s) - 2 * 0.35 * Math.sqrt(90) * squash.v) * dt;
+    squash.s = clamp(squash.s + squash.v * dt, 0.7, 1.25);
     for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
     for (const d of dust) {
-      d.r += dt * 0.9;
-      d.p[1] += dt * 0.25;
+      d.r += dt * 0.45;
+      d.p = vec.add(d.p, vec.mul(d.v, dt));
+      d.v = vec.mul(d.v, 1 - 1.8 * dt);
       d.life -= dt;
     }
     for (let i = dust.length - 1; i >= 0; i--) if (dust[i].life <= 0) dust.splice(i, 1);
@@ -1086,47 +1157,26 @@ export function initFactory(root: HTMLElement): () => void {
     const r = px(R, s[2]);
     const lit = ballLight;
     push(s[2], () => {
-      const g = ctx.createRadialGradient(s[0] - r * 0.35, s[1] - r * 0.4, r * 0.08, s[0], s[1], r);
-      g.addColorStop(0, '#f1ffc4');
-      g.addColorStop(0.45, 'rgb(198 244 50)');
-      g.addColorStop(1, 'rgb(70 90 12)');
-      dot(ctx, s[0], s[1], r);
-      ctx.fillStyle = g;
-      ctx.fill();
-      // A nearby light warms the side that faces it: diffuse, falling off
-      // across the sphere, with a small specular glint. Lit, not glowing.
-      if (lit && lit.k > 0.01) {
-        const l = P(lit.pos);
-        let dx = l[0] - s[0],
-          dy = l[1] - s[1];
-        const dl = Math.hypot(dx, dy) || 1;
-        dx /= dl;
-        dy /= dl;
-        ctx.save();
-        dot(ctx, s[0], s[1], r);
-        ctx.clip();
-        ctx.globalCompositeOperation = 'lighter';
-        const d = ctx.createRadialGradient(
-          s[0] + dx * r * 0.55,
-          s[1] + dy * r * 0.55,
-          0,
-          s[0] + dx * r * 0.2,
-          s[1] + dy * r * 0.2,
-          r * 1.15,
-        );
-        d.addColorStop(0, `rgb(255 214 150 / ${0.55 * lit.k})`);
-        d.addColorStop(0.55, `rgb(255 190 110 / ${0.18 * lit.k})`);
-        d.addColorStop(1, 'rgb(255 190 110 / 0)');
-        ctx.fillStyle = d;
-        ctx.fillRect(s[0] - r, s[1] - r, r * 2, r * 2);
-        dot(ctx, s[0] + dx * r * 0.62, s[1] + dy * r * 0.62, r * 0.1);
-        ctx.fillStyle = `rgb(255 248 230 / ${0.7 * lit.k})`;
-        ctx.fill();
-        ctx.restore();
-      }
+      ideaMesh.draw(
+        ctx,
+        [ball.x, ball.y, 0],
+        -ball.x / R,
+        mold,
+        P,
+        cam.position,
+        KEY,
+        lit,
+        squash.s,
+      );
       gctx.save();
       gctx.scale(0.25, 0.25);
-      dot(gctx, s[0], s[1], r * 0.85, 'rgb(198 244 50 / 0.2)');
+      dot(
+        gctx,
+        s[0],
+        s[1],
+        r * 0.85,
+        `rgb(198 244 50 / ${0.2 * mold.light * (1 - mold.shape) + 0.5 * Math.sin(Math.PI * mold.light)})`,
+      );
       gctx.restore();
     });
     const f = P([ball.x, BELT + 0.005, 0]);
@@ -1287,7 +1337,14 @@ export function initFactory(root: HTMLElement): () => void {
     // The stations.
     const bs = { x: ball.x, y: ball.y, lastX: lastBx };
     for (const st of stations) st.ctl?.draw(gfx, bs, camX, t);
-
+    for (const c of crumbs) {
+      const sp = P(c.p);
+      if (sp[2] < 0.5) continue;
+      push(sp[2], () => {
+        const k = c.c * (0.7 + 0.3 * clamp(c.life));
+        dot(ctx, sp[0], sp[1], Math.max(0.8, px(c.r, sp[2])), `rgb(${k + 4} ${k} ${k - 4})`);
+      });
+    }
     drawBall();
 
     Q.sort((a, b) => b[0] - a[0]);
@@ -1299,16 +1356,31 @@ export function initFactory(root: HTMLElement): () => void {
       const s = P(d.p);
       const fade = clamp((s[2] - 2) / 3);
       if (fade <= 0) continue;
-      dot(ctx, s[0], s[1], px(d.r, s[2]), `rgb(180 186 192 / ${0.12 * clamp(d.life) * fade})`);
+      // A soft puff, not a disc: dense in the middle, gone at the rim.
+      const r = px(d.r, s[2]);
+      const a = 0.1 * clamp(d.life) * fade;
+      const g = ctx.createRadialGradient(s[0], s[1], 0, s[0], s[1], r);
+      g.addColorStop(0, `rgb(176 180 184 / ${a})`);
+      g.addColorStop(0.5, `rgb(176 180 184 / ${a * 0.45})`);
+      g.addColorStop(1, 'rgb(176 180 184 / 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(s[0] - r, s[1] - r, r * 2, r * 2);
     }
     emit((c) => {
       c.lineCap = 'round';
       for (const s of sparks) {
         const a = P(s.p);
-        const b = P(vec.sub(s.p, vec.mul(s.v, 0.025)));
+        const b = P(vec.sub(s.p, vec.mul(s.v, 0.03)));
         if (a[2] < 0.3) continue;
-        c.strokeStyle = `rgb(235 255 150 / ${clamp(s.life * 2)})`;
-        c.lineWidth = Math.max(1, px(0.025, a[2]));
+        const heat = clamp(s.life / s.life0);
+        const col =
+          heat > 0.7
+            ? mix3([255, 214, 120], [255, 250, 228], (heat - 0.7) / 0.3)
+            : heat > 0.35
+              ? mix3([255, 132, 36], [255, 214, 120], (heat - 0.35) / 0.35)
+              : mix3([150, 40, 16], [255, 132, 36], heat / 0.35);
+        c.strokeStyle = css(col, clamp(heat * 3));
+        c.lineWidth = Math.max(1.2, px(0.024, a[2]));
         c.beginPath();
         c.moveTo(a[0], a[1]);
         c.lineTo(b[0], b[1]);
@@ -1368,19 +1440,60 @@ export function initFactory(root: HTMLElement): () => void {
       } else v.pause();
       if (on && still) v.controls = true;
     }
-    root.classList.toggle('has-card', !!activeId);
-    // Each part of the rail is a stretch of scroll: NaN until the drop, a
-    // station from the stop before up to the end of its own, the game after.
-    // The current one fills as the page scrolls, whatever the camera does.
-    const ends = [T.drop, ...stations.map((s) => s.b), 1];
+    const atContact = p > T.contact - 0.012 && p < T.game + 0.02;
+    if (contactEl && contactEl.classList.contains('is-on') !== atContact) {
+      contactEl.classList.toggle('is-on', atContact);
+      contactEl.inert = !atContact;
+    }
+    root.classList.toggle('has-card', !!activeId || atContact);
+    // The rail and the captions share one map of the scroll. A station's
+    // part starts halfway between its stop and the one before, when the idea
+    // is already on its way, so the stop sits near the middle of the part;
+    // the stop itself (where the station can be played with) is marked.
+    const half = (i: number) =>
+      i < stations.length - 1
+        ? (stations[i + 1].a - stations[i].b) / 2
+        : (stations[i].a - stations[i - 1].b) / 2;
+    const parts: { from: number; to: number; ma: number; mb: number }[] = [];
+    const s0 = stations[0].a - half(0);
+    parts.push({ from: 0, to: s0, ma: 0, mb: 0 });
+    stations.forEach((st, i) => {
+      parts.push({
+        from: i ? parts[parts.length - 1].to : s0,
+        to: st.b + half(i),
+        ma: st.a - 0.006,
+        mb: st.b + 0.006,
+      });
+    });
+    const last = parts[parts.length - 1].to;
+    parts.push({ from: last, to: T.game, ma: T.contact - 0.012, mb: T.game });
+    parts.push({ from: T.game, to: 1, ma: T.game, mb: 1 });
+
+    // One line per leg of the trip: the raw idea as it drops, then each
+    // station's verb on the way there, until its card takes over.
+    let cap = '';
+    if (p > T.drop - 0.02 && p < s0) cap = 'raw';
+    stations.forEach((st, i) => {
+      const prev = stations[i - 1];
+      const going = p >= parts[i + 1].from && (!prev || ball.x > (prev.x + st.x) / 2);
+      if (going && p < st.a + 0.01) cap = st.id;
+    });
+    for (const el of caps) el.classList.toggle('is-on', el.dataset.cap === cap);
+
     rails.forEach((r, i) => {
-      const a = i ? ends[i - 1] : 0;
-      const fill = clamp((p - a) / (ends[i] - a), 0, 1);
-      const on = p >= a && (p < ends[i] || i === rails.length - 1);
+      const part = parts[i];
+      if (!part) return;
+      const span = part.to - part.from;
+      const fill = clamp((p - part.from) / span, 0, 1);
+      const on = p >= part.from && (p < part.to || i === rails.length - 1);
       r.classList.toggle('is-on', on);
       r.classList.toggle('is-done', !on && fill >= 1);
       const f = on ? fill.toFixed(3) : '0';
       if (r.style.getPropertyValue('--fill') !== f) r.style.setProperty('--fill', f);
+      const ma = part.mb > part.ma ? clamp((part.ma - part.from) / span).toFixed(3) : '0';
+      const mb = part.mb > part.ma ? clamp((part.mb - part.from) / span).toFixed(3) : '0';
+      if (r.style.getPropertyValue('--ma') !== ma) r.style.setProperty('--ma', ma);
+      if (r.style.getPropertyValue('--mb') !== mb) r.style.setProperty('--mb', mb);
     });
   };
 
