@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { path, ui, type Lang } from '../i18n/utils';
+import { contactHref, cvHref, links, path, ui, type Lang } from '../i18n/utils';
 import { assetExists, versioned } from '../lib/media';
 import ContactCard from './ContactCard.astro';
 
@@ -52,6 +52,11 @@ const short: Record<string, string> = {
     <div class="factory-hero" data-hero>
       <h1>Fernando<br />Abad López</h1>
       <p>{t.role}</p>
+      <p class="factory-open">{ui[lang].cta.open}</p>
+      <p class="factory-links">
+        <a href={contactHref(lang)}>{ui[lang].cta.nav}</a>
+        <a href={cvHref(lang)}>{ui[lang].cta.cv}</a>
+      </p>
       <span class="factory-cue"><i aria-hidden="true"></i>{t.cue}</span>
     </div>
 
@@ -155,15 +160,25 @@ const short: Record<string, string> = {
         <ContactCard lang={lang}>
           <h2 class="contact-title">{lang === 'es' ? 'Contacto' : 'Contact'}</h2>
         </ContactCard>
+        <p class="factory-frame-links">
+          <a href={`mailto:${links.email}`}>{links.email}</a>
+          <a href={links.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
+        </p>
       </div>
     </div>
 
-    <div class="factory-rail" aria-hidden="true">
-      <span data-rail="nan">NaN</span>
-      {stations.map((s) => <span data-rail={s.slug}>{short[s.slug] ?? s.slug}</span>)}
-      <span data-rail="contact">{lang === 'es' ? 'Contacto' : 'Contact'}</span>
-      <span data-rail="game">{t.game}</span>
-    </div>
+    <nav class="factory-rail" aria-label={t.rail}>
+      <button type="button" data-rail="nan">NaN</button>
+      {
+        stations.map((s) => (
+          <button type="button" data-rail={s.slug}>
+            {short[s.slug] ?? s.slug}
+          </button>
+        ))
+      }
+      <button type="button" data-rail="contact">{lang === 'es' ? 'Contacto' : 'Contact'}</button>
+      <button type="button" data-rail="game">{t.game}</button>
+    </nav>
   </div>
 </section>
 

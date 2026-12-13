@@ -13,6 +13,7 @@ const paths = {
   experiments: { en: '/en/experiments/', es: '/es/experimentos/' },
   gpu: { en: '/en/gpu/', es: '/es/gpu/' },
   about: { en: '/en/about/', es: '/es/sobre-mi/' },
+  contact: { en: '/en/contact/', es: '/es/contacto/' },
 } as const;
 
 export type RouteKey = keyof typeof paths;
@@ -21,11 +22,20 @@ export type RouteKey = keyof typeof paths;
  * Route keys shown in the nav, in order. Work is deliberately absent: the home
  * page is the work index, reachable through the NaN monogram.
  */
-export const navItems = ['experiments', 'gpu', 'about'] as const;
+export const navItems = ['experiments', 'gpu', 'about', 'contact'] as const;
 
 export function path(key: RouteKey, lang: Lang): string {
   return paths[key][lang];
 }
+
+/** The contact page, and the CV in the page's language. */
+export const contactHref = (lang: Lang) => paths.contact[lang];
+export const cvHref = (lang: Lang) => `/cv/fernando-abad-lopez-cv-${lang}.pdf`;
+export const links = {
+  email: 'nando.al2000@gmail.com',
+  linkedin: 'https://linkedin.com/in/fernando-abad-engineer',
+  github: 'https://github.com/fernandoabadlopez',
+};
 
 /**
  * The equivalent of `pathname` in another language. Case study detail pages
@@ -72,7 +82,7 @@ export function sectionTrail(pathname: string, lang: Lang): TrailSegment[] | nul
       : [{ label: labels.work }];
   }
 
-  for (const key of ['experiments', 'gpu', 'about'] as const) {
+  for (const key of ['experiments', 'gpu', 'about', 'contact'] as const) {
     if (pathname === paths[key][lang]) return [{ label: labels[key] }];
   }
 

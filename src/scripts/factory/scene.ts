@@ -380,14 +380,26 @@ export function initFactory(root: HTMLElement): () => void {
     });
   };
   /** A world-anchored caption in the mono face, as printed on a screen. */
-  const label = (p: Vec3, text: string, size: number, color: string) => {
+  const label = (p: Vec3, text: string, size: number, color: string, maxW = 0) => {
     const s = P(p);
     if (s[2] < 0.5) return;
     const c = ctx;
     // Saved and restored: the letters of NaN are drawn on their baseline.
     push(s[2] - 0.05, () => {
       c.save();
-      c.font = `500 ${Math.max(7, px(size, s[2]))}px "Martian Mono", monospace`;
+      let f = Math.max(7, px(size, s[2]));
+      c.font = `500 ${f}px "Martian Mono", monospace`;
+      // Shrunk to fit the width it labels, so it never runs into the next.
+      const room = maxW ? px(maxW, s[2]) : 0;
+      const w0 = c.measureText(text).width;
+      if (room && w0 > room) {
+        f = Math.max(6, (f * room) / w0);
+        c.font = `500 ${f}px "Martian Mono", monospace`;
+      }
+      const w = c.measureText(text).width;
+      // A dark plate under the letters keeps them legible over a light cone.
+      c.fillStyle = 'rgb(8 9 11 / 0.78)';
+      c.fillRect(s[0] - f * 0.3, s[1] - f * 0.2, w + f * 0.6, f * 1.45);
       c.textAlign = 'left';
       c.textBaseline = 'top';
       c.fillStyle = color;
@@ -789,6 +801,8 @@ export function initFactory(root: HTMLElement): () => void {
   let raf = 0,
     last = 0,
     t = 0,
+    // Frames left in a jump from the rail: everything snaps, nothing swings.
+    snap = 0,
     lastBx = HOPPER,
     activeId: string | null = null,
     visible = true;
@@ -799,6 +813,9 @@ export function initFactory(root: HTMLElement): () => void {
     last = now;
     t += dt;
     const p = progress();
+    const jumping = snap > 0;
+    const hold = still || jumping;
+    if (jumping) snap--;
 
     // Lamps switch on with a cold-start flicker.
     for (const l of lamps) {
@@ -814,7 +831,7 @@ export function initFactory(root: HTMLElement): () => void {
     const qT =
       clamp((p - T.crane0) / (T.crane1 - T.crane0)) * 3 +
       smooth(clamp((p - T.crane1) / 0.04)) * 0.5;
-    if (still) {
+    if (hold) {
       craneQ.x = qT;
       craneQ.v = 0;
     } else {
@@ -830,9 +847,9 @@ export function initFactory(root: HTMLElement): () => void {
     // The load: a heavy pendulum, θ'' = −(g sinθ + a cosθ) / L − c θ'. It
     // only swings while a letter hangs on it, and the rigger steadies it as
     // it is lowered, so it lands square.
-    const acc = still ? 0 : clamp((trolley.v - v0) / Math.max(dt, 1e-4), -4, 4);
+    const acc = hold ? 0 : clamp((trolley.v - v0) / Math.max(dt, 1e-4), -4, 4);
     const L = Math.max(0.6, cr.rope);
-    if (still || !cr.attached) {
+    if (hold || !cr.attached) {
       pend.th = 0;
       pend.w = 0;
     } else {
@@ -850,7 +867,7 @@ export function initFactory(root: HTMLElement): () => void {
     // Landings: sparks, dust and a jolt through the hall.
     glyphs.forEach((_, i) => {
       const down = letterState(i, craneQ.x) === 2;
-      if (down && !landed[i]) {
+      if (down && !landed[i] && !hold) {
         sparkBurst([slots[i], PLINTH, 0.3], 26, 3.2, 2.2);
         dustPuff([slots[i], PLINTH, 0.2], narrow ? 6 : 12, 1.4);
         if (!still) shake.v += 9;
@@ -865,9 +882,13 @@ export function initFactory(root: HTMLElement): () => void {
       ball.vy = 0;
     } else if (!ball.dropped) {
       ball.dropped = true;
-      if (still) ball.y = BELT + R;
+      if (hold) ball.y = BELT + R;
     }
-    if (ball.dropped && !still) {
+    if (ball.dropped && hold) {
+      ball.y = BELT + R;
+      ball.vy = 0;
+    }
+    if (ball.dropped && !hold) {
       ball.vy -= 9.81 * dt;
       ball.y += ball.vy * dt;
       if (ball.y < BELT + R) {
@@ -889,7 +910,8 @@ export function initFactory(root: HTMLElement): () => void {
     let bx = lineAt(p);
     for (const s of stations) if (s.ctl?.ballTarget) bx = s.ctl.ballTarget(bx, p >= s.a);
     lastBx = ball.x;
-    if (still) {
+    if (jumping) lastBx = bx;
+    if (hold) {
       ball.x = bx;
       ball.vx = 0;
     } else {
@@ -924,12 +946,12 @@ export function initFactory(root: HTMLElement): () => void {
     const cp = camFor(p, ball.x);
     camS.forEach((s, i) => {
       s.target = cp.pos[i];
-      if (still) s.snap(cp.pos[i]);
+      if (hold) s.snap(cp.pos[i]);
       else s.step(dt);
     });
     tgtS.forEach((s, i) => {
       s.target = cp.tgt[i];
-      if (still) s.snap(cp.tgt[i]);
+      if (hold) s.snap(cp.tgt[i]);
       else s.step(dt);
     });
     shake.target = 0;
@@ -947,7 +969,7 @@ export function initFactory(root: HTMLElement): () => void {
     // run, rather than shifting the lens as each card comes and goes.
     const onLine = phase(p, T.drop + 0.02, T.run0 + 0.03) * (1 - phase(p, T.run1, 1));
     lensS.target = narrow ? 0.5 : 0.5 - 0.11 * onLine;
-    if (still) lensS.snap(lensS.target);
+    if (hold) lensS.snap(lensS.target);
     else lensS.step(dt);
     mainCam.cx = W * lensS.x;
     // Phones frame the crane low under the name, then lift the line above the card.
@@ -1421,6 +1443,32 @@ export function initFactory(root: HTMLElement): () => void {
   };
 
   // ── DOM: hero, cards, rail ──────────────────────────────────────
+  // The rail and the captions share one map of the scroll. A station's
+  // part starts halfway between its stop and the one before, when the idea
+  // is already on its way, so the stop sits near the middle of the part;
+  // the stop itself (where the station can be played with) is marked.
+  const railParts = () => {
+    const half = (i: number) =>
+      i < stations.length - 1
+        ? (stations[i + 1].a - stations[i].b) / 2
+        : (stations[i].a - stations[i - 1].b) / 2;
+    const parts: { from: number; to: number; ma: number; mb: number }[] = [];
+    const s0 = stations[0].a - half(0);
+    parts.push({ from: 0, to: s0, ma: 0, mb: 0 });
+    stations.forEach((st, i) => {
+      parts.push({
+        from: i ? parts[parts.length - 1].to : s0,
+        to: st.b + half(i),
+        ma: st.a - 0.006,
+        mb: st.b + 0.006,
+      });
+    });
+    const last = parts[parts.length - 1].to;
+    parts.push({ from: last, to: T.game, ma: T.contact - 0.012, mb: T.game });
+    parts.push({ from: T.game, to: 1, ma: T.game, mb: 1 });
+    return { parts, s0 };
+  };
+
   const updateDom = (p: number) => {
     const heroOut = smooth((p - 0.035) / 0.03);
     heroEl.style.opacity = String(1 - heroOut);
@@ -1446,28 +1494,7 @@ export function initFactory(root: HTMLElement): () => void {
       contactEl.inert = !atContact;
     }
     root.classList.toggle('has-card', !!activeId || atContact);
-    // The rail and the captions share one map of the scroll. A station's
-    // part starts halfway between its stop and the one before, when the idea
-    // is already on its way, so the stop sits near the middle of the part;
-    // the stop itself (where the station can be played with) is marked.
-    const half = (i: number) =>
-      i < stations.length - 1
-        ? (stations[i + 1].a - stations[i].b) / 2
-        : (stations[i].a - stations[i - 1].b) / 2;
-    const parts: { from: number; to: number; ma: number; mb: number }[] = [];
-    const s0 = stations[0].a - half(0);
-    parts.push({ from: 0, to: s0, ma: 0, mb: 0 });
-    stations.forEach((st, i) => {
-      parts.push({
-        from: i ? parts[parts.length - 1].to : s0,
-        to: st.b + half(i),
-        ma: st.a - 0.006,
-        mb: st.b + 0.006,
-      });
-    });
-    const last = parts[parts.length - 1].to;
-    parts.push({ from: last, to: T.game, ma: T.contact - 0.012, mb: T.game });
-    parts.push({ from: T.game, to: 1, ma: T.game, mb: 1 });
+    const { parts, s0 } = railParts();
 
     // One line per leg of the trip: the raw idea as it drops, then each
     // station's verb on the way there, until its card takes over.
@@ -1498,6 +1525,23 @@ export function initFactory(root: HTMLElement): () => void {
   };
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
+  // The rail is also a way in: a part jumps straight to its stop (the idea
+  // and the camera snap there rather than racing down the line).
+  rails.forEach((r, i) => {
+    on(r, 'click', () => {
+      if (r.dataset.rail === 'game') {
+        document.querySelector('.game-wrap')?.scrollIntoView({ block: 'start' });
+        return;
+      }
+      const st = stations[i - 1];
+      const to = i === 0 ? 0 : st ? st.a + 0.012 : T.contact + 0.01;
+      snap = 3;
+      window.scrollTo({
+        top: root.offsetTop + to * (root.offsetHeight - innerHeight),
+        behavior: 'instant',
+      });
+    });
+  });
   for (const el of cards) el.inert = true;
   resize();
   measure();

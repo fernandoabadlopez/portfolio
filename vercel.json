@@ -2,7 +2,29 @@
   "headers": [
     {
       "source": "/fernando-abad-lopez.vcf",
-      "headers": [{ "key": "Content-Type", "value": "text/vcard; charset=utf-8" }]
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/vcard; charset=utf-8"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/en/work/",
+      "destination": "/en/",
+      "permanent": true
+    },
+    {
+      "source": "/es/trabajo/",
+      "destination": "/es/",
+      "permanent": true
     }
   ]
 }

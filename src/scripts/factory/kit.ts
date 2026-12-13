@@ -90,7 +90,7 @@ export interface Gfx {
     bias?: number,
     smoothing?: boolean,
   ): void;
-  label(p: Vec3, text: string, size: number, color: string): void;
+  label(p: Vec3, text: string, size: number, color: string, maxW?: number): void;
   emit(fn: (c: CanvasRenderingContext2D) => void): void;
   dot(c: CanvasRenderingContext2D, x: number, y: number, r: number, style?: string): void;
   /** Draws the ball (and its shadow) into the queue. */

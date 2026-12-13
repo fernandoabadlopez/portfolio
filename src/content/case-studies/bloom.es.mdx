@@ -20,7 +20,7 @@ import VisualPlaceholder from '../../components/VisualPlaceholder.astro';
 
 El Bloom es el halo luminoso que aparece alrededor de las zonas más brillantes de una imagen. Está presente en cine y videojuegos modernos, y se obtiene aislando los píxeles más luminosos de la escena, difuminándolos, y sumándolos encima de la imagen original. Este proyecto implementa el efecto completo en GPU sobre una escena con sombras dinámicas.
 
-## Overview
+## Resumen
 
 Bloom en GPU sobre una escena con shadow mapping ya integrado. La técnica no vino con la escena, la escena vino con sombras y sobre eso monté las cuatro pasadas del bloom hasta cerrar un pipeline de 5 pasadas por frame. El objetivo era entender cada pieza (por qué HDR, por qué separable, por qué suma aditiva) y no solo obtener el efecto visual.
 
@@ -106,7 +106,7 @@ Dos añadidos fuera del scope original:
 - Carga de un modelo OBJ externo (LPS Head, ~8.800 vértices y ~17.700 triángulos) mediante `tinyobjloader`, con textura original cargada por `stb_image`.
 - Uniform `uUseTexture` en el fragment shader para conmutar entre material procedural y textura de color, permitiendo mezclar en la misma escena objetos con material clásico (esfera, tetera, torus) y objetos texturizados.
 
-## Links
+## Enlaces
 
 - Repositorio: [pendiente de hacer público]
 - Referencia: *GPU Pro 2*, Sección 2.3

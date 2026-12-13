@@ -23,7 +23,7 @@ La simulación basada en posiciones (PBD) es una familia de técnicas usadas en 
 
 Este proyecto es un simulador de tela construido desde cero sobre PBD, que evolucioné hacia XPBD (2016) al toparme con la limitación más conocida de la formulación clásica: la rigidez del material depende del solver, no solo de sus parámetros.
 
-## Overview
+## Resumen
 
 Empecé implementando un motor de partículas propio en Processing con las restricciones clásicas de PBD: distancia, shear, flexión y colisión con esferas. Funcionaba, pero la rigidez del paño cambiaba según cuántas iteraciones del solver ejecutara por frame — subir iteraciones para estabilizar la simulación endurecía la tela sin haber tocado ningún parámetro de material. Ese acoplamiento es el problema estructural de PBD.
 
@@ -77,7 +77,7 @@ Con las cuatro esquinas fijas, tiré de la tela desde su punto central. La energ
   description="Tela estirada desde el centro con las cuatro esquinas fijas, rebotando de vuelta al reposo."
 />
 
-## Links
+## Enlaces
 
 - Repositorio: [github.com/fernandoabadlopez/xpbd](https://github.com/fernandoabadlopez/xpbd)
 - Vídeo de demostración: [youtube.com/watch?v=UIyvQkdy5wY](https://www.youtube.com/watch?v=UIyvQkdy5wY)

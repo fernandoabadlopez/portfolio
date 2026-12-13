@@ -268,7 +268,67 @@
     color: var(--ink-2);
   }
 
+  .site-foot-cta {
+    display: grid;
+    gap: 1rem;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .site-foot-cta h2 {
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .site-foot-cta p {
+    max-width: 56ch;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .site-foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 1.5rem;
+    margin-top: 0.5rem;
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+  }
+
+  .site-foot-links a,
+  .contact-call a,
+  .factory-links a,
+  .factory-frame-links a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--wire);
+    text-underline-offset: 0.25em;
+    transition:
+      text-decoration-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .site-foot-links .site-foot-mail {
+    font-family: var(--font-body, inherit);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 600;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-foot-links a:hover,
+    .contact-call a:hover,
+    .factory-links a:hover,
+    .factory-frame-links a:hover {
+      text-decoration-color: var(--accent);
+    }
+  }
+
   .site-foot-row {
+    border-top: 1px solid var(--rule);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -465,6 +525,28 @@
     font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
   }
 
+  .factory-hero .factory-open {
+    margin-top: 0.35rem;
+    color: var(--ink);
+  }
+
+  /* The hero sits over the lit hall: a soft shadow keeps it legible on a
+     hazard stripe or a lamp. */
+  .factory-hero p,
+  .factory-links {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.8),
+      0 0 18px rgb(0 0 0 / 0.75);
+  }
+
+  .factory-links {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 0.9rem;
+    font-family: var(--font-code);
+    font-size: 0.8125rem;
+  }
+
   .factory-cue {
     display: inline-flex;
     align-items: center;
@@ -555,6 +637,11 @@
       place-items: center;
       padding-inline: var(--gutter);
     }
+
+    /* Phones have less height to give, and the actions wrap to two rows. */
+    .factory-frame .cardholder {
+      --card-w: clamp(10.5rem, calc((100svh - var(--nav-h) - 21rem) / 1.45), 18.5rem);
+    }
   }
 
   .factory-frame {
@@ -573,8 +660,18 @@
   /* The card is sized to the height left between the nav and the rail, so
      the frame never needs its own scroll. */
   .factory-frame .cardholder {
-    --card-w: clamp(10.5rem, calc((100svh - var(--nav-h) - 19rem) / 1.45), 18.5rem);
+    --card-w: clamp(10.5rem, calc((100svh - var(--nav-h) - 24rem) / 1.45), 18.5rem);
     background: radial-gradient(70% 60% at 50% 35%, rgb(235 238 230 / 0.09), transparent 70%);
+  }
+
+  .factory-frame-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.1rem;
+    padding: 0.55rem 0.5rem 0.25rem;
+    font-family: var(--font-code);
+    font-size: 0.75rem;
   }
 
   .factory-frame .cardholder-title {
@@ -841,6 +938,7 @@
 
   .factory-rail {
     position: absolute;
+    z-index: 5;
     left: var(--gutter);
     right: var(--gutter);
     bottom: var(--gutter);
@@ -852,7 +950,7 @@
 
   /* Each part is a 2px track; the current one fills with the scroll, so
      the pace reads even when the camera slows at a stop. */
-  .factory-rail span,
+  .factory-rail button,
   .hall-rail button {
     --track: var(--rule);
     border-top: 0;
@@ -864,7 +962,7 @@
 
   /* On the home line, the stretch where the station can be played with is a
      thicker band; the fill runs over its top half, so it stays readable. */
-  .factory-rail span {
+  .factory-rail button {
     --ma: 0;
     --mb: 0;
     padding-top: calc(0.4rem + 4px);
@@ -882,18 +980,22 @@
     --mark: rgb(233 235 230 / 0.55);
   }
 
-  .factory-rail span.is-on {
+  .factory-rail button.is-on {
     --mark: #e9ebe6;
   }
 
-  .factory-rail span.is-done,
+  .factory-rail button.is-done,
   .hall-rail button.is-done {
     --track: var(--wire);
   }
 
-  .factory-rail span {
+  .factory-rail button {
     flex: 1;
     min-width: 0;
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
     color: var(--wire);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -901,8 +1003,14 @@
     transition: color 200ms ease;
   }
 
-  .factory-rail span.is-on {
+  .factory-rail button.is-on {
     color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .factory-rail button:hover {
+      color: var(--ink);
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1079,7 +1187,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .factory-card,
-    .factory-rail span {
+    .factory-rail button {
       transition: none;
     }
   }
@@ -2346,6 +2454,93 @@
     color: var(--ink);
     font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
     line-height: 1.55;
+  }
+
+  .about-facts {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* About: the text on the floor, the facts in a column beside it. */
+  @media (min-width: 960px) {
+    .about-floor.about-floor-facts {
+      grid-template-columns: minmax(0, 1fr) minmax(17rem, 27rem);
+      align-items: start;
+      column-gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .about-side .about-facts {
+      padding: 0.35rem 0 0 clamp(1.5rem, 3vw, 2.5rem);
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .about-side .about-facts > div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+
+  /* Contact: the call to talk on the floor, the card on its bench. */
+  .contact-call {
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+    max-width: 46ch;
+  }
+
+  .contact-call h2 {
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .contact-call p {
+    color: var(--ink-2);
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.6;
+  }
+
+  .contact-call .contact-mail {
+    justify-self: start;
+    margin-top: 0.5rem;
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    font-weight: 600;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+  }
+
+  .about-facts > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+  }
+
+  .about-facts dt {
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    line-height: 1.6rem;
+    color: var(--wire);
+  }
+
+  @media (max-width: 559.98px) {
+    .about-facts > div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
   }
 
   .contact-title {

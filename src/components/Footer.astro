@@ -1,8 +1,47 @@
 ---
+import { cvHref, links, ui, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  /** Off on the contact page, which is that call in full. */
+  cta?: boolean;
+}
+
+const { lang, cta = true } = Astro.props;
+const c = ui[lang].cta;
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-foot">
+  <!-- Every page ends on a way to reach me, readable without any clicks. -->
+  {
+    cta && (
+      <div class="shell site-foot-cta">
+        <h2>{c.talk}</h2>
+        <p>{c.talkText}</p>
+        <ul class="site-foot-links">
+          <li>
+            <a class="site-foot-mail" href={`mailto:${links.email}`}>
+              {links.email}
+            </a>
+          </li>
+          <li>
+            <a href={links.linkedin} rel="me noopener" target="_blank">
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={links.github} rel="me noopener" target="_blank">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href={cvHref(lang)}>{c.cv}</a>
+          </li>
+        </ul>
+      </div>
+    )
+  }
   <div class="shell site-foot-row">
     <p>© {year} Fernando Abad López</p>
   </div>

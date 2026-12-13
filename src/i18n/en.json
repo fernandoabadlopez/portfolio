@@ -3,7 +3,8 @@
     "work": "Work",
     "experiments": "Experiments",
     "gpu": "GPU",
-    "about": "About"
+    "about": "About",
+    "contact": "Contact"
   },
   "skip": "Skip to content",
   "factory": {
@@ -26,7 +27,7 @@
       "hints": {
         "bloom": "<b>Raise the intensity</b>: whatever passes <b>0.85</b> is split off, blurred horizontally and vertically, and added back to the image. The five screens are those five passes. Drag the bulb to swing it.",
         "xpbd": "<b>Grab the cloth</b> and pull. Then change the iterations: with <b>PBD</b> the cloth gets stiffer the more there are; with <b>XPBD</b> it behaves the same, because stiffness belongs to the material, not the solver.",
-        "ik-validation": "<b>Move the lime target.</b> The arm works out by itself how to bend each joint so its camera frames it; the screen at the back shows what it sees. Take it out of reach and the arm stretches as far as it can, with a dashed line marking what it is missing.",
+        "ik-validation": "<b>Drag the lime sight</b>, not the ball. The arm works out by itself how to bend each joint so its camera frames it; the screen at the back shows what it sees. Take it out of reach and the arm stretches as far as it can, with a dashed line marking what it is missing.",
         "procedural-terrain": "<b>Spin the model</b> by dragging. Draw a new seed, erode or flood the relief. The screen at the back is the height map it is built from."
       }
     },
@@ -38,7 +39,8 @@
         "ik-validation": "Watch it closely.",
         "procedural-terrain": "Give it shape."
       }
-    }
+    },
+    "rail": "Stops on the line"
   },
   "game": {
     "title": "Teardown",
@@ -126,5 +128,12 @@
         "policy": "policy"
       }
     }
+  },
+  "cta": {
+    "nav": "Contact",
+    "open": "Open to international remote roles or relocation within the EU.",
+    "cv": "CV (PDF)",
+    "talk": "Let's talk",
+    "talkText": "I'm looking for international remote roles or relocation within the EU, in teams working on simulation, real-time graphics or adjacent systems."
   }
 }

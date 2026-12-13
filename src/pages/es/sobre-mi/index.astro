@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ContactCard from '../../../components/ContactCard.astro';
 ---
 
 <BaseLayout title="Sobre mí | Fernando Abad López" lang="es" theme="night">
   <article class="shell about">
     <h1 class="about-title">Sobre mí</h1>
 
-    <div class="about-floor">
+    <div class="about-floor about-floor-facts">
       <div class="about-text">
         <p>
           Trabajo en sistemas de simulación en tiempo real y gráficos 3D. Mi terreno es la
@@ -32,12 +31,37 @@ import ContactCard from '../../../components/ContactCard.astro';
         </p>
       </div>
 
-      <section class="about-bench" aria-labelledby="contacto">
-        <i class="about-lamp" aria-hidden="true"></i>
-        <ContactCard lang="es">
-          <h2 id="contacto" class="contact-title">Contacto</h2>
-        </ContactCard>
-      </section>
+      <aside class="about-side">
+        <dl class="about-facts">
+          <div>
+            <dt>Ahora</dt>
+            <dd>
+              Ingeniero de software junior en DIINTE (consultora informática, Valencia) desde
+              octubre de 2025: gemelos digitales industriales en C# y Unity, desplegados en WebGL;
+              un dashboard de KPIs (PHP, JavaScript, SQL) que diseñé y desarrollé en solitario;
+              arranque seguro de la aplicación Unity desde la plataforma web con autenticación por
+              token; integración con la API REST del motor de simulación JaamSim.
+            </dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>
+              C#, C++, GLSL, HLSL, Python, JavaScript, PHP, SQL, Java · Unity, OpenGL, Blender
+              (bpy), API REST
+            </dd>
+          </div>
+          <div>
+            <dt>Idiomas</dt>
+            <dd>
+              Español y catalán, nativos · Inglés B2 (Cambridge First) · Francés A2, en aprendizaje
+            </dd>
+          </div>
+          <div>
+            <dt>Disponible</dt>
+            <dd>Desde febrero de 2027</dd>
+          </div>
+        </dl>
+      </aside>
     </div>
   </article>
 </BaseLayout>

@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ContactCard from '../../../components/ContactCard.astro';
 ---
 
 <BaseLayout title="About | Fernando Abad López" lang="en" theme="night">
   <article class="shell about">
     <h1 class="about-title">About</h1>
 
-    <div class="about-floor">
+    <div class="about-floor about-floor-facts">
       <div class="about-text">
         <p>
           I work on real-time simulation systems and 3D graphics. My territory is GPU shader
@@ -32,12 +31,37 @@ import ContactCard from '../../../components/ContactCard.astro';
         </p>
       </div>
 
-      <section class="about-bench" aria-labelledby="contact">
-        <i class="about-lamp" aria-hidden="true"></i>
-        <ContactCard lang="en">
-          <h2 id="contact" class="contact-title">Contact</h2>
-        </ContactCard>
-      </section>
+      <aside class="about-side">
+        <dl class="about-facts">
+          <div>
+            <dt>Now</dt>
+            <dd>
+              Junior software engineer at DIINTE (IT consultancy, Valencia) since October 2025:
+              industrial digital twins in C# and Unity, deployed to WebGL; a KPI dashboard (PHP,
+              JavaScript, SQL) I designed and built on my own; secure launch of the Unity app from
+              the web platform with token authentication; integration with the JaamSim simulation
+              engine's REST API.
+            </dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>
+              C#, C++, GLSL, HLSL, Python, JavaScript, PHP, SQL, Java · Unity, OpenGL, Blender
+              (bpy), REST APIs
+            </dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd>
+              Spanish and Catalan, native · English B2 (Cambridge First) · French A2, learning
+            </dd>
+          </div>
+          <div>
+            <dt>Available</dt>
+            <dd>From February 2027</dd>
+          </div>
+        </dl>
+      </aside>
     </div>
   </article>
 </BaseLayout>

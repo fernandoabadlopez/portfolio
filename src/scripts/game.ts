@@ -188,6 +188,16 @@ export function initGame(root: HTMLElement): () => void {
   };
 
   const setHud = () => {
+    // The record follows the score as soon as it is beaten, so leaving
+    // mid-game keeps it.
+    if (g.score > best) {
+      best = g.score;
+      try {
+        localStorage.setItem('nan-game-best', String(best));
+      } catch {
+        /* private mode: the record lasts the visit */
+      }
+    }
     if (hud.score) hud.score.textContent = fmt(g.score);
     if (hud.lives)
       hud.lives.textContent = '●'.repeat(g.lives) + '○'.repeat(Math.max(0, 3 - g.lives));
@@ -452,10 +462,6 @@ export function initGame(root: HTMLElement): () => void {
         if (g.lives <= 0) {
           g.mode = 'over';
           canvas.style.touchAction = '';
-          if (g.score > best) {
-            best = g.score;
-            localStorage.setItem('nan-game-best', String(best));
-          }
           setHud();
           show(s.over, s.again.replace('{score}', fmt(g.score)));
           status.textContent = s.again.replace('{score}', fmt(g.score));

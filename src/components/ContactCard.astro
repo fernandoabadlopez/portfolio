@@ -1,5 +1,5 @@
 ---
-import { ui, type Lang } from '../i18n/utils';
+import { cvHref, ui, type Lang } from '../i18n/utils';
 import { versioned } from '../lib/media';
 
 interface Props {
@@ -144,6 +144,7 @@ const vcf = '/fernando-abad-lopez.vcf';
        where there is one (the script shows that button). -->
   <div class="cardholder-actions">
     <a class="card-action" href={vcf}>{t.save}</a>
+    <a class="card-action" href={cvHref(lang)}>{ui[lang].cta.cv}</a>
     <button
       type="button"
       class="card-action"

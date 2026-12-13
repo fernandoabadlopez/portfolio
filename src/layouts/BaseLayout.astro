@@ -12,9 +12,11 @@ interface Props {
   theme?: 'night';
   /** Long reading: the visitor may switch the page to paper (light). */
   reading?: boolean;
+  /** Whether the footer ends on the call to get in touch. */
+  cta?: boolean;
 }
 
-const { title, lang = 'en', theme, reading = false } = Astro.props;
+const { title, lang = 'en', theme, reading = false, cta = true } = Astro.props;
 ---
 
 <!doctype html>
@@ -68,6 +70,6 @@ const { title, lang = 'en', theme, reading = false } = Astro.props;
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} cta={cta} />
   </body>
 </html>

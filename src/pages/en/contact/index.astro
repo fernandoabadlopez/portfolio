@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ContactCard from '../../../components/ContactCard.astro';
+import { cvHref, links, ui } from '../../../i18n/utils';
+
+const c = ui.en.cta;
+---
+
+<BaseLayout title="Contact | Fernando Abad López" lang="en" theme="night" cta={false}>
+  <article class="shell about contact-page">
+    <h1 class="about-title">Contact</h1>
+
+    <div class="about-floor">
+      <div class="contact-call">
+        <h2>{c.talk}</h2>
+        <p>{c.talkText}</p>
+        <a class="contact-mail" href={`mailto:${links.email}`}>{links.email}</a>
+        <ul class="contact-links">
+          <li><a href={links.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
+          <li><a href={links.github} rel="me noopener" target="_blank">GitHub</a></li>
+          <li><a href={cvHref('en')}>{c.cv}</a></li>
+        </ul>
+      </div>
+
+      <section class="about-bench" aria-label="Contact">
+        <i class="about-lamp" aria-hidden="true"></i>
+        <ContactCard lang="en" />
+      </section>
+    </div>
+  </article>
+</BaseLayout>

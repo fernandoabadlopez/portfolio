@@ -181,7 +181,13 @@ export function bloomStation(
         const [a, , c] = q;
         g.box(a[0] - 0.04, c[1] - 0.04, SZ - 0.12, c[0] + 0.04, 5.4, SZ - 0.01, DARK);
         g.image(q, passes[i], PW, PH, -0.03);
-        g.label([a[0], c[1] - 0.07, SZ], labels.passes[i], 0.075, i === 1 ? '#c6f432' : '#9aa2aa');
+        g.label(
+          [a[0] + 0.03, c[1] - 0.08, SZ],
+          labels.passes[i],
+          0.075,
+          i === 1 ? '#c6f432' : '#c4cad0',
+          c[0] - a[0] - 0.06,
+        );
       });
       const sp = g.P(pivot),
         sb = g.P(bob);
@@ -1224,8 +1230,8 @@ export function terrainStation(
         mctx.putImageData(img, 0, 0);
         const mx0 = S - 5.6,
           mx1 = S - 3.0,
-          my1 = 5.4,
-          my0 = my1 - 2.6;
+          my1 = 4.85,
+          my0 = my1 - 2.4;
         g.box(mx0 - 0.08, my0 - 0.08, -6, mx1 + 0.08, my1 + 0.08, -5.93, DARK);
         g.image(
           [
@@ -1240,7 +1246,7 @@ export function terrainStation(
           -0.02,
           false,
         );
-        g.label([mx0, my0 - 0.12, -5.92], labels.heightMap, 0.13, '#9aa2aa');
+        g.label([mx0, my0 - 0.14, -5.92], labels.heightMap, 0.13, '#c4cad0');
       }
     },
     reset() {
