@@ -655,7 +655,7 @@ export function initFactory(root: HTMLElement): () => void {
     const u = q - i;
     return u < 0.32 ? 0 : u < 0.86 ? 1 : 2;
   };
-  const camFor = (p: number, bx: number, near: number) => {
+  const camFor = (p: number, bx: number) => {
     const zoom = narrow ? 1.3 : 1;
     type Pose = { pos: Vec3; tgt: Vec3 };
     const ix = narrow ? -3.8 : -2.6;
@@ -669,9 +669,11 @@ export function initFactory(root: HTMLElement): () => void {
       tgt: [lerp(bx0, trolley.x, follow * 0.75), 3.6, 0],
     };
     const drop: Pose = { pos: [3.2, 3.4, 10 * zoom], tgt: [HOPPER + 0.5, 2.4, 0] };
+    // A steady tracking shot: no dolly or reframing per station, so the
+    // hall slides past at exactly the ball's speed.
     const run: Pose = {
-      pos: [bx - (narrow ? 2.4 : 3.4), 2.5 + near * 0.5, (7.6 - near * 1.4) * zoom],
-      tgt: [bx + (narrow ? 0.8 : 1.8), 1.7 + near * 0.6, -0.6],
+      pos: [bx - (narrow ? 2.4 : 3.4), 2.85, 6.9 * zoom],
+      tgt: [bx + (narrow ? 0.8 : 1.8), 2.1, -0.6],
     };
     const end: Pose = { pos: [bx - 1.5, 6.5, 12 * zoom], tgt: [bx + 1, 1.2, 0] };
     const blend = (a: Pose, b: Pose, t: number): Pose => ({
@@ -793,18 +795,16 @@ export function initFactory(root: HTMLElement): () => void {
     }
     const belt = ball.x - HOPPER;
 
-    let near = 0;
     activeId = null;
     for (const s of stations) {
       const d = Math.abs(ball.x - s.x);
-      near = Math.max(near, smooth(1 - d / 5));
       if (d < 4.2 && p < T.run1 + 0.02) activeId = s.id;
     }
     const bloomNear = smooth(1 - Math.abs(ball.x - BX) / 4) || 0;
     ball.hot = bloomNear;
 
     // Camera with mass, plus the jolt.
-    const cp = camFor(p, ball.x, near);
+    const cp = camFor(p, ball.x);
     camS.forEach((s, i) => {
       s.target = cp.pos[i];
       if (still) s.snap(cp.pos[i]);
@@ -826,7 +826,10 @@ export function initFactory(root: HTMLElement): () => void {
     cam.target = [tgtS[0].x, tgtS[1].x, tgtS[2].x];
     // On wide screens a project card covers the right third, so the lens
     // shifts the station left of it.
-    lensS.target = narrow ? 0.5 : 0.5 - 0.11 * near;
+    // Wide screens keep the ball left of where the cards open for the whole
+    // run, rather than shifting the lens as each card comes and goes.
+    const onLine = phase(p, T.drop + 0.02, T.run0 + 0.03) * (1 - phase(p, T.run1, 1));
+    lensS.target = narrow ? 0.5 : 0.5 - 0.11 * onLine;
     if (still) lensS.snap(lensS.target);
     else lensS.step(dt);
     cam.cx = W * lensS.x;
