@@ -11,6 +11,7 @@ import {
   prefersReduced,
   progress,
   scrollToProgress,
+  fillRail,
   setRail,
   smooth,
   syncConsole,
@@ -124,6 +125,7 @@ export function initGpuHall(root: HTMLElement): () => void {
     const p = progress(root);
     const lights = reduced ? 1 : phase(p, 0, 0.08);
     const k = p < SEG0 ? -1 : Math.min(N - 1, Math.floor((p - SEG0) / segW));
+    fillRail(stops, k, (p - SEG0 - k * segW) / segW);
 
     if (k < 0) {
       cam.s.target = Math.min((W * (narrow ? 0.96 : 0.8)) / WW, (H * (narrow ? 0.4 : 0.62)) / WH);

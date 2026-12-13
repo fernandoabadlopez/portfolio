@@ -11,6 +11,7 @@ import {
   prefersReduced,
   progress,
   scrollToProgress,
+  fillRail,
   setRail,
 } from './common';
 import { initViewer } from './viewer';
@@ -999,6 +1000,7 @@ export function initExperimentsHall(root: HTMLElement): () => void {
     const p = progress(root);
     const lights = reduced ? 1 : phase(p, 0, 0.08);
     const k = p < SEG0 ? -1 : Math.min(N - 1, Math.floor((p - SEG0) / segW));
+    fillRail(stops, k, (p - SEG0 - k * segW) / segW);
 
     // Overview: the bays at a low angle. Close-up: one bay from above.
     const span = N * BW + (N - 1) * GAP;

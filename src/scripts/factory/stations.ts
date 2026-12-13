@@ -310,6 +310,21 @@ export function xpbdStation(
   cloth.floor = BELT + 0.02;
   cloth.substeps = narrow ? 8 : 10;
   const N: Vec3[] = Array.from({ length: cloth.n }, () => [0, 0, 0]);
+  // A test grid printed on the cloth, as simulators texture it to show
+  // stretch: squares two cells a side, ink on lime. Each triangle takes the
+  // square of its quad, so the print follows the particles.
+  const INK: Rgb = [30, 33, 30];
+  const inked = (() => {
+    const t = cloth.tris;
+    const out: boolean[] = [];
+    for (let k = 0; k < t.length; k += 3) {
+      const ids = [t[k], t[k + 1], t[k + 2]];
+      const c = Math.min(...ids.map((i) => i % CC));
+      const r = Math.min(...ids.map((i) => Math.floor(i / CC)));
+      out.push(((c >> 1) + (r >> 1)) % 2 === 1);
+    }
+    return out;
+  })();
   range(offs, card, 'iters', comma, (x) => {
     cloth.substeps = Math.round(x);
     cloth.wake();
@@ -436,6 +451,7 @@ export function xpbdStation(
           return vec.mul(vec.norm(acc), flip);
         });
         const C = V.map((v, i) => g.shadeRgb(Ns[i], v, LIME, 0.2));
+        const D = V.map((v, i) => g.shadeRgb(Ns[i], v, INK, 0.2));
         const order: number[] = [];
         for (let k = 0; k < t.length; k += 3) order.push(k);
         const depth = (k: number) => Sx[t[k]][2] + Sx[t[k + 1]][2] + Sx[t[k + 2]][2];
@@ -443,11 +459,16 @@ export function xpbdStation(
         // Gouraud by hand: a linear gradient across each triangle, from its
         // darkest vertex to its brightest along the screen-space brightness
         // gradient.
-        const lum = C.map((c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1);
+        const luma = (c: Rgb) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1;
+        const lumL = C.map(luma);
+        const lumD = D.map(luma);
         // Far down the line the cloth is a few pixels tall: flat fills will do.
         const farCloth = S - camX > 16;
         const fills = order.map((k) => {
           const [i0, i1, i2] = [t[k], t[k + 1], t[k + 2]];
+          const ink = inked[k / 3];
+          const col = ink ? D : C;
+          const lum = ink ? lumD : lumL;
           const p0 = Sx[i0],
             e1x = Sx[i1][0] - p0[0],
             e1y = Sx[i1][1] - p0[1],
@@ -458,7 +479,7 @@ export function xpbdStation(
           const det = e1x * e2y - e1y * e2x;
           const lo = [i0, i1, i2].reduce((a, b) => (lum[b] < lum[a] ? b : a));
           const hi = [i0, i1, i2].reduce((a, b) => (lum[b] > lum[a] ? b : a));
-          if (farCloth || Math.abs(det) < 1e-6 || lum[hi] - lum[lo] < 1) return css(C[hi]);
+          if (farCloth || Math.abs(det) < 1e-6 || lum[hi] - lum[lo] < 1) return css(col[hi]);
           const gx = (d1 * e2y - d2 * e1y) / det,
             gy = (d2 * e1x - d1 * e2x) / det;
           const g2 = gx * gx + gy * gy;
@@ -469,8 +490,8 @@ export function xpbdStation(
           const [ax, ay] = at(lum[lo]);
           const [bx, by] = at(lum[hi]);
           const grad = ctx.createLinearGradient(ax, ay, bx, by);
-          grad.addColorStop(0, css(C[lo]));
-          grad.addColorStop(1, css(C[hi]));
+          grad.addColorStop(0, css(col[lo]));
+          grad.addColorStop(1, css(col[hi]));
           return grad;
         });
         const draw = (part: number[]) => () => {
@@ -657,7 +678,7 @@ export function ikStation(S: number): Station {
       }
       prev = arm.map((p) => [...p] as Vec3);
     },
-    draw(g, _ball, camX, t) {
+    draw(g, ball, camX, t) {
       cam = g.cam;
       still = g.still;
       if (!live) return;
@@ -793,24 +814,36 @@ export function ikStation(S: number): Station {
       const floorY = Math.abs(aim[2]) < 0.9 && aim[1] > BELT ? BELT + 0.01 : 0.01;
       const fp = g.P([aim[0], floorY, aim[2]]);
       const pulse = held || moved || g.still ? 0 : 0.5 + 0.5 * Math.sin(t * 3.2);
+      const rr = g.px(0.5, tp[2]);
+      // The shadow and its drop line lie on the floor: they sort there, just
+      // behind anything standing on that spot (the ball), not over it.
+      if (moved)
+        // Under the ball it must also sort behind the ball itself.
+        g.push(
+          Math.abs(aim[0] - ball.x) < R * 2 && floorY > 0.5
+            ? Math.max(fp[2], g.P([ball.x, ball.y, 0])[2]) + 0.02
+            : fp[2] + 0.02,
+          () => {
+            ctx.save();
+            ctx.globalAlpha = shown;
+            ctx.strokeStyle = 'rgb(198 244 50 / 0.35)';
+            ctx.setLineDash([2, 4]);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(tp[0], tp[1]);
+            ctx.lineTo(fp[0], fp[1]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgb(198 244 50 / 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(fp[0], fp[1], rr * 0.8, rr * 0.25, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          },
+        );
       g.push(tp[2] - 1.5, () => {
-        const rr = g.px(0.5, tp[2]);
         ctx.save();
         ctx.globalAlpha = shown;
-        if (moved) {
-          ctx.strokeStyle = 'rgb(198 244 50 / 0.35)';
-          ctx.setLineDash([2, 4]);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(tp[0], tp[1]);
-          ctx.lineTo(fp[0], fp[1]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.fillStyle = 'rgb(198 244 50 / 0.25)';
-          ctx.beginPath();
-          ctx.ellipse(fp[0], fp[1], rr * 0.8, rr * 0.25, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
         ctx.strokeStyle = '#c6f432';
         ctx.lineWidth = 2;
         g.dot(ctx, tp[0], tp[1], rr);

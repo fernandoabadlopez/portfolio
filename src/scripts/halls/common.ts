@@ -56,6 +56,14 @@ export function scrollToProgress(track: HTMLElement, p: number, reduced: boolean
 }
 
 /** Marks the rail: the current stop lit, the ones behind it done. */
+/** How far into the current stop the scroll is, drawn along its rail part. */
+export function fillRail(buttons: HTMLElement[], active: number, fill: number) {
+  buttons.forEach((b, i) => {
+    const f = i === active ? clamp(fill, 0, 1).toFixed(3) : '0';
+    if (b.style.getPropertyValue('--fill') !== f) b.style.setProperty('--fill', f);
+  });
+}
+
 export function setRail(buttons: HTMLElement[], active: number) {
   buttons.forEach((b, i) => {
     b.classList.toggle('is-on', i === active);

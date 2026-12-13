@@ -101,7 +101,7 @@
       "hints": {
         "steering-behaviors": "Toca la carretera para poner un cono.",
         "pathfinding": "Toca o arrastra para levantar o quitar muros.",
-        "q-learning": "Empieza sin saber nada y explora al azar. Las casillas se iluminan con lo que aprende que valen, las flechas son su política y la curva, su tasa de éxito. Toca el lago para empezar de nuevo."
+        "q-learning": "Las casillas se iluminan con lo que aprende, las flechas son su política y la curva, su tasa de éxito. Toca el lago para empezar de nuevo."
       },
       "blocked": "{n} sin camino a la meta: abre un hueco en el muro.",
       "floor": "Simulación en vivo de {title}",

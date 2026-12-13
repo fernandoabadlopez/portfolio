@@ -101,7 +101,7 @@
       "hints": {
         "steering-behaviors": "Tap the road to drop a cone.",
         "pathfinding": "Tap or drag to raise or clear walls.",
-        "q-learning": "It starts knowing nothing and explores at random. Cells light up with what it learns they are worth, the arrows are its policy, and the curve is its success rate. Tap the lake to start again."
+        "q-learning": "Cells light up with what it learns, the arrows are its policy and the curve its success rate. Tap the lake to start again."
       },
       "blocked": "{n} cut off from the goal: open a gap in the wall.",
       "floor": "Live simulation of {title}",

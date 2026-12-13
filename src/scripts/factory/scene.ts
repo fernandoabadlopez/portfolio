@@ -1344,13 +1344,18 @@ export function initFactory(root: HTMLElement): () => void {
       if (on && still) v.controls = true;
     }
     root.classList.toggle('has-card', !!activeId);
-    const order = ['nan', ...stations.map((s) => s.id), 'game'];
-    const cur = p < T.drop ? 'nan' : p > T.run1 ? 'game' : activeId;
-    const passed = p < T.drop ? 0 : 1 + stations.filter((s) => ball.x > s.x + 4.2).length;
-    rails.forEach((r) => {
-      const i = order.indexOf(r.dataset.rail ?? '');
-      r.classList.toggle('is-on', r.dataset.rail === cur);
-      r.classList.toggle('is-done', i < passed && r.dataset.rail !== cur);
+    // Each part of the rail is a stretch of scroll: NaN until the drop, a
+    // station from the stop before up to the end of its own, the game after.
+    // The current one fills as the page scrolls, whatever the camera does.
+    const ends = [T.drop, ...stations.map((s) => s.b), 1];
+    rails.forEach((r, i) => {
+      const a = i ? ends[i - 1] : 0;
+      const fill = clamp((p - a) / (ends[i] - a), 0, 1);
+      const on = p >= a && (p < ends[i] || i === rails.length - 1);
+      r.classList.toggle('is-on', on);
+      r.classList.toggle('is-done', !on && fill >= 1);
+      const f = on ? fill.toFixed(3) : '0';
+      if (r.style.getPropertyValue('--fill') !== f) r.style.setProperty('--fill', f);
     });
   };
 

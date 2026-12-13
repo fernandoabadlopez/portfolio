@@ -710,26 +710,34 @@
     font-size: 0.6875rem;
   }
 
+  /* Each part is a 2px track; the current one fills with the scroll, so
+     the pace reads even when the camera slows at a stop. */
+  .factory-rail span,
+  .hall-rail button {
+    --track: var(--rule);
+    border-top: 0;
+    padding-top: calc(0.4rem + 2px);
+    background:
+      linear-gradient(var(--accent), var(--accent)) 0 0 / calc(var(--fill, 0) * 100%) 2px no-repeat,
+      linear-gradient(var(--track), var(--track)) 0 0 / 100% 2px no-repeat;
+  }
+
+  .factory-rail span.is-done,
+  .hall-rail button.is-done {
+    --track: var(--wire);
+  }
+
   .factory-rail span {
     flex: 1;
     min-width: 0;
-    padding-top: 0.4rem;
-    border-top: 2px solid var(--rule);
     color: var(--wire);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition:
-      border-color 200ms ease,
-      color 200ms ease;
-  }
-
-  .factory-rail span.is-done {
-    border-color: var(--wire);
+    transition: color 200ms ease;
   }
 
   .factory-rail span.is-on {
-    border-color: var(--accent);
     color: var(--ink);
   }
 
@@ -1280,10 +1288,9 @@
   .hall-rail button {
     flex: 1;
     min-width: 0;
-    padding: 0.4rem 0 0;
+    padding-inline: 0;
+    padding-bottom: 0;
     border: 0;
-    border-top: 2px solid var(--rule);
-    background: none;
     color: var(--wire);
     font: inherit;
     text-align: left;
@@ -1291,17 +1298,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
-    transition:
-      border-color 200ms ease,
-      color 200ms ease;
-  }
-
-  .hall-rail button.is-done {
-    border-color: var(--wire);
+    transition: color 200ms ease;
   }
 
   .hall-rail button.is-on {
-    border-color: var(--accent);
     color: var(--ink);
   }
 
@@ -2027,6 +2027,17 @@
   .fig-box[data-fit='contain'] video,
   .fig-box[data-fit='contain'] img {
     object-fit: contain;
+  }
+
+  /* The IK charts are the original white plots. On the night page they are
+     shown inverted, the hues turned back, so paper becomes ground and the
+     series keep their colours. */
+  .fig-box[data-tone='chart'] {
+    background: #0b0c0e;
+  }
+
+  .fig-box[data-tone='chart'] img {
+    filter: invert(0.94) hue-rotate(180deg);
   }
 
   /* Text beside a tall interface capture kept at its natural proportions. */

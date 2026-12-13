@@ -11,9 +11,11 @@ interface Props {
   src?: string;
   /** `contain` keeps interface captures whole instead of cropping them. */
   fit?: 'cover' | 'contain';
+  /** `chart`: a white plot, shown inverted to sit on the night page. */
+  tone?: 'chart';
 }
 
-const { kind, description, src, fit = 'cover' } = Astro.props;
+const { kind, description, src, fit = 'cover', tone } = Astro.props;
 
 const media = mediaType(src);
 
@@ -36,7 +38,7 @@ if (isMedia && !hasAsset) {
     <span class="fig-label"></span>
   </figcaption>
 
-  <div class:list={['fig-box', !hasAsset && 'is-pending']} data-fit={fit}>
+  <div class:list={['fig-box', !hasAsset && 'is-pending']} data-fit={fit} data-tone={tone}>
     {
       hasAsset && media === 'video' && (
         <video
