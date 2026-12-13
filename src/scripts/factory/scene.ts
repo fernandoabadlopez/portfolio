@@ -36,7 +36,7 @@ const BEAM = 7.4;
 const PLINTH = 0.6;
 const HOPPER = 7;
 // Left end of the heap the letters wait in before the crane lifts them.
-const HEAP = -11;
+const HEAP = -9.8;
 const RAIL0 = -12.6;
 const BALL_END = 53;
 const STATION_X = [15, 25, 35, 45];
@@ -293,9 +293,11 @@ export function initFactory(root: HTMLElement): () => void {
   const glyphs = ['N', 'a', 'N'].map((ch) => ({ ch, l: 0, r: 0, asc: 1 }));
   let U = 0.01;
   let slots = [-1.8, 0, 1.8];
+  // The plinth runs half a metre past the outer letters.
+  let plinth = [-3.4, 3.0];
   // Each heaped letter hangs from its lifting point a, turned by th, exactly
   // as it will once the hook takes it there.
-  let heap: { a: Vec3; th: number }[] = [];
+  let heap: { a: Vec3; th: number; z: number }[] = [];
   const measure = () => {
     ctx.save();
     ctx.font = FONT;
@@ -318,15 +320,35 @@ export function initFactory(root: HTMLElement): () => void {
       x += w + gap;
       return c;
     });
-    // The heap: the last N on its side, the a leaning back onto its foot,
-    // the first N lying askew across the top. The crane takes it top first.
-    const lift = glyphs.map((g) => g.asc * U + 0.15);
-    const lean = 0.3;
-    const aFoot = HEAP + lift[2] + 0.6 + widths[1] / 2;
+    plinth = [slots[0] - widths[0] / 2 - 0.5, slots[2] + widths[2] / 2 + 0.5];
+    // The heap, at three depths: the last N lies on its side at the back, the
+    // a lies on its side in front of its far end, and the first N lies across
+    // the top. Each hangs from its lifting point, turned by th, as it will
+    // once the hook takes it; place() sets that point from the turned box.
+    const h = glyphs.map((g) => g.asc * U);
+    const box = (i: number, th: number) => {
+      const c = Math.cos(th),
+        s = Math.sin(th);
+      const pts = [
+        [-widths[i] / 2, -0.15],
+        [widths[i] / 2, -0.15],
+        [-widths[i] / 2, -0.15 - h[i]],
+        [widths[i] / 2, -0.15 - h[i]],
+      ].map(([x, y]) => [x * c - y * s, x * s + y * c]);
+      const xs = pts.map((q) => q[0]),
+        ys = pts.map((q) => q[1]);
+      return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys) };
+    };
+    const nB = box(2, Math.PI / 2);
+    const right = HEAP + nB.x1;
+    const aTh = -Math.PI / 2 + 0.12;
+    const aB = box(1, aTh);
+    const tTh = Math.PI / 2 + 0.12;
+    const tB = box(0, tTh);
     heap = [
-      { a: [HEAP + 0.5, widths[2] + widths[0] / 2, 0], th: Math.PI / 2 - 0.05 },
-      { a: [aFoot - lift[1] * Math.sin(lean), lift[1] * Math.cos(lean), 0], th: lean },
-      { a: [HEAP, widths[2] / 2, 0], th: Math.PI / 2 },
+      { a: [HEAP - 0.3 - tB.x0, widths[2] + 0.03 - tB.y0, 0], th: tTh, z: 0.05 },
+      { a: [right + 0.5 - aB.x1, -aB.y0 + 0.01, 0], th: aTh, z: 0.62 },
+      { a: [HEAP, -nB.y0, 0], th: Math.PI / 2, z: -0.3 },
     ];
   };
   const glyph = (
@@ -440,7 +462,7 @@ export function initFactory(root: HTMLElement): () => void {
     [-1.0, 2.65, 0],
     Array.from({ length: CC }, (_, i) => i),
     undefined,
-    1.6,
+    3.2,
   );
   const curtainN: Vec3[] = Array.from({ length: curtain.n }, () => [0, 0, 0]);
   curtain.remap(([x, y, z]) => [XS + z, y, x]);
@@ -617,9 +639,11 @@ export function initFactory(root: HTMLElement): () => void {
     const zoom = narrow ? 1.3 : 1;
     type Pose = { pos: Vec3; tgt: Vec3 };
     const intro: Pose = { pos: [-2.6, 5.2, 21 * zoom], tgt: [-2.6, 4.0, 0] };
+    // Phones see a narrow slice, so the camera follows the trolley further.
+    const follow = narrow ? 0.7 : 0.3;
     const build: Pose = {
-      pos: [-1.2 + trolley.x * 0.3, 4.6, 16.5 * zoom],
-      tgt: [-1.2 + trolley.x * 0.22, 3.6, 0],
+      pos: [lerp(-1.2, trolley.x, follow), 4.6, 16.5 * zoom],
+      tgt: [lerp(-1.2, trolley.x, follow * 0.75), 3.6, 0],
     };
     const drop: Pose = { pos: [3.2, 3.4, 10 * zoom], tgt: [HOPPER + 0.5, 2.4, 0] };
     const run: Pose = {
@@ -952,14 +976,19 @@ export function initFactory(root: HTMLElement): () => void {
         dot(ctx, b[0], b[1], Math.max(2, px(0.12, b[2])), '#c6f432');
       });
     }
-    box(-3.4, 0, -0.7, 3.0, PLINTH, 0.7, [62, 66, 72]);
+    // The plinth sorts as if well behind, so the letters on it always win.
+    box(plinth[0], 0, -0.7, plinth[1], PLINTH, 0.7, [62, 66, 72], { bias: 2.5 });
     glyphs.forEach((g, i) => {
       const state = letterState(i, craneQ.x);
       if (state === 2) glyph(g, slots[i], PLINTH, 0.28);
       else if (state === 0) {
-        const { a, th } = heap[i];
-        glyph(g, a[0], a[1] - 0.15 - g.asc * U, 0.28, th, a);
-      } else glyph(g, hook[0], hook[1] - 0.15 - g.asc * U, 0.28, pend.th + cr.rot, hook);
+        const { a, th, z } = heap[i];
+        glyph(g, a[0], a[1] - 0.15 - g.asc * U, z, th, a);
+      } else {
+        // Lifted clear, it swings back into the line of the plinth.
+        const z = lerp(heap[i].z, 0.28, phase(cr.u, 0.32, 0.5));
+        glyph(g, hook[0], hook[1] - 0.15 - g.asc * U, z, pend.th + cr.rot, hook);
+      }
     });
 
     // Hopper.

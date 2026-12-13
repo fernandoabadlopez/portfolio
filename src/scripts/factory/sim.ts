@@ -106,6 +106,10 @@ export class Cloth {
   sphere: Sphere | null = null;
   floor: number | null = null;
   maxSpeed = 6;
+  /** Asleep: settled and untouched, so it is not stepped and cannot shimmer. */
+  asleep = false;
+  private still = 0;
+  private idle = 0;
   private p: Float64Array;
   private v: Float64Array;
   private w: Float64Array;
@@ -119,7 +123,9 @@ export class Cloth {
     height: number,
     origin: Vec3,
     pins: number[],
-    private compliance: [number, number, number] = [1e-8, 2e-6, 6e-5],
+    // Bending stays soft: stiffer skip-one links fight the stiff structure
+    // and the cloth never comes to rest.
+    private compliance: [number, number, number] = [1e-8, 2e-6, 1e-2],
     private damping = 0.8,
     public substeps = 10,
     mass = 0.25,
@@ -183,6 +189,29 @@ export class Cloth {
     dt = Math.min(dt, 1 / 30);
     const h = dt / this.substeps;
     const { x, p, v, w, c } = this;
+    // A moving sphere that reaches it wakes it. A ball resting against it does
+    // not: once the cloth has settled around it, it sleeps.
+    const sp = this.sphere;
+    const moved =
+      sp && sp.from
+        ? Math.hypot(
+            sp.center[0] - sp.from[0],
+            sp.center[1] - sp.from[1],
+            sp.center[2] - sp.from[2],
+          ) > 1e-4
+        : false;
+    if (this.sphere && moved) {
+      const reach = this.sphere.radius + 0.2;
+      const centres = [this.sphere.center, this.sphere.from ?? this.sphere.center];
+      for (let i = 0; i < this.n && this.asleep; i++) {
+        const k = i * 3;
+        for (const q of centres)
+          if (Math.hypot(x[k] - q[0], x[k + 1] - q[1], x[k + 2] - q[2]) < reach)
+            this.asleep = false;
+      }
+    }
+    this.idle = moved ? 0 : this.idle + dt;
+    if (this.asleep) return;
     const damp = Math.max(0, 1 - this.damping * h);
     for (let s = 0; s < this.substeps; s++) {
       for (let i = 0; i < this.n; i++) {
@@ -257,6 +286,23 @@ export class Cloth {
           x[k] = center[0] + (dx / len) * r;
           x[k + 1] = center[1] + (dy / len) * r;
           x[k + 2] = center[2] + (dz / len) * r;
+          // Pushed down into the floor, a particle would be squeezed between
+          // the two and buzz. Keep it on the floor and push it aside instead.
+          if (this.floor !== null && x[k + 1] < this.floor) {
+            const fy = this.floor - center[1];
+            const need = Math.sqrt(Math.max(0, r * r - fy * fy));
+            let hx = dx,
+              hz = dz;
+            let hl = Math.hypot(hx, hz);
+            if (hl < 1e-6) {
+              hx = 1;
+              hz = 0;
+              hl = 1;
+            }
+            x[k] = center[0] + (hx / hl) * need;
+            x[k + 1] = this.floor;
+            x[k + 2] = center[2] + (hz / hl) * need;
+          }
           for (let d = 0; d < 3; d++) x[k + d] -= (x[k + d] - p[k + d]) * friction;
         }
       }
@@ -273,15 +319,24 @@ export class Cloth {
       for (let i = 0; i < this.n * 3; i++) v[i] = (x[i] - p[i]) / h;
     }
     // A cap on particle speed keeps a hard scroll from whipping the cloth.
+    let fastest = 0;
     for (let i = 0; i < this.n; i++) {
       const k = i * 3;
       const sp = Math.hypot(v[k], v[k + 1], v[k + 2]);
+      fastest = Math.max(fastest, sp);
       if (sp > this.maxSpeed) {
         const f = this.maxSpeed / sp;
         v[k] *= f;
         v[k + 1] *= f;
         v[k + 2] *= f;
       }
+    }
+    this.still = fastest < 0.12 ? this.still + dt : 0;
+    // Pressed against a ball that has stopped, the contact keeps a faint
+    // buzz going; once the swing has died down, it sleeps where it is.
+    if (this.still > 0.4 || (this.idle > 1.2 && fastest < 0.8)) {
+      this.asleep = true;
+      v.fill(0);
     }
   }
 }
