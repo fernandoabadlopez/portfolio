@@ -1,0 +1,163 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { path, ui, type Lang } from '../i18n/utils';
+import { assetExists, versioned } from '../lib/media';
+
+interface Props {
+  entries: CollectionEntry<'gpu-techniques'>[];
+  lang: Lang;
+}
+
+const { entries, lang } = Astro.props;
+const t = ui[lang].hall;
+const short = t.gpu.short as Record<string, string>;
+
+const items = entries.map((entry) => {
+  const { slug } = entry.data;
+  const video = `/assets/gpu/${slug}.mp4`;
+  const poster = `/assets/gpu/${slug}.webp`;
+  return {
+    ...entry.data,
+    short: short[slug] ?? slug,
+    video: assetExists(video) ? versioned(video) : null,
+    poster: assetExists(poster) ? versioned(poster) : undefined,
+  };
+});
+const keys = Object.fromEntries(items.map((i) => [i.slug, i.keys]));
+---
+
+<section class="hall hall-gpu" data-hall="gpu" aria-labelledby="hall-title">
+  <div class="hall-stage">
+    <canvas class="hall-room" aria-hidden="true"></canvas>
+
+    <div class="hall-view" aria-hidden="true">
+      <div class="hall-world" data-world>
+        {
+          items.map((item, i) => (
+            <div class="hall-mon" data-mon={i}>
+              <div class="hall-mon-bezel">
+                <div class="hall-mon-glass">
+                  <div class="hall-mon-tube">
+                    {item.poster && (
+                      <img src={item.poster} alt="" loading="lazy" decoding="async" />
+                    )}
+                    {item.video && (
+                      <video
+                        src={item.video}
+                        poster={item.poster}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                      />
+                    )}
+                    <i class="hall-mon-scan" />
+                  </div>
+                  <i class="hall-mon-dim" />
+                </div>
+              </div>
+              <p class="hall-mon-plate">
+                <span class="hall-led" />
+                {item.title}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="hall-hero" data-hero>
+      <h1 id="hall-title">GPU</h1>
+      <p>{t.gpu.lede}</p>
+    </div>
+
+    <div class="hall-console" data-console aria-label={t.gpu.console}>
+      <div class="hall-keys" data-keys></div>
+    </div>
+
+    <ol class="hall-cards">
+      {
+        items.map((item, i) => (
+          <li class="hall-card" data-card={i} aria-labelledby={`gpu-${item.slug}`}>
+            <p class="hall-tag">{item.stack.slice(0, 2).join(' · ')}</p>
+            <h2 id={`gpu-${item.slug}`}>{item.title}</h2>
+            <p class="hall-blurb">{item.blurb}</p>
+            <p class="hall-stack">{item.stack.join(' · ')}</p>
+            {item.video && (
+              <video
+                class="hall-card-video"
+                src={item.video}
+                poster={item.poster}
+                muted
+                loop
+                playsinline
+                preload="none"
+                controls
+              />
+            )}
+            {item.credits.length > 0 && (
+              <ul class="hall-credits">
+                {item.credits.map((credit) => (
+                  <li>
+                    {credit.href ? (
+                      <a href={credit.href} target="_blank" rel="noopener noreferrer">
+                        {credit.text}
+                      </a>
+                    ) : (
+                      credit.text
+                    )}
+                    {credit.license && (
+                      <>
+                        {' · '}
+                        {credit.licenseHref ? (
+                          <a href={credit.licenseHref} target="_blank" rel="noopener noreferrer">
+                            {credit.license}
+                          </a>
+                        ) : (
+                          credit.license
+                        )}
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <nav class="hall-rail" aria-label={t.rail}>
+      {
+        items.map((item, i) => (
+          <button type="button" data-stop={i}>
+            {item.short}
+          </button>
+        ))
+      }
+    </nav>
+  </div>
+</section>
+
+<section class="hall-exit">
+  <p>{t.next}</p>
+  <a href={path('experiments', lang)}>{ui[lang].nav.experiments}</a>
+  <small>{t.experiments.lede}</small>
+</section>
+
+<script type="application/json" data-hall-keys set:html={JSON.stringify(keys)} />
+
+<script>
+  import { initGpuHall } from '../scripts/halls/gpu';
+
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    const root = document.querySelector<HTMLElement>('[data-hall="gpu"]');
+    stop = root ? initGpuHall(root) : null;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>

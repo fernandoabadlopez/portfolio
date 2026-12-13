@@ -39,13 +39,6 @@
       "gpu": "GPU"
     }
   },
-  "gallery": {
-    "empty": "0 nodes",
-    "count": "{n} nodes",
-    "credits": "Credits",
-    "zoom": "Enlarge video",
-    "close": "Close"
-  },
   "contact": {
     "node": "contact",
     "portrait": "Portrait of Fernando Abad López",
@@ -60,6 +53,40 @@
       "out": "Drag to turn it over · click to put it back",
       "outTouch": "Drag to turn it over · tap to put it back",
       "outKeys": "← → turn it over · Enter puts it back"
+    }
+  },
+  "hall": {
+    "next": "Next hall",
+    "rail": "Hall walkthrough",
+    "watch": "Watch capture",
+    "hide": "Hide capture",
+    "gpu": {
+      "lede": "Seven OpenGL and GLSL techniques, each on its own monitor.",
+      "console": "Keys the capture presses",
+      "short": {
+        "environment-mapping": "Environment",
+        "shading-models": "Shading",
+        "normal-parallax-mapping": "Normal/parallax",
+        "image-based-lighting": "IBL",
+        "adaptive-tessellation": "Tessellation",
+        "geometry-shader": "Geometry",
+        "compute-particles": "Particles"
+      }
+    },
+    "experiments": {
+      "lede": "Flocking, pathfinding and Q-learning, running on the hall floor.",
+      "short": {
+        "steering-behaviors": "Flocking",
+        "pathfinding": "A* and Dijkstra",
+        "q-learning": "Q-learning"
+      },
+      "hints": {
+        "steering-behaviors": "Tap the road to drop a cone.",
+        "pathfinding": "Tap or drag to raise or clear walls.",
+        "q-learning": "Tap the lake to start learning again."
+      },
+      "blocked": "{n} cut off from the goal: open a gap in the wall.",
+      "floor": "Live simulation of {title}"
     }
   }
 }

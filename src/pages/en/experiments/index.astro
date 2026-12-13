@@ -1,22 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Gallery from '../../../components/Gallery.astro';
+import ExperimentsHall from '../../../components/ExperimentsHall.astro';
 
 const entries = (await getCollection('experiments', ({ data }) => data.lang === 'en')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 ---
 
-<BaseLayout title="Experiments" lang="en">
-  <article class="shell page">
-    <h1 class="page-title">Experiments</h1>
-    <Gallery
-      entries={entries}
-      lang="en"
-      name="experiments"
-      assets="experiments"
-      pending="[PENDING: Experiments gallery]"
-    />
-  </article>
+<BaseLayout title="Experiments" lang="en" theme="night">
+  <ExperimentsHall entries={entries} lang="en" />
 </BaseLayout>

@@ -1,0 +1,136 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { path, ui, type Lang } from '../i18n/utils';
+import { assetExists, versioned } from '../lib/media';
+
+interface Props {
+  entries: CollectionEntry<'experiments'>[];
+  lang: Lang;
+}
+
+const { entries, lang } = Astro.props;
+const t = ui[lang].hall;
+const short = t.experiments.short as Record<string, string>;
+const hints = t.experiments.hints as Record<string, string>;
+
+const items = entries.map((entry) => {
+  const { slug } = entry.data;
+  const video = `/assets/experiments/${slug}.mp4`;
+  const poster = `/assets/experiments/${slug}.webp`;
+  return {
+    ...entry.data,
+    short: short[slug] ?? slug,
+    hint: hints[slug] ?? '',
+    video: assetExists(video) ? versioned(video) : null,
+    poster: assetExists(poster) ? versioned(poster) : undefined,
+  };
+});
+---
+
+<section
+  class="hall hall-exp"
+  data-hall="experiments"
+  data-blocked={t.experiments.blocked}
+  aria-labelledby="hall-title"
+>
+  <div class="hall-stage">
+    <canvas class="hall-room" aria-hidden="true"></canvas>
+
+    <div class="hall-view">
+      <div class="hall-floor" data-floor>
+        <div class="hall-slab" aria-hidden="true"></div>
+        {
+          items.map((item, i) => (
+            <div class="hall-bay" data-bay={item.slug} style={`left: ${i * 1200}px`}>
+              <i class="hall-pool" aria-hidden="true" />
+              <canvas
+                width="960"
+                height="560"
+                role="img"
+                aria-label={t.experiments.floor.replace('{title}', item.title)}
+              />
+              <i class="hall-mark" style="left: 0; top: 0" />
+              <i class="hall-mark" style="left: 100%; top: 0" />
+              <i class="hall-mark" style="left: 100%; top: 100%" />
+              <i class="hall-mark" style="left: 0; top: 100%" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="hall-hero" data-hero>
+      <h1 id="hall-title">{ui[lang].nav.experiments}</h1>
+      <p>{t.experiments.lede}</p>
+    </div>
+
+    <ol class="hall-cards">
+      {
+        items.map((item, i) => (
+          <li class="hall-card" data-card={i} aria-labelledby={`exp-${item.slug}`}>
+            <p class="hall-tag">{item.stack.join(' · ')}</p>
+            <h2 id={`exp-${item.slug}`}>{item.title}</h2>
+            <p class="hall-blurb">{item.blurb}</p>
+            <p class="hall-hint" data-hint aria-live="polite">
+              {item.hint}
+            </p>
+            {item.video && (
+              <>
+                <button
+                  type="button"
+                  class="hall-watch"
+                  data-watch
+                  aria-expanded="false"
+                  data-show={t.watch}
+                  data-hide={t.hide}
+                >
+                  {t.watch}
+                </button>
+                <video
+                  class="hall-card-video"
+                  src={item.video}
+                  poster={item.poster}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                />
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <nav class="hall-rail" aria-label={t.rail}>
+      {
+        items.map((item, i) => (
+          <button type="button" data-stop={i}>
+            {item.short}
+          </button>
+        ))
+      }
+    </nav>
+  </div>
+</section>
+
+<section class="hall-exit">
+  <p>{t.next}</p>
+  <a href={path('gpu', lang)}>{ui[lang].nav.gpu}</a>
+  <small>{t.gpu.lede}</small>
+</section>
+
+<script>
+  import { initExperimentsHall } from '../scripts/halls/experiments';
+
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    const root = document.querySelector<HTMLElement>('[data-hall="experiments"]');
+    stop = root ? initExperimentsHall(root) : null;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>

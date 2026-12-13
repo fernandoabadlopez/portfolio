@@ -737,6 +737,642 @@
     }
   }
 
+  /* --- Experiments and GPU: halls of the same night factory --------------- */
+
+  .hall {
+    position: relative;
+    margin-top: calc(-1 * var(--nav-h) - 1px);
+  }
+
+  .hall-gpu.is-ready {
+    height: 900svh;
+  }
+
+  .hall-exp.is-ready {
+    height: 600svh;
+  }
+
+  .hall-stage {
+    position: relative;
+    color: var(--ink);
+  }
+
+  .is-ready > .hall-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* The fade the rail and the cards sit on. */
+  .is-ready > .hall-stage::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 7rem;
+    pointer-events: none;
+    background: linear-gradient(transparent, rgb(8 9 11 / 0.92) 70%);
+  }
+
+  .hall-room,
+  .hall-view {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hall-room {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hall-view {
+    perspective: 1400px;
+  }
+
+  .hall-exp .hall-view {
+    perspective: 1100px;
+  }
+
+  /* Without script the stage is a plain list of the entries. */
+  .hall:not(.is-ready) .hall-room,
+  .hall:not(.is-ready) .hall-view,
+  .hall:not(.is-ready) .hall-console,
+  .hall:not(.is-ready) .hall-rail,
+  .hall:not(.is-ready) .hall-watch {
+    display: none;
+  }
+
+  .hall-hero {
+    position: relative;
+    z-index: 3;
+    padding: calc(var(--nav-h) + clamp(1.5rem, 6vh, 4rem)) var(--gutter) 0;
+    pointer-events: none;
+    transition:
+      opacity 300ms ease,
+      translate 400ms var(--ease-out);
+  }
+
+  .is-ready .hall-hero {
+    position: absolute;
+    inset: 0 0 auto;
+  }
+
+  .hall-hero h1 {
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(2.6rem, 8vw, 6.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+
+  .hall-hero p {
+    margin-top: 0.9rem;
+    max-width: 30rem;
+    color: var(--ink-2);
+    font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+  }
+
+  .hall-hero.is-gone {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+
+  /* Glass cards, as on the home stations. */
+  .hall-cards {
+    list-style: none;
+    margin: 0;
+    padding: 2rem var(--gutter) 3rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .is-ready .hall-cards {
+    display: contents;
+  }
+
+  .hall-card {
+    padding: 1rem;
+    background: rgb(14 15 18 / 0.84);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 10px;
+  }
+
+  .is-ready .hall-card {
+    position: absolute;
+    z-index: 4;
+    right: var(--gutter);
+    bottom: calc(var(--gutter) + 3rem);
+    width: min(25rem, 32vw);
+    max-height: calc(100% - var(--nav-h) - var(--gutter) - 5rem);
+    overflow: auto;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    translate: 0 14px;
+    visibility: hidden;
+    transition:
+      opacity 240ms ease,
+      translate 320ms var(--ease-out),
+      visibility 0s linear 320ms;
+  }
+
+  .is-ready .hall-card.is-on {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .hall-tag {
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--accent);
+  }
+
+  .hall-card h2 {
+    margin-top: 0.55rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    font-size: 1.3rem;
+    line-height: 1.15;
+  }
+
+  .hall-blurb {
+    margin-top: 0.5rem;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .is-ready .hall-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .hall-stack {
+    margin-top: 0.7rem;
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: var(--wire);
+  }
+
+  .hall-hint {
+    margin-top: 0.55rem;
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--accent);
+  }
+
+  .hall:not(.is-ready) .hall-hint {
+    display: none;
+  }
+
+  .hall-credits {
+    list-style: none;
+    margin: 0.45rem 0 0;
+    padding: 0;
+    font-family: var(--font-code);
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: var(--wire);
+  }
+
+  .hall-credits a {
+    color: var(--ink-2);
+  }
+
+  .hall-card-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-top: 0.8rem;
+    border-radius: 4px;
+    background: #000;
+    object-fit: cover;
+  }
+
+  /* GPU: the monitor is the capture. */
+  .is-ready.hall-gpu .hall-card-video {
+    display: none;
+  }
+
+  .hall-watch {
+    display: none;
+    margin-top: 0.6rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .hall-rail {
+    position: absolute;
+    z-index: 4;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: var(--gutter);
+    display: flex;
+    gap: 0.35rem;
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+  }
+
+  .hall-rail button {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0 0;
+    border: 0;
+    border-top: 2px solid var(--rule);
+    background: none;
+    color: var(--wire);
+    font: inherit;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .hall-rail button.is-done {
+    border-color: var(--wire);
+  }
+
+  .hall-rail button.is-on {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  /* GPU monitors. */
+  .hall-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .hall-mon {
+    position: absolute;
+    width: 348px;
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+
+  .hall-mon-bezel {
+    padding: 14px;
+    border-radius: 10px;
+    background: linear-gradient(#1d2024, #111316 70%);
+    box-shadow:
+      0 30px 50px -20px rgb(0 0 0 / 0.9),
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      inset 0 -2px 0 rgb(0 0 0 / 0.6);
+  }
+
+  .hall-mon-glass {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #020203;
+  }
+
+  .hall-mon-tube,
+  .hall-mon-dim,
+  .hall-mon-scan {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hall-mon-tube img,
+  .hall-mon-tube video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hall-mon-scan {
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 90% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55));
+    mix-blend-mode: multiply;
+  }
+
+  .hall-mon-dim {
+    background: #020203;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+  }
+
+  .hall-mon-plate {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 10px;
+    padding: 0 4px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--wire);
+    transition: color 200ms ease;
+  }
+
+  .hall-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2a2e33;
+    transition:
+      background 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .hall-mon.is-live .hall-led {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .hall-mon.is-live .hall-mon-plate {
+    color: var(--ink);
+  }
+
+  /* The console: one cap per real key; a key that cycles modes changes its label. */
+  .hall-console {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    top: 0;
+    max-width: calc(100% - 24px);
+    padding: 0.7rem 0.8rem;
+    border-radius: 8px;
+    background: linear-gradient(#16181c, #0e1013);
+    border: 1px solid rgb(255 255 255 / 0.07);
+    box-shadow: 0 18px 40px -16px #000;
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  .hall-console.is-on {
+    opacity: 1;
+  }
+
+  .hall-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .hall-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--wire);
+    transition: color 160ms ease;
+  }
+
+  .hall-key b {
+    display: grid;
+    place-items: center;
+    min-width: 1.9rem;
+    height: 1.9rem;
+    padding: 0 0.4rem;
+    border-radius: 5px;
+    background: linear-gradient(#2a2e33, #1a1d21);
+    box-shadow:
+      0 3px 0 #050506,
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+    color: var(--ink-2);
+    font-weight: 700;
+    transition:
+      translate 90ms ease,
+      box-shadow 90ms ease,
+      background 160ms ease,
+      color 160ms ease;
+  }
+
+  .hall-key.is-on {
+    color: var(--ink);
+  }
+
+  .hall-key.is-on b {
+    translate: 0 2px;
+    box-shadow:
+      0 1px 0 #050506,
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 0 18px rgb(198 244 50 / 0.35);
+    background: linear-gradient(#d4fa52, #a9d21f);
+    color: #0b0c0e;
+  }
+
+  .hall-key-label.is-swap {
+    display: inline-block;
+    animation: hall-key-swap 260ms var(--ease-out);
+  }
+
+  .hall-key.is-press b {
+    animation: hall-key-press 260ms ease-out;
+  }
+
+  @keyframes hall-key-swap {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+
+  @keyframes hall-key-press {
+    30% {
+      translate: 0 3px;
+      box-shadow:
+        0 0 0 #050506,
+        inset 0 1px 0 rgb(255 255 255 / 0.2),
+        0 0 26px rgb(198 244 50 / 0.6);
+    }
+  }
+
+  /* Experiments floor. */
+  .hall-floor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .hall-slab {
+    position: absolute;
+    left: -2400px;
+    top: -900px;
+    width: 8160px;
+    height: 2360px;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 120px),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 120px),
+      radial-gradient(40% 60% at 50% 50%, #1b1e22, #0c0d10 80%);
+  }
+
+  .hall-bay {
+    position: absolute;
+    top: 0;
+    width: 960px;
+    height: 560px;
+  }
+
+  .hall-bay::before {
+    content: '';
+    position: absolute;
+    inset: -22px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 18px, #0e1013 18px 36px);
+    opacity: 0.55;
+  }
+
+  .hall-bay canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+
+  .hall-pool {
+    position: absolute;
+    inset: -240px;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(235 238 230 / 0.16), transparent);
+    mix-blend-mode: screen;
+  }
+
+  .hall-mark {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* The way out into the next hall. */
+  .hall-exit {
+    display: grid;
+    place-items: center;
+    gap: 1rem;
+    min-height: 70svh;
+    padding: 4rem var(--gutter);
+    text-align: center;
+    background:
+      radial-gradient(60% 50% at 50% 100%, rgb(198 244 50 / 0.12), transparent 70%), var(--ground);
+    border-top: 1px solid var(--rule);
+  }
+
+  .hall-exit p {
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    color: var(--wire);
+  }
+
+  .hall-exit a {
+    font-weight: 800;
+    font-stretch: 125%;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .hall-exit a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 10px;
+  }
+
+  .hall-exit small {
+    max-width: 30rem;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 760px) {
+    .is-ready .hall-card {
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: calc(var(--gutter) + 2.2rem);
+      width: auto;
+      padding: 0.8rem;
+    }
+
+    .hall-card h2 {
+      font-size: 1.1rem;
+    }
+
+    .is-ready .hall-blurb {
+      -webkit-line-clamp: 2;
+    }
+
+    /* Phones: the experiment's capture opens in the card on demand. */
+    .is-ready.hall-exp .hall-watch {
+      display: inline-block;
+    }
+
+    .is-ready.hall-exp .hall-card:not(.is-watching) .hall-card-video {
+      display: none;
+    }
+
+    .hall-console {
+      padding: 0.55rem;
+    }
+
+    .hall-key {
+      font-size: 0.66rem;
+    }
+
+    .hall-key b {
+      min-width: 1.6rem;
+      height: 1.6rem;
+    }
+  }
+
+  @media (max-width: 479.98px) {
+    .hall-hero {
+      padding-top: calc(var(--nav-h) + 3.25rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hall-hero,
+    .is-ready .hall-card,
+    .hall-key b,
+    .hall-rail button,
+    .hall-mon-dim {
+      transition: none;
+    }
+  }
+
   /* --- Shared parameter lists -------------------------------------------- */
 
   .params-list {
@@ -1848,298 +2484,6 @@
     .cardholder-actions {
       min-width: calc(100% - 2rem);
       margin-inline: 1rem;
-    }
-  }
-
-  .pending-node {
-    max-width: 48rem;
-    margin-top: 2.5rem;
-  }
-
-  .pending-node .node-state {
-    display: inline;
-    color: var(--ink-2);
-  }
-
-  .pending-body {
-    margin: 0.5rem;
-    padding: clamp(3rem, 8vw, 5rem) 1rem;
-    font-family: var(--font-code);
-    font-size: 0.75rem;
-    text-align: center;
-    color: var(--ink-2);
-    background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 11px);
-    border-radius: calc(var(--radius) - 1px);
-  }
-
-  /* --- Galleries: one network box, each entry a node on its bus holding a
-     viewer with the technique's recording beside its notes. ------------ */
-
-  .gallery {
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
-  }
-
-  .gallery-nodes {
-    gap: clamp(0.75rem, 1.5vw, 1rem);
-  }
-
-  .gallery-body {
-    display: grid;
-    gap: 1rem 1.75rem;
-    padding: 0.5rem;
-  }
-
-  .gallery-media {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    container-type: inline-size;
-  }
-
-  /* The program's key presses over the capture, as the program would print
-     them: a dark mono chip, its square lit chartreuse once a key is pressed.
-     Sized with the video like the frame's own pixels, but never below the
-     site's smallest mono, so they stay legible on a phone. */
-  .gallery-keys {
-    position: absolute;
-    left: 2.5%;
-    bottom: 3.33%;
-    max-width: 95%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    pointer-events: none;
-  }
-
-  .gallery-keys > .gallery-key {
-    display: none;
-    align-items: center;
-    gap: 0.7em;
-    padding: 0.55em 0.9em;
-    background: rgb(16 18 20 / 0.82);
-    border: 1px solid #262a2e;
-    border-radius: var(--radius);
-    color: var(--viewer-ink);
-    font-family: var(--font-code);
-    font-size: clamp(0.6875rem, 2.03cqi, 0.875rem);
-    line-height: 1.25;
-  }
-
-  .gallery-keys > .gallery-key[data-current] {
-    display: inline-flex;
-  }
-
-  .gallery-key::before {
-    content: '';
-    flex: none;
-    width: 0.6em;
-    height: 0.6em;
-    border-radius: 1px;
-    background: var(--accent);
-  }
-
-  .gallery-key.is-off::before {
-    background: var(--ink-2);
-  }
-
-  .gallery-key .key {
-    color: var(--viewer-ink-2);
-  }
-
-  /* With native controls (reduced motion) the chip moves out of their way. */
-  .gallery-media:has(video[controls]) .gallery-keys {
-    top: 3.33%;
-    bottom: auto;
-  }
-
-  /* Enlarge: a small ink button in the capture's top corner, drawn like the
-     key chips. The capture itself also opens it while it has no controls. */
-  .gallery-node .gallery-media video:not([controls]) {
-    cursor: zoom-in;
-  }
-
-  .gallery-zoom {
-    position: absolute;
-    top: 3.33%;
-    right: 2.5%;
-    display: grid;
-    place-items: center;
-    width: clamp(1.75rem, 4.6cqi, 2.25rem);
-    aspect-ratio: 1;
-    padding: 0;
-    background: rgb(16 18 20 / 0.82);
-    border: 1px solid #262a2e;
-    border-radius: var(--radius);
-    color: var(--viewer-ink);
-    cursor: zoom-in;
-    transition:
-      background-color 150ms ease,
-      color 150ms ease;
-  }
-
-  .gallery-zoom svg,
-  .zoom-close svg {
-    width: 55%;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: square;
-  }
-
-  .gallery-zoom:hover {
-    background: var(--ink);
-    color: var(--accent);
-  }
-
-  /* The enlarged capture: a node over the dimmed page, as big as the screen
-     allows at 4:3. The dialog fills the viewport, so a click beside the node
-     lands on it and closes. */
-  .zoom {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    padding: clamp(0.75rem, 3vw, 2rem);
-    background: transparent;
-    border: 0;
-    overflow: hidden;
-  }
-
-  .zoom[open] {
-    display: grid;
-    place-items: center;
-  }
-
-  .zoom::backdrop {
-    background: rgb(16 18 20 / 0.88);
-  }
-
-  html:has(.zoom[open]) {
-    overflow: hidden;
-  }
-
-  .zoom-frame {
-    width: min(100%, 80rem, (100dvh - 2 * clamp(0.75rem, 3vw, 2rem) - 3rem) * 4 / 3);
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    transform-origin: 0 0;
-  }
-
-  .zoom-head {
-    align-items: center;
-    flex-wrap: nowrap;
-  }
-
-  .zoom-close {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-    padding: 0.15rem 0.2rem 0.15rem 0.45rem;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    color: var(--ink);
-    font: inherit;
-    cursor: pointer;
-    transition: background-color 150ms ease;
-  }
-
-  .zoom-close svg {
-    width: 0.9rem;
-  }
-
-  .zoom-close:hover {
-    background: var(--accent);
-  }
-
-  .zoom-media {
-    margin: 0.5rem;
-    overflow: hidden;
-    background: var(--viewer-ground);
-    border-radius: var(--radius);
-  }
-
-  .zoom-media video {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .gallery-text {
-    display: grid;
-    align-content: start;
-    justify-items: start;
-    gap: 0.75rem;
-    padding: 0 0.25rem 0.5rem;
-  }
-
-  .gallery-title {
-    font-weight: 760;
-    font-stretch: 110%;
-    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  .gallery-blurb {
-    max-width: 56ch;
-    line-height: 1.6;
-    color: var(--ink-2);
-    text-wrap: pretty;
-  }
-
-  /* Third-party assets in the capture, credited small under the stack. */
-  .gallery-credits {
-    display: grid;
-    gap: 0.25rem;
-    max-width: 56ch;
-    margin-top: 0.25rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--ink-2);
-  }
-
-  .gallery-credits-label {
-    font-family: var(--font-code);
-    font-size: 0.6875rem;
-    font-weight: 500;
-  }
-
-  .gallery-credits ul {
-    display: grid;
-    gap: 0.125rem;
-  }
-
-  /* .nodes li makes every li in a node a flex row; a credit is running text. */
-  .gallery-credits li {
-    display: block;
-  }
-
-  .gallery-credits a {
-    text-decoration-line: underline;
-    text-decoration-color: var(--wire);
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 150ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .gallery-credits a:hover {
-      color: var(--ink);
-      text-decoration-color: currentColor;
-    }
-  }
-
-  @media (min-width: 900px) {
-    .gallery-body {
-      grid-template-columns: minmax(0, 3fr) minmax(17rem, 2fr);
-      padding: 0.625rem;
-    }
-
-    .gallery-text {
-      padding: 0.5rem 0.5rem 0.5rem 0;
     }
   }
 }

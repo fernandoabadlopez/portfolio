@@ -131,7 +131,7 @@ components:
 
 The home is a factory hall at night, drawn live in a canvas. Scrolling switches the lights on, a crane lifts the letters N, a, N off a heap on the floor and sets them on a plinth (each load swings as a heavy pendulum), and a ball rides a conveyor through one station per project. Each station runs its own small simulation: bloom, an XPBD curtain, a FABRIK arm, eroding terrain. The line ends in a playable game. Motion demonstrates physics; it never decorates.
 
-Inner pages keep the node-editor language: the work is laid out like a compositing or procedural node graph (Houdini, Nuke), and each case study is a node named by its slug. The ground is a cool, even grey. Node bodies are a shade lighter, and anything rendered or computed (videos, code) sits inside a dark viewer frame. The page reads as a working tool, not a showcase. Status is printed inside the nodes as text, never pinned on as a badge.
+Experiments and GPU are further halls of the same factory at night (see Halls). Case studies and About keep the node-editor language: the work is laid out like a compositing or procedural node graph (Houdini, Nuke), and each case study is a node named by its slug. The ground is a cool, even grey. Node bodies are a shade lighter, and anything rendered or computed (videos, code) sits inside a dark viewer frame. The page reads as a working tool, not a showcase. Status is printed inside the nodes as text, never pinned on as a badge.
 
 Density is medium. Nodes are compact, with a mono header strip and a proportional title, and case studies open into a long read at a fixed measure. The type does the expressive work: Martian Grotesk set wide and very heavy for names and titles, regular for reading. Martian Mono is kept for identifiers, parameters, figure labels and code. Surfaces are flat. Structure comes from 1px hairlines, tonal steps between ground, box and node, and one signal colour that marks what is active.
 
@@ -167,9 +167,9 @@ A near-monochrome, cool grey instrument palette with one high-voltage chartreuse
 - **Viewer Ink** / **Viewer Ink Quiet** (viewer-ink, viewer-ink-quiet): Readouts and labels inside dark frames.
 - **Viewer Hairline** (viewer-hairline): Rules inside dark frames.
 
-### Night (home only)
+### Night (home, Experiments, GPU)
 
-The home overrides the neutral tokens: ground #08090b, panel #121418, ink #e9ebe6, ink quiet #9aa2aa, wire #5d646b, rule #24272b, and `theme-color` #08090b. The hall itself is lit in the canvas: Lambert shading from the lamps with inverse-square falloff and a Reinhard-style tone map.
+The factory pages override the neutral tokens: ground #08090b, panel #121418, ink #e9ebe6, ink quiet #9aa2aa, wire #5d646b, rule #24272b, and `theme-color` #08090b. The hall itself is lit in the canvas: Lambert shading from the lamps with inverse-square falloff and a Reinhard-style tone map.
 
 ### Named Rules
 
@@ -218,7 +218,7 @@ The page sits in a centred shell (90rem max) with a fluid gutter (clamp 1–2.5r
 
 **Case study.** The body is a two-track grid: prose at `min(68ch, 100%)` plus trailing space, capped at 64rem. Figures, code blocks and full-width elements span both tracks. Figure boxes use 16:9 for hero figures and 4:3 for inline and gallery figures.
 
-**Gallery.** One netbox under the page title holds the whole gallery. Its mono label prints the count ("7 nodes"), and every entry hangs off the bus as a gallery node. From 900px the capture and the text sit side by side at 3fr/2fr, with the text at least 17rem wide. Below 900px they stack, capture first.
+**Halls.** Experiments and GPU are a 100svh sticky stage on a tall scroll track (600svh and 900svh). An opening wide shot, then one stop per entry; the card docks bottom right (full width above the rail on phones) and a rail of short names runs along the bottom. Each page ends in a lit doorway, a huge link to the next hall. Without script the stage is a plain list of the cards.
 
 **About.** Two boxes. The text sits in a Netbox Grey box on the left that takes whatever width the holder leaves, so the two boxes fill the row; its paragraphs keep the reading measure. The contact card's holder sits on the right. They are side by side from 960px and stack below it.
 
@@ -232,7 +232,7 @@ The system is flat, with no box-shadows anywhere. Depth comes from three tonal l
 
 **The Object Exception.** The contact card is a physical object in 3D, not UI chrome. When it is lifted out of its sleeve it casts a soft shadow (ink at 55%, 14px blur, up to 0.3 opacity, offset down and right) on whatever is beneath it.
 
-**The Night Exception.** The home hall is lit, so its depth is real light and occlusion in the canvas. Its glass project cards blur what is behind them, and the game board throws a faint chartreuse glow on the floor below it, like a lit screen. Inner pages stay flat.
+**The Night Exception.** The home hall is lit, so its depth is real light and occlusion in the canvas. Its glass project cards blur what is behind them, and the game board throws a faint chartreuse glow on the floor below it, like a lit screen. Case studies and About stay flat.
 
 ## Shapes
 
@@ -289,15 +289,15 @@ An original block breaker. Each brick is a pixel of a word (NaN, XPBD, GPU, IK),
 
 A mono figure bar printing `FIG major.minor` from CSS counters. Below it sits a dark 4px box holding video or image at cover fit. Without an asset, the box becomes the hatched pending body: a node still cooking. A Node Body plate (hairline border, 4px radius) is centred in it. The plate prints "in progress" / "en proceso" in mono at 0.75rem / 500, after a 56px wire between two square 7px ports. The figure's description is not shown while it cooks. It only becomes the asset's alt text. Looping videos play only while on screen and never autoplay under reduced motion.
 
-### Gallery Node
+### Halls (Experiments and GPU)
 
-A node that shows a technique instead of linking to one. It has the same border and mono header strip (slug only, no state) but no hover, press or active state.
-
-- **Body:** A grid with 0.625rem padding. It holds a dark viewer box with the looping capture, then the title in the Title style, the blurb in Ink Quiet at 1.6 line height (56ch at most), the stack chips and, if the capture shows someone else's assets, their credits.
-- **Capture:** A muted MP4 with a WebP poster. Nothing loads until the node nears the screen, it plays only while on screen, and under reduced motion the poster stays with native controls. A dark key chip over the capture names the program's current mode in mono, after a chartreuse square (`[R] refraction`); a grey square marks the starting state, before any key. The chip is HTML, not burned into the video. Each entry lists its keys with their times (`keys` in the frontmatter), in its own language, and the chip follows the frame on screen, so it never shows over the poster. It scales with the video like the capture's own pixels (2.03% of its width), but stays between 0.6875rem and 0.875rem so it reads on a phone, and it moves to the top while native controls show.
-- **Credits:** Third-party assets in the capture (a cube map, a light probe, a model) are credited under the stack chips: a mono "Credits" label, then one line each in Ink Quiet at 0.8125rem, naming the asset and its author, linked to its source, and its licence after a middle dot, linked to the licence text when there is one. Links open in a new tab. Each entry lists them under `credits` in the frontmatter, in its own language.
-- **Enlarge:** A small ink button in the capture's top-right corner, drawn like the key chips, opens it big (a click on the playing capture does too). The capture grows out of its place into a node over the page dimmed with ink at 88%: a mono head strip with the entry's name and "Close", and the capture at 4:3, as large as the screen allows up to 80rem, with native controls and its key chips. It picks up at the moment the small one had reached, and the small one waits. Esc, "Close" or a click beside the node shrinks it back into its place (420ms out, 320ms back, exponential ease-out). Where the dialog would grow the capture by less than 25%, as on a phone held upright, the button opens the system's full-screen player instead. Under reduced motion it opens and closes without moving and nothing plays on its own.
-- **Missing media:** An entry without its file shows the pending plate from Figures. An empty gallery is a single pending node.
+- **Lights:** As in the factory, the hall's lamps start up with a flicker over the first few percent of scroll, then the camera, a spring with mass, travels to each stop.
+- **GPU, the control room:** Seven monitors on a gently curved bank, four above and three below, each a bezel around the capture with a scanline glass and a name plate with an LED. They switch on in turn like tubes (a line that opens to the full screen). At each stop the camera closes in on one monitor, which plays, while the rest dim. The card carries the title, blurb, stack and credits; the monitor is the capture.
+- **Console:** Under the live monitor, the keys the capture presses as physical caps, one cap per real key. A key that cycles through modes ([S] gouraud, flat, phong, toon) is one cap whose label changes as it goes down; a key marked "+" adds to what is on, so the earlier caps stay lit. A state without a key ("local light") is a plain label. It follows each entry's `keys` against the video's own clock.
+- **Experiments, the test floor:** Three bays painted on the floor behind hazard stripes, each running the experiment's algorithm live: two flocks racing on a looping road (tap to drop a cone), 25 agents routed with A* on a grid (tap or drag to raise or clear walls), and tabular Q-learning on a slippery frozen lake, with the greedy arrows, a value tint and its learning curve painted beside it (tap to start again). They are small re-creations; each card carries the original program's capture, opened in the card on demand on phones.
+- **Cut off:** When walls shut agents out of the goal, they walk to the closest spot they can reach and wait there, grey and crossed with a calling ring; their route turns dashed, the goal pulses, the floor that can no longer reach it is hatched and the card says how many are cut off. Opening a gap sends them all through.
+- **Credits:** Third-party assets in a capture are credited in its card, linked to their source and licence, opening in a new tab.
+- **Reduced motion:** The camera snaps, the tubes are simply on, the bays hold still and captures show native controls instead of playing.
 
 ### Contact Card
 

@@ -1,22 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Gallery from '../../../components/Gallery.astro';
+import GpuHall from '../../../components/GpuHall.astro';
 
 const entries = (await getCollection('gpu-techniques', ({ data }) => data.lang === 'es')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 ---
 
-<BaseLayout title="GPU" lang="es">
-  <article class="shell page">
-    <h1 class="page-title">GPU</h1>
-    <Gallery
-      entries={entries}
-      lang="es"
-      name="gpu"
-      assets="gpu"
-      pending="[PENDING: GPU techniques gallery]"
-    />
-  </article>
+<BaseLayout title="GPU" lang="es" theme="night">
+  <GpuHall entries={entries} lang="es" />
 </BaseLayout>

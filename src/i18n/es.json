@@ -39,13 +39,6 @@
       "gpu": "GPU"
     }
   },
-  "gallery": {
-    "empty": "0 nodos",
-    "count": "{n} nodos",
-    "credits": "Créditos",
-    "zoom": "Ampliar vídeo",
-    "close": "Cerrar"
-  },
   "contact": {
     "node": "contacto",
     "portrait": "Retrato de Fernando Abad López",
@@ -60,6 +53,40 @@
       "out": "Arrastra para girarlo · clic para guardarlo",
       "outTouch": "Arrastra para girarlo · toca para guardarlo",
       "outKeys": "← → lo giran · Intro lo guarda"
+    }
+  },
+  "hall": {
+    "next": "Siguiente nave",
+    "rail": "Recorrido de la nave",
+    "watch": "Ver captura",
+    "hide": "Ocultar captura",
+    "gpu": {
+      "lede": "Siete técnicas de OpenGL y GLSL, cada una en su monitor.",
+      "console": "Teclas que pulsa la captura",
+      "short": {
+        "environment-mapping": "Entorno",
+        "shading-models": "Sombreado",
+        "normal-parallax-mapping": "Normal/parallax",
+        "image-based-lighting": "IBL",
+        "adaptive-tessellation": "Teselación",
+        "geometry-shader": "Geometry",
+        "compute-particles": "Partículas"
+      }
+    },
+    "experiments": {
+      "lede": "Bandadas, búsqueda de caminos y Q-learning, corriendo en el suelo de la nave.",
+      "short": {
+        "steering-behaviors": "Bandadas",
+        "pathfinding": "A* y Dijkstra",
+        "q-learning": "Q-learning"
+      },
+      "hints": {
+        "steering-behaviors": "Toca la carretera para poner un cono.",
+        "pathfinding": "Toca o arrastra para levantar o quitar muros.",
+        "q-learning": "Toca el lago para empezar a aprender de nuevo."
+      },
+      "blocked": "{n} sin camino a la meta: abre un hueco en el muro.",
+      "floor": "Simulación en vivo de {title}"
     }
   }
 }
