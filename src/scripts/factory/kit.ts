@@ -118,8 +118,9 @@ export interface Station {
   draw(g: Gfx, ball: BallState, camX: number, t: number): void;
   /** Where the ball should be, given where the scroll puts it. */
   ballTarget?(x: number, atStop: boolean): number;
-  /** Bloom strength for the frame, if this station drives it. */
-  bloom?(near: number): { k: number; wide: number; hot: number };
+  /** A light this station shines on the ball: where it is and how much of
+   * it reaches the ball (0–1). The ball is lit by it, it does not glow. */
+  lightBall?(ball: BallState, near: number): { pos: Vec3; k: number } | null;
   /** After the frame is drawn, before and after the bloom pass. */
   beforeBloom?(canvas: HTMLCanvasElement, glow: HTMLCanvasElement): void;
   afterBloom?(canvas: HTMLCanvasElement): void;

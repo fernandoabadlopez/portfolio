@@ -123,6 +123,7 @@ export function bloomStation(
     ] as Vec3[];
   });
   let live = false;
+  let halo: { x: number; y: number; u: number; b: number } | null = null;
   const bright = () => Math.max(0, I - 0.85);
 
   return {
@@ -164,15 +165,13 @@ export function bloomStation(
         }
       }
       bulb.pos = bob;
-      bulb.power = 7 * I;
+      bulb.power = 4.5 * I;
     },
-    bloom(near) {
-      const b = bright();
-      return {
-        k: lerp(0.5, Math.min(1.3, 0.2 + b * 1.4), near),
-        wide: clamp((I - 2) / 2) * near,
-        hot: near * clamp(b / 2),
-      };
+    lightBall(ball, near) {
+      // What of the bulb reaches the ball: its power over the squared
+      // distance, so it warms the near side and never turns it white.
+      const d = vec.len(vec.sub(bob, [ball.x, ball.y, 0]));
+      return { pos: bob, k: near * clamp((0.32 * I) / Math.max(1, (d * d) / 4.5), 0, 0.85) };
     },
     draw(g) {
       cam = g.cam;
@@ -186,71 +185,139 @@ export function bloomStation(
       });
       const sp = g.P(pivot),
         sb = g.P(bob);
-      if (sb[2] < 0.4) return;
-      const rb = g.px(0.27, sb[2]);
+      if (sb[2] < 0.4) {
+        halo = null;
+        return;
+      }
+      // u: one glass radius on screen. The bulb hangs along its cord.
+      const u = g.px(0.24, sb[2]);
       const lit = I / (1 + I);
       const b = bright();
+      halo = { x: sb[0], y: sb[1], u, b };
       g.push(sb[2] - 0.01, () => {
-        const top = g.P(vec.add(bob, vec.mul(vec.norm(vec.sub(pivot, bob)), 0.42)));
+        const ang = Math.atan2(sb[1] - sp[1], sb[0] - sp[0]);
+        const along = (k: number): [number, number] => [
+          sb[0] + Math.cos(ang) * k * u,
+          sb[1] + Math.sin(ang) * k * u,
+        ];
+        // Cord, to the top of the socket.
+        const top = along(-2.55);
         ctx.strokeStyle = '#15171a';
-        ctx.lineWidth = Math.max(1.5, g.px(0.025, sb[2]));
+        ctx.lineWidth = Math.max(1.5, g.px(0.022, sb[2]));
         ctx.beginPath();
         ctx.moveTo(sp[0], sp[1]);
         ctx.lineTo(top[0], top[1]);
         ctx.stroke();
-        // Socket, along the cord.
-        const ang = Math.atan2(top[1] - sb[1], top[0] - sb[0]);
+
         ctx.save();
-        ctx.translate((sb[0] + top[0]) / 2, (sb[1] + top[1]) / 2);
+        ctx.translate(sb[0], sb[1]);
         ctx.rotate(ang);
-        const sl = Math.hypot(top[0] - sb[0], top[1] - sb[1]);
-        ctx.fillStyle = '#2b2f34';
-        ctx.fillRect(-sl * 0.05, -rb * 0.42, sl * 0.55, rb * 0.84);
-        ctx.fillStyle = '#3a3f45';
-        for (let k = 0; k < 3; k++)
-          ctx.fillRect(-sl * 0.05 + k * sl * 0.12, -rb * 0.45, sl * 0.05, rb * 0.9);
-        ctx.restore();
-        // Glass.
-        const gr = ctx.createRadialGradient(
-          sb[0] - rb * 0.3,
-          sb[1] - rb * 0.35,
-          rb * 0.05,
-          sb[0],
-          sb[1],
-          rb,
-        );
-        const core = mix3([70, 72, 70], [255, 246, 214], lit * 1.15);
-        const rim = mix3([36, 38, 40], [255, 206, 120], lit);
-        gr.addColorStop(0, css(mix3(core, [255, 255, 255], 0.4)));
-        gr.addColorStop(0.5, css(core));
-        gr.addColorStop(1, css(rim));
-        g.dot(ctx, sb[0], sb[1], rb);
-        ctx.fillStyle = gr;
-        ctx.fill();
-        // Filament.
-        ctx.strokeStyle = css(mix3([120, 90, 60], [255, 255, 240], lit));
-        ctx.lineWidth = Math.max(1, rb * 0.07);
+        ctx.scale(u, u);
+        ctx.lineJoin = 'round';
+        // Local frame: +x runs from the cap to the tip of the glass.
+        const pear = (c: CanvasRenderingContext2D) => {
+          c.beginPath();
+          c.moveTo(-1.15, -0.36);
+          c.bezierCurveTo(-0.78, -0.38, -0.62, -1, 0, -1);
+          c.arc(0, 0, 1, -Math.PI / 2, Math.PI / 2);
+          c.bezierCurveTo(-0.62, 1, -0.78, 0.38, -1.15, 0.36);
+          c.closePath();
+        };
+        // Socket: a black bakelite shell with a ring.
+        const sock = ctx.createLinearGradient(0, -0.5, 0, 0.5);
+        sock.addColorStop(0, '#2c3036');
+        sock.addColorStop(0.35, '#181a1e');
+        sock.addColorStop(1, '#0c0d0f');
+        ctx.fillStyle = sock;
         ctx.beginPath();
-        for (let k = 0; k <= 6; k++) {
-          const fx = sb[0] - rb * 0.32 + (k / 6) * rb * 0.64;
-          const fy = sb[1] - rb * 0.05 + (k % 2 ? -1 : 1) * rb * 0.12;
-          if (k) ctx.lineTo(fx, fy);
-          else ctx.moveTo(fx, fy);
+        ctx.roundRect(-2.6, -0.46, 0.9, 0.92, 0.12);
+        ctx.fill();
+        ctx.fillStyle = '#2f3339';
+        ctx.fillRect(-1.9, -0.5, 0.12, 1);
+        // Screw cap: brushed metal with its thread.
+        const cap = ctx.createLinearGradient(0, -0.38, 0, 0.38);
+        cap.addColorStop(0, '#8d8a80');
+        cap.addColorStop(0.3, '#d9d4c6');
+        cap.addColorStop(0.6, '#9a958a');
+        cap.addColorStop(1, '#4f4c46');
+        ctx.fillStyle = cap;
+        ctx.fillRect(-1.8, -0.38, 0.68, 0.76);
+        ctx.strokeStyle = 'rgb(40 38 34 / 0.65)';
+        ctx.lineWidth = 0.05;
+        for (let k = 0; k < 4; k++) {
+          const x = -1.72 + k * 0.16;
+          ctx.beginPath();
+          ctx.moveTo(x, -0.38);
+          ctx.quadraticCurveTo(x + 0.07, 0, x, 0.38);
+          ctx.stroke();
         }
+        // Glass: clear, a little cool when off, warm from inside when lit.
+        pear(ctx);
+        const glass = ctx.createRadialGradient(-0.05, 0, 0.05, -0.05, 0, 1.1);
+        glass.addColorStop(0, `rgb(255 236 190 / ${0.05 + 0.55 * lit * lit})`);
+        glass.addColorStop(0.6, `rgb(255 214 150 / ${0.04 + 0.28 * lit * lit})`);
+        glass.addColorStop(1, `rgb(200 214 222 / ${0.16 + 0.1 * lit})`);
+        ctx.fillStyle = glass;
+        ctx.fill();
+        // Stem and lead wires inside.
+        ctx.strokeStyle = `rgb(210 220 226 / ${0.35 + 0.2 * lit})`;
+        ctx.lineWidth = 0.08;
+        ctx.beginPath();
+        ctx.moveTo(-1.1, 0);
+        ctx.lineTo(-0.45, 0);
         ctx.stroke();
-        // Only what passes the threshold goes into the bright pass.
-        const gc = g.gctx;
-        gc.save();
-        gc.scale(0.25, 0.25);
+        ctx.strokeStyle = `rgb(150 150 146 / 0.8)`;
+        ctx.lineWidth = 0.035;
+        ctx.beginPath();
+        ctx.moveTo(-0.5, -0.06);
+        ctx.lineTo(-0.12, -0.42);
+        ctx.moveTo(-0.5, 0.06);
+        ctx.lineTo(-0.12, 0.42);
+        ctx.stroke();
+        // Filament: a coil between the leads, dull when low, white-hot high.
+        const coil = new Path2D();
+        for (let k = 0; k <= 64; k++) {
+          const tt = k / 64;
+          const y = -0.42 + tt * 0.84;
+          const a = tt * Math.PI * 2 * 9;
+          const x = -0.12 + Math.cos(a) * 0.05 + Math.sin(tt * Math.PI) * 0.12;
+          const yy = y + Math.sin(a) * 0.025;
+          if (k) coil.lineTo(x, yy);
+          else coil.moveTo(x, yy);
+        }
+        ctx.lineWidth = 0.045;
+        ctx.strokeStyle = css(mix3([96, 70, 52], mix3([255, 170, 80], [255, 250, 236], lit), lit));
+        ctx.stroke(coil);
+        // Rim and highlight: the glass's edge and one window reflection.
+        pear(ctx);
+        ctx.strokeStyle = 'rgb(225 232 236 / 0.4)';
+        ctx.lineWidth = 0.05;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgb(255 255 255 / 0.55)';
+        ctx.lineWidth = 0.1;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, 0.74, Math.PI * 1.12, Math.PI * 1.42);
+        ctx.stroke();
+        ctx.restore();
+
+        // The bright pass: the filament and the glass it lights, only past
+        // the threshold, and only this bulb.
         if (b > 0) {
-          const gg = gc.createRadialGradient(sb[0], sb[1], 0, sb[0], sb[1], rb * 1.15);
-          gg.addColorStop(0, `rgb(255 244 214 / ${Math.min(1, b * 1.2)})`);
-          gg.addColorStop(1, `rgb(255 220 150 / ${Math.min(1, b * 0.6)})`);
+          const gc = g.gctx;
+          gc.save();
+          gc.scale(0.25, 0.25);
+          gc.translate(sb[0], sb[1]);
+          gc.rotate(ang);
+          gc.scale(u, u);
+          pear(gc);
+          const gg = gc.createRadialGradient(-0.1, 0, 0, -0.1, 0, 1);
+          gg.addColorStop(0, `rgb(255 246 220 / ${Math.min(0.9, b * 0.7)})`);
+          gg.addColorStop(1, `rgb(255 214 150 / ${Math.min(0.4, b * 0.2)})`);
           gc.fillStyle = gg;
-        } else gc.fillStyle = '#000';
-        g.dot(gc, sb[0], sb[1], rb * (b > 0 ? 1.15 : 1));
-        gc.fill();
-        gc.restore();
+          gc.fill();
+          gc.restore();
+        }
       });
     },
     beforeBloom(canvas, glow) {
@@ -272,7 +339,31 @@ export function bloomStation(
       pctx[3].drawImage(thin, 0, 0, PW, PH);
     },
     afterBloom(canvas) {
-      if (live) pctx[4].drawImage(canvas, 0, 0, PW, PH);
+      if (!live) return;
+      // The bulb's own bloom, wider and stronger as it is driven past the
+      // threshold. Nothing else in the hall gains glow from the fader.
+      if (halo && halo.b > 0) {
+        const c = canvas.getContext('2d')!;
+        const { x, y, u, b } = halo;
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        const s = Math.min(1, b / 1.2);
+        for (const [rad, a] of [
+          [1.4 + 0.7 * b, 0.6],
+          [2.4 + 2 * b, 0.26],
+          [4 + 4 * b, 0.1],
+        ]) {
+          const r = u * rad;
+          const hg = c.createRadialGradient(x, y, 0, x, y, r);
+          hg.addColorStop(0, `rgb(255 240 205 / ${a * s})`);
+          hg.addColorStop(0.3, `rgb(255 214 150 / ${a * s * 0.4})`);
+          hg.addColorStop(1, 'rgb(255 200 130 / 0)');
+          c.fillStyle = hg;
+          c.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        c.restore();
+      }
+      pctx[4].drawImage(canvas, 0, 0, PW, PH);
     },
     reset() {
       grab = null;

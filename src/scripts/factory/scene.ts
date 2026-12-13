@@ -539,7 +539,8 @@ export function initFactory(root: HTMLElement): () => void {
   const trolley = { x: 0, v: 0 };
   const pend = { th: 0, w: 0 };
   const landed = [false, false, false];
-  const ball = { x: HOPPER, vx: 0, y: 6.4, vy: 0, dropped: false, hot: 0 };
+  const ball = { x: HOPPER, vx: 0, y: 6.4, vy: 0, dropped: false };
+  let ballLight: { pos: Vec3; k: number } | null = null;
   const sparks: { p: Vec3; v: Vec3; life: number }[] = [];
   const dust: { p: Vec3; r: number; life: number }[] = [];
   const sparkBurst = (p: Vec3, n: number, power: number, up = 2.5) => {
@@ -1083,24 +1084,49 @@ export function initFactory(root: HTMLElement): () => void {
   const drawBall = () => {
     const s = P([ball.x, ball.y, 0]);
     const r = px(R, s[2]);
-    const hot = ball.hot;
+    const lit = ballLight;
     push(s[2], () => {
       const g = ctx.createRadialGradient(s[0] - r * 0.35, s[1] - r * 0.4, r * 0.08, s[0], s[1], r);
-      g.addColorStop(0, hot > 0.3 ? '#ffffff' : '#f1ffc4');
-      g.addColorStop(
-        0.45,
-        `rgb(${(198 + 50 * hot) | 0} ${(244 + 11 * hot) | 0} ${(50 + 170 * hot) | 0})`,
-      );
-      g.addColorStop(
-        1,
-        `rgb(${(70 + 100 * hot) | 0} ${(90 + 120 * hot) | 0} ${(12 + 60 * hot) | 0})`,
-      );
+      g.addColorStop(0, '#f1ffc4');
+      g.addColorStop(0.45, 'rgb(198 244 50)');
+      g.addColorStop(1, 'rgb(70 90 12)');
       dot(ctx, s[0], s[1], r);
       ctx.fillStyle = g;
       ctx.fill();
+      // A nearby light warms the side that faces it: diffuse, falling off
+      // across the sphere, with a small specular glint. Lit, not glowing.
+      if (lit && lit.k > 0.01) {
+        const l = P(lit.pos);
+        let dx = l[0] - s[0],
+          dy = l[1] - s[1];
+        const dl = Math.hypot(dx, dy) || 1;
+        dx /= dl;
+        dy /= dl;
+        ctx.save();
+        dot(ctx, s[0], s[1], r);
+        ctx.clip();
+        ctx.globalCompositeOperation = 'lighter';
+        const d = ctx.createRadialGradient(
+          s[0] + dx * r * 0.55,
+          s[1] + dy * r * 0.55,
+          0,
+          s[0] + dx * r * 0.2,
+          s[1] + dy * r * 0.2,
+          r * 1.15,
+        );
+        d.addColorStop(0, `rgb(255 214 150 / ${0.55 * lit.k})`);
+        d.addColorStop(0.55, `rgb(255 190 110 / ${0.18 * lit.k})`);
+        d.addColorStop(1, 'rgb(255 190 110 / 0)');
+        ctx.fillStyle = d;
+        ctx.fillRect(s[0] - r, s[1] - r, r * 2, r * 2);
+        dot(ctx, s[0] + dx * r * 0.62, s[1] + dy * r * 0.62, r * 0.1);
+        ctx.fillStyle = `rgb(255 248 230 / ${0.7 * lit.k})`;
+        ctx.fill();
+        ctx.restore();
+      }
       gctx.save();
       gctx.scale(0.25, 0.25);
-      dot(gctx, s[0], s[1], r * (0.85 + hot * 0.3), `rgb(198 244 50 / ${0.2 + 0.55 * hot})`);
+      dot(gctx, s[0], s[1], r * 0.85, 'rgb(198 244 50 / 0.2)');
       gctx.restore();
     });
     const f = P([ball.x, BELT + 0.005, 0]);
@@ -1182,9 +1208,13 @@ export function initFactory(root: HTMLElement): () => void {
     progressAt = p;
     vdpr = dpr;
     // The bloom station drives the bloom while the ball is near it.
-    let bloom = { k: 0.5, wide: 0, hot: 0 };
-    for (const st of stations) if (st.ctl?.bloom && st.near > 0) bloom = st.ctl.bloom(st.near);
-    ball.hot = bloom.hot;
+    // Bloom is the same all along the hall; a station's own light source
+    // makes its own halo. A station may light the ball.
+    const bloom = { k: 0.5 };
+    ballLight = null;
+    for (const st of stations)
+      if (st.ctl?.lightBall && st.near > 0)
+        ballLight = st.ctl.lightBall({ x: ball.x, y: ball.y, lastX: ball.x }, st.near);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     gctx.setTransform(1, 0, 0, 1, 0, 0);
     gctx.clearRect(0, 0, glow.width, glow.height);
@@ -1296,14 +1326,9 @@ export function initFactory(root: HTMLElement): () => void {
       ctx.filter = `blur(${narrow ? 6 : 10}px)`;
       ctx.globalAlpha = Math.min(1, k);
       ctx.drawImage(glow, 0, 0, W, H);
-      if (!narrow || bloom.wide > 0.01) {
-        ctx.filter = `blur(${narrow ? 16 : 28}px)`;
+      if (!narrow) {
+        ctx.filter = 'blur(28px)';
         ctx.globalAlpha = Math.min(1, k * 0.8);
-        ctx.drawImage(glow, 0, 0, W, H);
-      }
-      if (bloom.wide > 0.01) {
-        ctx.filter = `blur(${narrow ? 30 : 56}px)`;
-        ctx.globalAlpha = Math.min(1, bloom.wide);
         ctx.drawImage(glow, 0, 0, W, H);
       }
       ctx.restore();
