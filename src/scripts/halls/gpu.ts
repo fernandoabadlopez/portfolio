@@ -93,6 +93,12 @@ export function initGpuHall(root: HTMLElement): () => void {
   let narrow = false;
   let dpr = 1;
   let navH = 56;
+  /** Top of card k in stage pixels, ignoring its entrance slide. */
+  const cardTop = (k: number) => {
+    const c = cards[k];
+    const top = c.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+    return c.classList.contains('is-on') ? top : top - 14;
+  };
   const resize = () => {
     navH = document.querySelector('.site-head')?.getBoundingClientRect().height ?? 56;
     W = stage.clientWidth;
@@ -121,19 +127,22 @@ export function initGpuHall(root: HTMLElement): () => void {
       cam.s.target = Math.min((W * (narrow ? 0.96 : 0.8)) / WW, (H * (narrow ? 0.4 : 0.62)) / WH);
       cam.x.target = WW / 2;
       cam.y.target = WH / 2;
+    } else if (narrow) {
+      // Phones stack monitor, label and console above the card, so the
+      // monitor shrinks to whatever room the card leaves.
+      const room = cardTop(k) - (navH + 16) - consoleEl.offsetHeight - 22;
+      cam.s.target = Math.max(0.4, Math.min((W * 0.94) / MW, room / MH));
+      cam.x.target = slots[k].x + MW / 2;
+      cam.y.target = slots[k].y + (MH - 34) / 2;
     } else {
-      cam.s.target = narrow ? (W * 0.94) / MW : (H * 0.54) / (MH - 34);
+      cam.s.target = (H * 0.54) / (MH - 34);
       cam.x.target = slots[k].x + MW / 2;
       cam.y.target = slots[k].y + (MH - 34) / 2;
     }
     const sx = k < 0 || narrow ? W / 2 : W * 0.39;
-    const sy =
-      k < 0
-        ? H * (narrow ? 0.62 : 0.6)
-        : narrow
-          ? navH + 24 + (W * 0.94 * 0.75) / 2 + 14
-          : H * 0.42;
     const cs = cam.s.step(dt, reduced);
+    const sy =
+      k < 0 ? H * (narrow ? 0.62 : 0.6) : narrow ? navH + 16 + ((MH - 34) / 2) * cs : H * 0.42;
     const cx = cam.x.step(dt, reduced);
     const cy = cam.y.step(dt, reduced);
     world.style.transform = `translate3d(${sx - cx * cs}px, ${sy - cy * cs}px, 0) scale(${cs})`;

@@ -822,7 +822,8 @@
   .hall-hero h1 {
     font-weight: 800;
     font-stretch: 125%;
-    font-size: clamp(2.6rem, 8vw, 6.5rem);
+    /* "Experimentos" has to fit a 390px phone in one line. */
+    font-size: clamp(2rem, 8.4vw, 6.5rem);
     line-height: 0.92;
     letter-spacing: -0.03em;
   }
@@ -1442,6 +1443,8 @@
 
   .case-grid {
     display: grid;
+    /* One track that may shrink below a long link in the references. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
     margin-top: clamp(2.5rem, 5vw, 4rem);
   }
@@ -1548,6 +1551,8 @@
   .prose {
     font-size: 1.0625rem;
     line-height: 1.7;
+    /* Bare URLs in the references break instead of pushing past the edge. */
+    overflow-wrap: break-word;
   }
 
   .prose > :first-child {

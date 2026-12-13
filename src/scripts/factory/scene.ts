@@ -108,6 +108,8 @@ export function initFactory(root: HTMLElement): () => void {
   const camS = cam.position.map((v) => new Spring(26, 10, v));
   const tgtS = cam.target.map((v) => new Spring(26, 10, v));
   const shake = new Spring(260, 9);
+  // The lens shift that clears the card moves with the camera's own spring.
+  const lensS = new Spring(26, 10, 0.5);
   let W = 0,
     H = 0,
     dpr = 1,
@@ -170,9 +172,27 @@ export function initFactory(root: HTMLElement): () => void {
     bias?: number;
     occlude?: boolean;
   }
+  /** Clips a polygon to the near plane, so a face reaching behind the lens
+   * is cut where it crosses instead of vanishing whole. */
+  const NEAR = 0.32;
+  const clipNear = (pts: Vec3[]): Vec3[] => {
+    const d = pts.map((q) => P(q)[2]);
+    if (d.every((v) => v >= NEAR)) return pts;
+    const out: Vec3[] = [];
+    pts.forEach((a, i) => {
+      const j = (i + 1) % pts.length;
+      if (d[i] >= NEAR) out.push(a);
+      if (d[i] >= NEAR !== d[j] >= NEAR) {
+        const k = (NEAR - d[i]) / (d[j] - d[i]);
+        out.push(vec.add(a, vec.mul(vec.sub(pts[j], a), k)));
+      }
+    });
+    return out;
+  };
   const face = (pts: Vec3[], base: Rgb, opts: FaceOpts = {}) => {
-    const s = pts.map(P);
-    if (s.some((q) => q[2] < 0.3)) return;
+    const kept = clipNear(pts);
+    if (kept.length < 3) return;
+    const s = kept.map(P);
     let n = vec.norm(vec.cross(vec.sub(pts[1], pts[0]), vec.sub(pts[pts.length - 1], pts[0])));
     const c = vec.mul(
       pts.reduce((a, q) => vec.add(a, q), [0, 0, 0] as Vec3),
@@ -638,12 +658,15 @@ export function initFactory(root: HTMLElement): () => void {
   const camFor = (p: number, bx: number, near: number) => {
     const zoom = narrow ? 1.3 : 1;
     type Pose = { pos: Vec3; tgt: Vec3 };
-    const intro: Pose = { pos: [-2.6, 5.2, 21 * zoom], tgt: [-2.6, 4.0, 0] };
-    // Phones see a narrow slice, so the camera follows the trolley further.
-    const follow = narrow ? 0.7 : 0.3;
+    const ix = narrow ? -3.8 : -2.6;
+    const intro: Pose = { pos: [ix, 5.2, 21 * zoom], tgt: [ix, 4.0, 0] };
+    // Phones pull back to a wide shot that holds the heap, the plinth and
+    // the whole word at once, and barely follow the trolley.
+    const follow = narrow ? 0.15 : 0.3;
+    const bx0 = narrow ? -4 : -1.2;
     const build: Pose = {
-      pos: [lerp(-1.2, trolley.x, follow), 4.6, 16.5 * zoom],
-      tgt: [lerp(-1.2, trolley.x, follow * 0.75), 3.6, 0],
+      pos: [lerp(bx0, trolley.x, follow), 4.6, narrow ? 25 : 16.5],
+      tgt: [lerp(bx0, trolley.x, follow * 0.75), 3.6, 0],
     };
     const drop: Pose = { pos: [3.2, 3.4, 10 * zoom], tgt: [HOPPER + 0.5, 2.4, 0] };
     const run: Pose = {
@@ -803,7 +826,10 @@ export function initFactory(root: HTMLElement): () => void {
     cam.target = [tgtS[0].x, tgtS[1].x, tgtS[2].x];
     // On wide screens a project card covers the right third, so the lens
     // shifts the station left of it.
-    cam.cx = W * (narrow ? 0.5 : 0.5 - 0.11 * near);
+    lensS.target = narrow ? 0.5 : 0.5 - 0.11 * near;
+    if (still) lensS.snap(lensS.target);
+    else lensS.step(dt);
+    cam.cx = W * lensS.x;
     // Phones frame the crane low under the name, then lift the line above the card.
     if (narrow) {
       const lift = phase(p, T.lights, T.crane0 + 0.04);
@@ -877,7 +903,7 @@ export function initFactory(root: HTMLElement): () => void {
     Q = [];
 
     // Back wall and floor first, so the light cones sit over them.
-    for (let x = Math.floor((camX - 26) / 4) * 4; x < camX + 30; x += 4) {
+    for (let x = Math.floor((camX - 26) / 4) * 4; x < camX + 56; x += 4) {
       face(
         [
           [x, 0, -6],
@@ -890,7 +916,7 @@ export function initFactory(root: HTMLElement): () => void {
       );
     }
     const tile = narrow ? 4 : 3;
-    for (let x = Math.floor((camX - 24) / tile) * tile; x < camX + 30; x += tile) {
+    for (let x = Math.floor((camX - 24) / tile) * tile; x < camX + 56; x += tile) {
       for (let z = -6; z < 9; z += tile) {
         face(
           [
@@ -913,12 +939,16 @@ export function initFactory(root: HTMLElement): () => void {
       if (l.on < 0.02) continue;
       const s = P(l.pos);
       const f = P([l.pos[0], 0, l.pos[2]]);
-      if (s[2] < 0.3 || f[2] < 0.3) continue;
+      // A lamp passing beside the lens would throw a cone over the whole
+      // screen and then vanish at the near plane, so cones fade out as they
+      // come close instead of popping.
+      const fade = l.on * smooth(clamp((Math.min(s[2], f[2]) - 1.2) / 3));
+      if (fade < 0.01) continue;
       const reachM = l.wide ? 3.4 : 2.3;
       const rr = px(reachM, f[2]);
       const rz = (Math.abs(P([l.pos[0], 0, l.pos[2] + 1.5])[1] - f[1]) / 1.5) * reachM;
       const cone = ctx.createLinearGradient(s[0], s[1], f[0], f[1]);
-      cone.addColorStop(0, `rgb(255 246 220 / ${0.16 * l.on})`);
+      cone.addColorStop(0, `rgb(255 246 220 / ${0.16 * fade})`);
       cone.addColorStop(1, 'rgb(255 246 220 / 0)');
       ctx.fillStyle = cone;
       ctx.beginPath();
@@ -932,7 +962,7 @@ export function initFactory(root: HTMLElement): () => void {
       ctx.translate(f[0], f[1]);
       ctx.scale(1, Math.max(0.05, rz / rr));
       const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, rr);
-      pool.addColorStop(0, `rgb(255 240 205 / ${0.2 * l.on})`);
+      pool.addColorStop(0, `rgb(255 240 205 / ${0.2 * fade})`);
       pool.addColorStop(1, 'rgb(255 240 205 / 0)');
       dot(ctx, 0, 0, rr);
       ctx.fillStyle = pool;
@@ -1001,7 +1031,7 @@ export function initFactory(root: HTMLElement): () => void {
     const beltBias = { bias: 0.9 };
     for (
       let x = Math.max(HOPPER - 2, Math.floor((camX - 22) / 2) * 2);
-      x < Math.min(58, camX + 30);
+      x < Math.min(58, camX + 56);
       x += 2
     ) {
       box(x, BELT - 0.25, -0.9, x + 2, BELT, 0.9, [34, 37, 41], beltBias);
@@ -1034,7 +1064,6 @@ export function initFactory(root: HTMLElement): () => void {
     // Station portals: back legs only, so nothing stands between the camera
     // and the ball.
     for (const s of stations) {
-      if (Math.abs(s.x - camX) > 34) continue;
       box(s.x - 2.1, 0, -1.72, s.x - 1.86, 5.4, -1.48, STEEL);
       box(s.x + 1.86, 0, -1.72, s.x + 2.1, 5.4, -1.48, STEEL);
       box(s.x - 2.2, 5.4, -1.75, s.x + 2.2, 5.75, 1.2, DARK);
@@ -1072,7 +1101,7 @@ export function initFactory(root: HTMLElement): () => void {
     }
 
     // XPBD curtain.
-    if (Math.abs(XS - camX) < 26) {
+    if (XS - camX > -26) {
       // One piece in the painter's queue, sorted inside: per-triangle sorting
       // against the rest of the scene made neighbouring triangles swap order
       // and side from frame to frame, which read as flicker.
@@ -1113,6 +1142,8 @@ export function initFactory(root: HTMLElement): () => void {
         // its brightest along the screen-space brightness gradient, shades it
         // smoothly.
         const lum = C.map((c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1);
+        // Far down the line the cloth is a few pixels tall: flat fills will do.
+        const farCloth = XS - camX > 16;
         const fills = order.map((k) => {
           const [i0, i1, i2] = [t[k], t[k + 1], t[k + 2]];
           const p0 = S[i0],
@@ -1125,7 +1156,7 @@ export function initFactory(root: HTMLElement): () => void {
           const det = e1x * e2y - e1y * e2x;
           const lo = [i0, i1, i2].reduce((a, b) => (lum[b] < lum[a] ? b : a));
           const hi = [i0, i1, i2].reduce((a, b) => (lum[b] > lum[a] ? b : a));
-          if (Math.abs(det) < 1e-6 || lum[hi] - lum[lo] < 1) return css(C[hi]);
+          if (farCloth || Math.abs(det) < 1e-6 || lum[hi] - lum[lo] < 1) return css(C[hi]);
           const gx = (d1 * e2y - d2 * e1y) / det,
             gy = (d2 * e1x - d1 * e2x) / det;
           const g2 = gx * gx + gy * gy;
@@ -1140,30 +1171,44 @@ export function initFactory(root: HTMLElement): () => void {
           grad.addColorStop(1, css(C[hi]));
           return grad;
         });
-        push(P(mid)[2], () => {
-          order.forEach((k, i) => {
+        const draw = (part: number[]) => () => {
+          for (const i of part) {
+            const k = order[i];
             path(ctx, [S[t[k]], S[t[k + 1]], S[t[k + 2]]]);
             ctx.fillStyle = fills[i];
             ctx.fill();
             ctx.strokeStyle = fills[i];
             ctx.lineWidth = 0.8;
             ctx.stroke();
-          });
+          }
           gctx.save();
           gctx.scale(0.25, 0.25);
           gctx.fillStyle = '#000';
-          for (let k = 0; k < t.length; k += 3) {
+          for (const i of part) {
+            const k = order[i];
             path(gctx, [S[t[k]], S[t[k + 1]], S[t[k + 2]]]);
             gctx.fill();
           }
           gctx.restore();
-        });
+        };
+        const all = order.map((_, i) => i);
+        // While the ball is in the cloth, the cloth wraps it: triangles
+        // nearer the lens than the ball's centre lie on its near side and
+        // paint over it, the rest under it. Nothing can sit inside the ball,
+        // so the centre is the exact split along every ray through it.
+        if (Math.abs(ball.x - XS) < R + 1.6) {
+          const bz = P([ball.x, ball.y, 0])[2];
+          const front = all.filter((i) => depth(order[i]) / 3 < bz);
+          const back = all.filter((i) => depth(order[i]) / 3 >= bz);
+          push(bz + 0.005, draw(back));
+          push(bz - 0.005, draw(front));
+        } else push(P(mid)[2], draw(all));
       }
       box(XS - 0.08, 2.65, -1.2, XS + 0.08, 2.8, 1.2, DARK);
     }
 
     // IK arm, its ghost and the per-joint error.
-    if (Math.abs(IX - camX) < 26) {
+    if (IX - camX > -26) {
       box(IX - 0.5, 5.4, -0.5, IX + 0.5, 5.75, 0.5, DARK);
       for (let i = 0; i < arm.length - 1; i++) {
         const a = P(arm[i]),
@@ -1215,7 +1260,7 @@ export function initFactory(root: HTMLElement): () => void {
     }
 
     // Terrain rising beside the line.
-    if (Math.abs(TX - camX) < 30) {
+    if (TX - camX > -30) {
       const st = terrainStage(ball.x);
       const grow = smooth(st.local / 0.35);
       const snow = clamp((st.local - 0.8) / 0.15);
