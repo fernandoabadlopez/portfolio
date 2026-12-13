@@ -11,7 +11,25 @@
     "cue": "Scroll to switch the line on",
     "label": "Work",
     "open": "Open case study",
-    "game": "Game"
+    "game": "Game",
+    "station": {
+      "intensity": "intensity",
+      "threshold": "threshold",
+      "solver": "Solver",
+      "launch": "Roll the ball",
+      "iters": "iterations",
+      "seed": "New seed",
+      "erosion": "erosion",
+      "water": "water level",
+      "passes": ["scene", "bright > 0.85", "blur H", "blur V", "sum"],
+      "heightMap": "height map",
+      "hints": {
+        "bloom": "<b>Raise the intensity</b>: whatever passes <b>0.85</b> is split off, blurred horizontally and vertically, and added back to the image. The five screens are those five passes. Drag the bulb to swing it.",
+        "xpbd": "<b>Grab the cloth</b> and pull. Then change the iterations: with <b>PBD</b> the cloth gets stiffer the more there are; with <b>XPBD</b> it behaves the same, because stiffness belongs to the material, not the solver.",
+        "ik-validation": "<b>Move the lime target.</b> The arm works out by itself how to bend each joint so its camera frames it; the screen at the back shows what it sees. Take it out of reach and the arm stretches as far as it can, with a dashed line marking what it is missing.",
+        "procedural-terrain": "<b>Spin the model</b> by dragging. Draw a new seed, erode or flood the relief. The screen at the back is the height map it is built from."
+      }
+    }
   },
   "game": {
     "title": "Teardown",

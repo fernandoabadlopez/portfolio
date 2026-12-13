@@ -11,7 +11,25 @@
     "cue": "Desplaza para encender la línea",
     "label": "Trabajo",
     "open": "Abrir caso de estudio",
-    "game": "Juego"
+    "game": "Juego",
+    "station": {
+      "intensity": "intensidad",
+      "threshold": "umbral",
+      "solver": "Solver",
+      "launch": "Lanzar la bola",
+      "iters": "iteraciones",
+      "seed": "Nueva semilla",
+      "erosion": "erosión",
+      "water": "nivel del agua",
+      "passes": ["escena", "brillo > 0,85", "blur H", "blur V", "suma"],
+      "heightMap": "mapa de alturas",
+      "hints": {
+        "bloom": "<b>Sube la intensidad</b>: lo que pasa de <b>0,85</b> se separa, se desenfoca en horizontal y en vertical y se suma a la imagen. Las cinco pantallas son esas cinco pasadas. Arrastra la bombilla para balancearla.",
+        "xpbd": "<b>Agarra la tela</b> y tira de ella. Luego cambia las iteraciones: con <b>PBD</b> la tela se vuelve más rígida cuantas más haya; con <b>XPBD</b> se comporta igual, porque la rigidez es del material y no del solver.",
+        "ik-validation": "<b>Mueve el objetivo lima.</b> El brazo decide solo cómo doblar cada articulación para que su cámara lo encuadre; la pantalla del fondo muestra lo que ve. Si lo llevas fuera de su alcance, se estira al máximo y la línea discontinua marca lo que le falta.",
+        "procedural-terrain": "<b>Gira la maqueta</b> arrastrando. Cambia la semilla, erosiona o inunda el relieve. La pantalla del fondo es el mapa de alturas del que sale."
+      }
+    }
   },
   "game": {
     "title": "Desmontaje",

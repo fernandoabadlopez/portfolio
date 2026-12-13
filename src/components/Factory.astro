@@ -10,6 +10,8 @@ interface Props {
 
 const { entries, lang } = Astro.props;
 const t = ui[lang].factory;
+const c = t.station;
+const hints: Record<string, string> = c.hints;
 const base = path('work', lang);
 
 // Each card loops the most striking stretch of the project's footage
@@ -22,7 +24,6 @@ const stations = entries.map((entry) => {
   return {
     slug: entry.data.slug,
     title: entry.data.title,
-    tagline: entry.data.tagline,
     stack: entry.data.stack.slice(0, 3).join(' · '),
     href: `${base}${entry.data.slug}/`,
     video: video ? versioned(video) : null,
@@ -36,7 +37,13 @@ const short: Record<string, string> = {
 };
 ---
 
-<section class="factory" aria-label={t.label} data-factory>
+<section
+  class="factory"
+  aria-label={t.label}
+  data-factory
+  data-passes={c.passes.join('|')}
+  data-heightmap={c.heightMap}
+>
   <div class="factory-stage">
     <canvas aria-hidden="true"></canvas>
 
@@ -51,7 +58,80 @@ const short: Record<string, string> = {
         <article class="factory-card" data-station={s.slug} aria-labelledby={`station-${s.slug}`}>
           <span class="factory-tag">{short[s.slug] ?? s.slug}</span>
           <h2 id={`station-${s.slug}`}>{s.title}</h2>
-          <p>{s.tagline}</p>
+          {hints[s.slug] && <p class="factory-hint" set:html={hints[s.slug]} />}
+          {s.slug === 'bloom' && (
+            <div class="factory-ctl">
+              <label>
+                <span class="factory-row">
+                  {c.intensity} <output data-out="intensity" />
+                </span>
+                <input type="range" min="0" max="4" step="0.01" value="1.4" data-ctl="intensity" />
+                <span class="factory-ticks" aria-hidden="true">
+                  <span style="left: calc(0.85 / 4 * (100% - 16px) + 8px)">{c.threshold}</span>
+                </span>
+              </label>
+            </div>
+          )}
+          {s.slug === 'xpbd' && (
+            <div class="factory-ctl">
+              <div class="factory-pair">
+                <span class="factory-seg" role="group" aria-label={c.solver}>
+                  <button type="button" data-mode="pbd">
+                    PBD
+                  </button>
+                  <button type="button" data-mode="xpbd">
+                    XPBD
+                  </button>
+                </span>
+                <button type="button" class="factory-btn" data-launch>
+                  {c.launch}
+                </button>
+              </div>
+              <label>
+                <span class="factory-row">
+                  {c.iters} <output data-out="iters" />
+                </span>
+                <input
+                  type="range"
+                  min="2"
+                  max="40"
+                  step="1"
+                  value="10"
+                  data-ctl="iters"
+                  data-fmt="int"
+                />
+              </label>
+            </div>
+          )}
+          {s.slug === 'procedural-terrain' && (
+            <div class="factory-ctl">
+              <div class="factory-pair">
+                <button type="button" class="factory-btn" data-seed>
+                  {c.seed}
+                </button>
+              </div>
+              <label>
+                <span class="factory-row">
+                  {c.erosion} <output data-out="erosion" />
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="40"
+                  step="1"
+                  value="12"
+                  data-ctl="erosion"
+                  data-fmt="int"
+                />
+              </label>
+              <label>
+                <span class="factory-row">
+                  {c.water} <output data-out="water" />
+                </span>
+                <input type="range" min="0" max="0.6" step="0.01" value="0.22" data-ctl="water" />
+              </label>
+            </div>
+          )}
           {s.video && <video src={s.video} muted loop playsinline preload="none" />}
           <div class="factory-card-foot">
             <span>{s.stack}</span>

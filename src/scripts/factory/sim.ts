@@ -96,6 +96,8 @@ export interface Sphere {
 /**
  * A rectangular cloth solved with XPBD: structural and shear distance
  * constraints, each with its own compliance and a fresh lambda per substep.
+ * It can also run as plain PBD, where each correction is scaled by a
+ * stiffness instead, so how stiff it looks depends on the step count.
  */
 export class Cloth {
   readonly n: number;
@@ -108,6 +110,12 @@ export class Cloth {
   maxSpeed = 6;
   /** Asleep: settled and untouched, so it is not stepped and cannot shimmer. */
   asleep = false;
+  mode: 'xpbd' | 'pbd' = 'xpbd';
+  /** PBD stiffness per constraint type, per step. */
+  stiffness: [number, number, number] = [0.01, 0.008, 0.001];
+  /** A particle held by the pointer, and where it is pulled to. */
+  grab = -1;
+  grabTo: Vec3 = [0, 0, 0];
   private still = 0;
   private idle = 0;
   private p: Float64Array;
@@ -172,6 +180,12 @@ export class Cloth {
     return [this.x[i * 3], this.x[i * 3 + 1], this.x[i * 3 + 2]];
   }
 
+  wake() {
+    this.asleep = false;
+    this.still = 0;
+    this.idle = 0;
+  }
+
   /** Moves every particle (and the anchors) through a rigid remap. */
   remap(fn: (p: Vec3) => Vec3) {
     for (let i = 0; i < this.n; i++) {
@@ -210,8 +224,12 @@ export class Cloth {
             this.asleep = false;
       }
     }
-    this.idle = moved ? 0 : this.idle + dt;
+    if (this.grab >= 0) this.wake();
+    this.idle = moved || this.grab >= 0 ? 0 : this.idle + dt;
     if (this.asleep) return;
+    const held = this.grab;
+    const heldW = held >= 0 ? w[held] : 0;
+    if (held >= 0) w[held] = 0;
     const damp = Math.max(0, 1 - this.damping * h);
     for (let s = 0; s < this.substeps; s++) {
       for (let i = 0; i < this.n; i++) {
@@ -235,6 +253,12 @@ export class Cloth {
         p[k + 1] = x[k + 1];
         p[k + 2] = x[k + 2];
       });
+      if (held >= 0) {
+        // The held particle eases to the pointer over the substeps.
+        const k = held * 3;
+        const f = 1 / (this.substeps - s);
+        for (let d = 0; d < 3; d++) x[k + d] += (this.grabTo[d] - x[k + d]) * f;
+      }
       this.lambda.fill(0);
       for (let q = 0; q < c.length; q += 4) {
         const i = c[q],
@@ -249,10 +273,14 @@ export class Cloth {
           dy = x[ki + 1] - x[kj + 1],
           dz = x[ki + 2] - x[kj + 2];
         const len = Math.hypot(dx, dy, dz) || 1e-9;
-        const alpha = this.compliance[c[q + 3]] / (h * h);
-        const l = q / 4;
-        const dl = (-(len - rest) - alpha * this.lambda[l]) / (wi + wj + alpha);
-        this.lambda[l] += dl;
+        let dl: number;
+        if (this.mode === 'pbd') dl = (-(len - rest) / (wi + wj)) * this.stiffness[c[q + 3]];
+        else {
+          const alpha = this.compliance[c[q + 3]] / (h * h);
+          const l = q / 4;
+          dl = (-(len - rest) - alpha * this.lambda[l]) / (wi + wj + alpha);
+          this.lambda[l] += dl;
+        }
         const gx = (dx / len) * dl,
           gy = (dy / len) * dl,
           gz = (dz / len) * dl;
@@ -331,7 +359,8 @@ export class Cloth {
         v[k + 2] *= f;
       }
     }
-    this.still = fastest < 0.12 ? this.still + dt : 0;
+    if (held >= 0) w[held] = heldW;
+    this.still = fastest < 0.12 && held < 0 ? this.still + dt : 0;
     // Pressed against a ball that has stopped, the contact keeps a faint
     // buzz going; once the swing has died down, it sleeps where it is.
     if (this.still > 0.4 || (this.idle > 1.2 && fastest < 0.8)) {

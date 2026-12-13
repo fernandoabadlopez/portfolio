@@ -1,37 +1,33 @@
 // The home page: a night factory driven by scroll. A gantry crane builds NaN
 // out of extruded letters (each load swings as a real pendulum), then a ball
-// rides a belt through one station per case study: an XPBD curtain, a FABRIK
-// arm, screen-space bloom and a diamond-square terrain. Canvas 2D with a
+// rides a belt and stops at one station per case study, each with something
+// to touch: a bulb past the bloom threshold, an XPBD curtain, a FABRIK arm
+// with a camera for a hand, a diamond-square terrain. Canvas 2D with a
 // painter's queue; no dependencies.
 
-import { Camera, Cloth, Spring, vec, type Vec3 } from './sim';
-
-type Rgb = [number, number, number];
-
-interface Lamp {
-  pos: Vec3;
-  power: number;
-  on: number;
-  at: number;
-  wide: boolean;
-}
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (v: number) => {
-  v = clamp(v);
-  return v * v * (3 - 2 * v);
-};
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const mix3 = (a: Vec3, b: Vec3, t: number): Vec3 => [
-  lerp(a[0], b[0], t),
-  lerp(a[1], b[1], t),
-  lerp(a[2], b[2], t),
-];
-const phase = (u: number, a: number, b: number) => smooth((u - a) / (b - a));
+import {
+  BELT,
+  DARK,
+  LIME,
+  R,
+  STEEL,
+  clamp,
+  css,
+  lerp,
+  mix3,
+  phase,
+  smooth,
+  type FaceOpts,
+  type Gfx,
+  type Lamp,
+  type Rgb,
+  type Station,
+  type ViewTarget,
+} from './kit';
+import { Camera, Spring, vec, type Vec3 } from './sim';
+import { bloomStation, ikStation, terrainStation, xpbdStation } from './stations';
 
 // Metres; y up, the belt runs along +x.
-const BELT = 0.8;
-const R = 0.45;
 const BEAM = 7.4;
 const PLINTH = 0.6;
 const HOPPER = 7;
@@ -40,6 +36,8 @@ const HEAP = -9.8;
 const RAIL0 = -12.6;
 const BALL_END = 53;
 const STATION_X = [15, 25, 35, 45];
+// The share of the scroll the ball spends waiting at each station.
+const DWELL = 0.05;
 const T = {
   lights: 0.05,
   crane0: 0.06,
@@ -49,36 +47,44 @@ const T = {
   run0: 0.4,
   run1: 0.94,
 };
-const STEEL: Rgb = [92, 98, 106];
-const DARK: Rgb = [24, 26, 29];
-const LIME: Rgb = [198, 244, 50];
 const MOON = vec.norm([-0.3, 0.6, 0.75]);
 const FONT = '800 200px "Martian Grotesk"';
-const LENS = [1.25, 1.05, 0.9, 0.55];
-const TN = 16;
 
 export function initFactory(root: HTMLElement): () => void {
   const canvas = root.querySelector('canvas');
-  const ctx = canvas?.getContext('2d');
+  const ctx0 = canvas?.getContext('2d');
   const glow = document.createElement('canvas');
-  const gctx = glow.getContext('2d');
+  const gctx0 = glow.getContext('2d');
   const heroEl = root.querySelector<HTMLElement>('[data-hero]');
-  if (!canvas || !ctx || !gctx || !heroEl) return () => {};
+  if (!canvas || !ctx0 || !gctx0 || !heroEl) return () => {};
+  // The view being drawn: the hall, or for a moment a screen inside it.
+  let ctx: CanvasRenderingContext2D = ctx0;
+  let gctx: CanvasRenderingContext2D = gctx0;
   const cards = [...root.querySelectorAll<HTMLElement>('[data-station]')];
   const rails = [...root.querySelectorAll<HTMLElement>('[data-rail]')];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canBloom = 'filter' in CanvasRenderingContext2D.prototype;
 
   // One station per case study, in the order the cards are listed.
-  const stations = cards.map((el, i) => ({
-    id: el.dataset.station ?? '',
-    x: STATION_X[i] ?? 15 + i * 10,
-  }));
-  const stationX = (id: string) => stations.find((s) => s.id === id)?.x ?? NaN;
-  const XS = stationX('xpbd');
-  const IX = stationX('ik-validation');
-  const TX = stationX('procedural-terrain');
-  const BX = stationX('bloom');
+  const comma = (document.documentElement.lang || 'es').startsWith('es');
+  const labels = {
+    passes: (root.dataset.passes ?? '').split('|'),
+    heightMap: root.dataset.heightmap ?? '',
+  };
+  const narrow0 = canvas.getBoundingClientRect().width < 760;
+  const make = (id: string, x: number, card: HTMLElement): Station | null => {
+    if (id === 'bloom') return bloomStation(x, card, labels, comma);
+    if (id === 'xpbd') return xpbdStation(x, card, comma, narrow0);
+    if (id === 'ik-validation') return ikStation(x);
+    if (id === 'procedural-terrain') return terrainStation(x, card, labels, comma, narrow0);
+    return null;
+  };
+  const stations = cards.map((el, i) => {
+    const id = el.dataset.station ?? '';
+    const x = STATION_X[i] ?? 15 + i * 10;
+    const ctl = make(id, x, el);
+    return { id, x, ctl, park: x + (ctl?.park ?? -1), near: 0, dwell: 0, a: 0, b: 0 };
+  });
 
   const lamps: Lamp[] = [];
   [-4.5, -0.6, 3.2].forEach((x, k) =>
@@ -94,17 +100,51 @@ export function initFactory(root: HTMLElement): () => void {
     });
   }
   for (const s of stations) {
+    const at = T.cascade + (s.x - 9) * 0.0011 + 0.004;
     lamps.push({
       pos: [s.x, 5.0, s.id === 'procedural-terrain' ? -2.4 : 0],
-      power: s.id === 'bloom' ? 30 : 18,
+      power: 18,
       on: 0,
-      at: T.cascade + (s.x - 9) * 0.0011 + 0.004,
+      at,
       wide: false,
     });
+    for (const l of s.ctl?.lamps ?? []) {
+      l.at = at;
+      lamps.push(l);
+    }
   }
 
+  // The run: the ball travels from the hopper to each station's stop, waits
+  // there for a stretch of scroll, and goes on to the end of the line. It
+  // eases into and out of every stop.
+  {
+    const pts = [HOPPER, ...stations.map((s) => s.park), BALL_END];
+    let dist = 0;
+    for (let i = 0; i + 1 < pts.length; i++) dist += Math.abs(pts[i + 1] - pts[i]);
+    const travel = T.run1 - T.run0 - DWELL * stations.length;
+    let u = T.run0;
+    stations.forEach((s, i) => {
+      u += (travel * Math.abs(pts[i + 1] - pts[i])) / dist;
+      s.a = u;
+      s.b = u += DWELL;
+    });
+  }
+  const lineAt = (p: number) => {
+    let from = HOPPER,
+      u0 = T.run0;
+    for (const s of stations) {
+      if (p < s.a) return lerp(from, s.park, smooth((p - u0) / (s.a - u0)));
+      if (p <= s.b) return s.park;
+      from = s.park;
+      u0 = s.b;
+    }
+    return lerp(from, BALL_END, smooth((p - u0) / (T.run1 - u0)));
+  };
+
   // ── Canvas, camera ─────────────────────────────────────────────────────────
-  const cam = new Camera([-1.2, 5.2, 21], [-1.2, 4, 0], 34);
+  const mainCam = new Camera([-1.2, 5.2, 21], [-1.2, 4, 0], 34);
+  let cam = mainCam;
+  let vdpr = 1;
   const camS = cam.position.map((v) => new Spring(26, 10, v));
   const tgtS = cam.target.map((v) => new Spring(26, 10, v));
   const shake = new Spring(260, 9);
@@ -122,11 +162,10 @@ export function initFactory(root: HTMLElement): () => void {
     H = r.height;
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
-    cam.fov = narrow ? 52 : 34;
-    cam.resize(W, H, W / 2, H * (narrow ? 0.42 : 0.5));
+    mainCam.fov = narrow ? 52 : 34;
+    mainCam.resize(W, H, W / 2, H * (narrow ? 0.42 : 0.5));
     glow.width = Math.max(1, Math.ceil(W / 4));
     glow.height = Math.max(1, Math.ceil(H / 4));
-    curtain.substeps = narrow ? 8 : 10;
   };
 
   // ── Lighting: a weak moon plus every lamp, inverse-square, tone-mapped ────
@@ -149,7 +188,6 @@ export function initFactory(root: HTMLElement): () => void {
     const c = (i: number, w: number) => Math.min(255, base[i] * k + warm * w);
     return [c(0, 22), c(1, 18), c(2, 8)];
   };
-  const css = (c: Rgb) => `rgb(${c[0] | 0} ${c[1] | 0} ${c[2] | 0})`;
   const shade = (n: Vec3, p: Vec3, base: Rgb, amb = 0.1) => css(shadeRgb(n, p, base, amb));
 
   // ── Painter's queue ───────────────────────────────────────────────────────
@@ -161,17 +199,19 @@ export function initFactory(root: HTMLElement): () => void {
   const push = (z: number, fn: () => void) => {
     if (z > 0.3) Q.push([z, fn]);
   };
-  const path = (c: CanvasRenderingContext2D, s: Vec3[]) => {
+  const path = (c: CanvasRenderingContext2D, s: readonly (readonly number[])[]) => {
     c.beginPath();
     s.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])));
     c.closePath();
   };
-  interface FaceOpts {
-    cull?: boolean;
-    amb?: number;
-    bias?: number;
-    occlude?: boolean;
-  }
+  const occlude = (s: readonly (readonly number[])[]) => {
+    gctx.save();
+    gctx.scale(0.25, 0.25);
+    path(gctx, s);
+    gctx.fillStyle = '#000';
+    gctx.fill();
+    gctx.restore();
+  };
   /** Clips a polygon to the near plane, so a face reaching behind the lens
    * is cut where it crosses instead of vanishing whole. */
   const NEAR = 0.32;
@@ -211,14 +251,7 @@ export function initFactory(root: HTMLElement): () => void {
       ctx.strokeStyle = color;
       ctx.lineWidth = 0.6;
       ctx.stroke();
-      if (opts.occlude !== false) {
-        gctx.save();
-        gctx.scale(0.25, 0.25);
-        path(gctx, s);
-        gctx.fillStyle = '#000';
-        gctx.fill();
-        gctx.restore();
-      }
+      if (opts.occlude !== false) occlude(s);
     });
   };
   const box = (
@@ -291,6 +324,66 @@ export function initFactory(root: HTMLElement): () => void {
       base,
       opts,
     );
+  };
+  /** An oriented box from a centre and three half-axes. */
+  const obox = (c: Vec3, ax: Vec3, ay: Vec3, az: Vec3, base: Rgb, o?: FaceOpts) => {
+    const v = (i: number, j: number, k: number): Vec3 =>
+      vec.add(c, vec.add(vec.mul(ax, i), vec.add(vec.mul(ay, j), vec.mul(az, k))));
+    const F = (a: Vec3[]) => face(a, base, o);
+    F([v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)]);
+    F([v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1)]);
+    F([v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1), v(-1, 1, -1)]);
+    F([v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1), v(-1, -1, 1)]);
+    F([v(1, -1, 1), v(1, -1, -1), v(1, 1, -1), v(1, 1, 1)]);
+    F([v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1)]);
+  };
+  /** An image mapped onto a planar quad (tl, tr, br, bl), affine. */
+  const image = (
+    q: Vec3[],
+    img: CanvasImageSource,
+    iw: number,
+    ih: number,
+    bias = -0.02,
+    smoothing = true,
+  ) => {
+    const s = q.map(P);
+    if (s.some((v) => v[2] < 0.35)) return;
+    const z = s.reduce((a, v) => a + v[2], 0) / 4 + bias;
+    const c = ctx,
+      d = vdpr;
+    push(z, () => {
+      c.save();
+      path(c, s);
+      c.clip();
+      c.setTransform(
+        ((s[1][0] - s[0][0]) / iw) * d,
+        ((s[1][1] - s[0][1]) / iw) * d,
+        ((s[3][0] - s[0][0]) / ih) * d,
+        ((s[3][1] - s[0][1]) / ih) * d,
+        s[0][0] * d,
+        s[0][1] * d,
+      );
+      c.imageSmoothingEnabled = smoothing;
+      c.drawImage(img, 0, 0, iw, ih);
+      c.restore();
+      occlude(s);
+    });
+  };
+  /** A world-anchored caption in the mono face, as printed on a screen. */
+  const label = (p: Vec3, text: string, size: number, color: string) => {
+    const s = P(p);
+    if (s[2] < 0.5) return;
+    const c = ctx;
+    // Saved and restored: the letters of NaN are drawn on their baseline.
+    push(s[2] - 0.05, () => {
+      c.save();
+      c.font = `500 ${Math.max(7, px(size, s[2]))}px "Martian Mono", monospace`;
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      c.fillStyle = color;
+      c.fillText(text, s[0], s[1]);
+      c.restore();
+    });
   };
   // Emissive drawing goes to the frame and to the glow buffer.
   const emit = (fn: (c: CanvasRenderingContext2D) => void) => {
@@ -472,137 +565,6 @@ export function initFactory(root: HTMLElement): () => void {
     }
   };
 
-  // Station XPBD: a real 3D curtain across the belt, its top edge pinned.
-  const CC = 20;
-  const curtain = new Cloth(
-    CC,
-    16,
-    2.0,
-    1.75,
-    [-1.0, 2.65, 0],
-    Array.from({ length: CC }, (_, i) => i),
-    undefined,
-    3.2,
-  );
-  const curtainN: Vec3[] = Array.from({ length: curtain.n }, () => [0, 0, 0]);
-  curtain.remap(([x, y, z]) => [XS + z, y, x]);
-  curtain.floor = BELT + 0.02;
-
-  // Station IK: four links from the ceiling, solved with FABRIK. A ghost
-  // solves straight to the target; the lime ticks are the per-joint error.
-  const chainInit = (): Vec3[] => {
-    let y = 5.4;
-    return [[IX, y, 0], ...LENS.map((l): Vec3 => [IX, (y -= l), 0])];
-  };
-  const arm = chainInit();
-  const ghost = chainInit();
-  const reach = arm[4].map((v) => new Spring(30, 9, v));
-  const fabrik = (pts: Vec3[], t: Vec3) => {
-    const base: Vec3 = [...pts[0]];
-    for (let it = 0; it < 12; it++) {
-      pts[pts.length - 1] = [...t];
-      for (let i = pts.length - 2; i >= 0; i--) {
-        const d = vec.sub(pts[i], pts[i + 1]);
-        pts[i] = vec.add(pts[i + 1], vec.mul(d, LENS[i] / (vec.len(d) || 1)));
-      }
-      pts[0] = [...base];
-      for (let i = 1; i < pts.length; i++) {
-        const d = vec.sub(pts[i], pts[i - 1]);
-        pts[i] = vec.add(pts[i - 1], vec.mul(d, LENS[i - 1] / (vec.len(d) || 1)));
-      }
-    }
-  };
-
-  // Station terrain: diamond-square on a 17×17 grid, then thermal erosion.
-  const terrainCache = new Map<string, Float32Array>();
-  const terrain = (levels: number, steps: number) => {
-    const key = `${levels}:${steps}`;
-    const hit = terrainCache.get(key);
-    if (hit) return hit;
-    const h = new Float32Array((TN + 1) * (TN + 1));
-    const I = (i: number, j: number) => j * (TN + 1) + i;
-    let seed = 11;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-    h[I(0, 0)] = 0.1;
-    h[I(TN, 0)] = 0.35;
-    h[I(0, TN)] = 0.5;
-    h[I(TN, TN)] = 0.2;
-    let size = TN,
-      amp = 0.55,
-      level = 0;
-    while (size > 1) {
-      const half = size / 2;
-      const on = level < levels ? 1 : 0;
-      for (let j = 0; j < TN; j += size) {
-        for (let i = 0; i < TN; i += size) {
-          h[I(i + half, j + half)] =
-            (h[I(i, j)] + h[I(i + size, j)] + h[I(i, j + size)] + h[I(i + size, j + size)]) / 4 +
-            rnd() * amp * on;
-        }
-      }
-      for (let j = 0; j <= TN; j += half) {
-        for (let i = (j / half) % 2 === 0 ? half : 0; i <= TN; i += size) {
-          let sum = 0,
-            n = 0;
-          for (const [di, dj] of [
-            [-half, 0],
-            [half, 0],
-            [0, -half],
-            [0, half],
-          ]) {
-            const a = i + di,
-              b = j + dj;
-            if (a >= 0 && a <= TN && b >= 0 && b <= TN) {
-              sum += h[I(a, b)];
-              n++;
-            }
-          }
-          h[I(i, j)] = sum / n + rnd() * amp * 0.8 * on;
-        }
-      }
-      size = half;
-      amp *= 0.55;
-      level++;
-    }
-    const c = 0.3,
-      Tt = 0.035;
-    for (let s = 0; s < steps; s++) {
-      for (let j = 1; j < TN; j++) {
-        for (let i = 1; i < TN; i++) {
-          for (const [a, b] of [
-            [i + 1, j],
-            [i, j + 1],
-          ]) {
-            const d = h[I(i, j)] - h[I(a, b)];
-            if (Math.abs(d) > Tt) {
-              const m = ((c * (Math.abs(d) - Tt)) / 2) * Math.sign(d);
-              h[I(i, j)] -= m;
-              h[I(a, b)] += m;
-            }
-          }
-        }
-      }
-    }
-    // Normalise to 0..1 so the relief always spans the same height.
-    let lo = Infinity,
-      hi = -Infinity;
-    for (const v of h) {
-      lo = Math.min(lo, v);
-      hi = Math.max(hi, v);
-    }
-    for (let i = 0; i < h.length; i++) h[i] = hi > lo ? (h[i] - lo) / (hi - lo) : 0;
-    terrainCache.set(key, h);
-    return h;
-  };
-  const terrainStage = (bx: number) => {
-    const local = clamp((bx - (TX - 7)) / 9);
-    return {
-      local,
-      levels: Math.min(4, Math.floor((local / 0.55) * 5)),
-      steps: Math.round(clamp((local - 0.55) / 0.3) * 16),
-    };
-  };
-
   // ── Scroll → story ────────────────────────────────────────────────────────
   const progress = () => {
     const r = root.getBoundingClientRect();
@@ -683,8 +645,104 @@ export function initFactory(root: HTMLElement): () => void {
     let c = blend(intro, build, phase(p, T.lights, T.crane0 + 0.04));
     c = blend(c, drop, phase(p, T.crane1 + 0.01, T.drop));
     c = blend(c, run, phase(p, T.drop + 0.02, T.run0 + 0.03));
+    // At a stop the camera leaves the line and faces the station.
+    for (const s of stations) {
+      if (s.dwell <= 0 || !s.ctl) continue;
+      const q = s.ctl.pose(narrow);
+      c = blend(c, { pos: vec.add(q.pos, [s.x, 0, 0]), tgt: vec.add(q.tgt, [s.x, 0, 0]) }, s.dwell);
+    }
     return blend(c, end, phase(p, T.run1, 1));
   };
+
+  // ── Pointer: at a stop, the station takes the gesture ──────────────────
+  // A press on something the station can move holds it and keeps the page
+  // from scrolling; a 'sweep' (the turntable) only takes sideways drags, so
+  // a vertical drag over it still scrolls the page.
+  let heldBy: string | null = null;
+  let held: Station | null = null;
+  let sweep: { x: number; y: number; ctl: Station; id: number } | null = null;
+  const local = (e: { clientX: number; clientY: number }) => {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top] as const;
+  };
+  const activeCtl = () => stations.find((s) => s.id === activeId)?.ctl ?? null;
+  const release = () => {
+    held?.up?.();
+    held = null;
+    heldBy = null;
+    sweep = null;
+    canvas.classList.remove('is-grabbing');
+  };
+  const take = (ctl: Station, e: PointerEvent, x: number, y: number) => {
+    held = ctl;
+    heldBy = activeId;
+    ctl.down?.(x, y);
+    canvas.setPointerCapture(e.pointerId);
+    canvas.classList.add('is-grabbing');
+  };
+  const offs: (() => void)[] = [];
+  const on = (
+    el: EventTarget,
+    type: string,
+    fn: (e: Event) => void,
+    opts?: AddEventListenerOptions,
+  ) => {
+    el.addEventListener(type, fn, opts);
+    offs.push(() => el.removeEventListener(type, fn, opts));
+  };
+  on(canvas, 'pointerdown', (ev) => {
+    const e = ev as PointerEvent;
+    const ctl = activeCtl();
+    if (!ctl?.hit || e.button > 0) return;
+    const [x, y] = local(e);
+    const kind = ctl.hit(x, y);
+    if (!kind) return;
+    if (kind === 'sweep' && e.pointerType === 'touch') {
+      sweep = { x, y, ctl, id: e.pointerId };
+      return;
+    }
+    e.preventDefault();
+    take(ctl, e, x, y);
+  });
+  on(canvas, 'pointermove', (ev) => {
+    const e = ev as PointerEvent;
+    const [x, y] = local(e);
+    if (held) {
+      held.move?.(x, y);
+      return;
+    }
+    if (sweep) {
+      const dx = x - sweep.x,
+        dy = y - sweep.y;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        const { ctl } = sweep;
+        sweep = null;
+        take(ctl, e, x - dx, y - dy);
+        ctl.move?.(x, y);
+      } else if (Math.abs(dy) > 8) sweep = null;
+      return;
+    }
+    if (e.pointerType === 'mouse') {
+      const ctl = activeCtl();
+      canvas.classList.toggle('is-grabbable', !!ctl?.hit?.(x, y));
+    }
+  });
+  on(canvas, 'pointerup', release);
+  on(canvas, 'pointercancel', release);
+  // A touch on something movable must not scroll the page.
+  on(
+    canvas,
+    'touchstart',
+    (ev) => {
+      const e = ev as TouchEvent;
+      const ctl = activeCtl();
+      const tp = e.touches[0];
+      if (!ctl?.hit || !tp || e.touches.length > 1) return;
+      const [x, y] = local(tp);
+      if (ctl.hit(x, y) === 'grab') e.preventDefault();
+    },
+    { passive: false },
+  );
 
   // ── Frame ─────────────────────────────────────────────────────────────────
   let raf = 0,
@@ -782,8 +840,10 @@ export function initFactory(root: HTMLElement): () => void {
       }
     }
     // The belt follows the scroll with inertia and a speed limit, so a wheel
-    // notch never teleports the ball through a station.
-    const bx = lerp(HOPPER, BALL_END, clamp((p - T.run0) / (T.run1 - T.run0)));
+    // notch never teleports the ball through a station. A station may send
+    // it on (the curtain's ball, rolled through).
+    let bx = lineAt(p);
+    for (const s of stations) if (s.ctl?.ballTarget) bx = s.ctl.ballTarget(bx, p >= s.a);
     lastBx = ball.x;
     if (still) {
       ball.x = bx;
@@ -795,13 +855,18 @@ export function initFactory(root: HTMLElement): () => void {
     }
     const belt = ball.x - HOPPER;
 
+    // Each stop: dwell is how far the camera has turned to the station,
+    // near how close the ball is to where it waits.
     activeId = null;
     for (const s of stations) {
-      const d = Math.abs(ball.x - s.x);
-      if (d < 4.2 && p < T.run1 + 0.02) activeId = s.id;
+      s.dwell = phase(p, s.a - 0.016, s.a + 0.008) * (1 - phase(p, s.b - 0.008, s.b + 0.016));
+      const near = smooth(1 - Math.abs(ball.x - s.park) / 4) || 0;
+      // Leaving a stop puts back whatever the visitor moved there.
+      if (near === 0 && s.near > 0) s.ctl?.reset?.();
+      s.near = near;
+      if (s.dwell > 0.35) activeId = s.id;
     }
-    const bloomNear = smooth(1 - Math.abs(ball.x - BX) / 4) || 0;
-    ball.hot = bloomNear;
+    if (activeId !== heldBy) release();
 
     // Camera with mass, plus the jolt.
     const cp = camFor(p, ball.x);
@@ -818,12 +883,12 @@ export function initFactory(root: HTMLElement): () => void {
     shake.target = 0;
     shake.step(dt);
     const sh = still ? 0 : shake.x * 0.02;
-    cam.position = [
+    mainCam.position = [
       camS[0].x + Math.sin(t * 61) * sh,
       camS[1].x + Math.cos(t * 53) * sh,
       camS[2].x,
     ];
-    cam.target = [tgtS[0].x, tgtS[1].x, tgtS[2].x];
+    mainCam.target = [tgtS[0].x, tgtS[1].x, tgtS[2].x];
     // On wide screens a project card covers the right third, so the lens
     // shifts the station left of it.
     // Wide screens keep the ball left of where the cards open for the whole
@@ -832,37 +897,21 @@ export function initFactory(root: HTMLElement): () => void {
     lensS.target = narrow ? 0.5 : 0.5 - 0.11 * onLine;
     if (still) lensS.snap(lensS.target);
     else lensS.step(dt);
-    cam.cx = W * lensS.x;
+    mainCam.cx = W * lensS.x;
     // Phones frame the crane low under the name, then lift the line above the card.
     if (narrow) {
       const lift = phase(p, T.lights, T.crane0 + 0.04);
-      cam.cy = H * lerp(lerp(0.62, 0.5, lift), 0.42, phase(p, T.crane1, T.run0));
+      // At a stop the card grows with its controls, so the station rides
+      // higher still.
+      const stop = stations.reduce((m, s) => Math.max(m, s.dwell), 0);
+      mainCam.cy =
+        H * lerp(lerp(lerp(0.62, 0.5, lift), 0.42, phase(p, T.crane1, T.run0)), 0.3, stop);
     }
-    cam.update();
-    const camX = cam.position[0];
+    mainCam.update();
+    const camX = mainCam.position[0];
 
-    // The curtain only runs while the ball is near; elsewhere it hangs at
-    // rest, so it never shimmers on its own.
-    if (Math.abs(ball.x - XS) < 5) {
-      curtain.sphere = {
-        center: [ball.x, ball.y, 0],
-        from: [lastBx, ball.y, 0],
-        radius: R + 0.04,
-        friction: 0.25,
-      };
-      curtain.step(dt);
-    }
-    if (Math.abs(camX - IX) < 22) {
-      const close = Math.abs(ball.x - IX) < 2.6;
-      const tgt: Vec3 = close ? [ball.x, ball.y + R + 0.05, 0] : [IX - 1.1, 2.6, 0.9];
-      reach.forEach((s, i) => {
-        s.target = tgt[i];
-        if (still) s.snap(tgt[i]);
-        else s.step(dt);
-      });
-      fabrik(arm, [reach[0].x, reach[1].x, reach[2].x]);
-      fabrik(ghost, tgt);
-    }
+    const bs = { x: ball.x, y: ball.y, lastX: lastBx };
+    for (const s of stations) s.ctl?.update(dt, t, bs, s.near, camX);
 
     for (const s of sparks) {
       s.v[1] -= 9.81 * dt;
@@ -882,31 +931,17 @@ export function initFactory(root: HTMLElement): () => void {
     }
     for (let i = dust.length - 1; i >= 0; i--) if (dust[i].life <= 0) dust.splice(i, 1);
 
-    render(p, cr, hook, belt, bloomNear, camX);
+    render(p, cr, hook, belt, camX);
     updateDom(p);
     if (visible) raf = requestAnimationFrame(frame);
   };
 
-  const render = (
-    p: number,
-    cr: ReturnType<typeof crane>,
-    hook: Vec3,
-    belt: number,
-    bloomNear: number,
-    camX: number,
-  ) => {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    gctx.setTransform(1, 0, 0, 1, 0, 0);
-    gctx.clearRect(0, 0, glow.width, glow.height);
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#060708');
-    bg.addColorStop(1, '#0d0f12');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-    Q = [];
-
-    // Back wall and floor first, so the light cones sit over them.
-    for (let x = Math.floor((camX - 26) / 4) * 4; x < camX + 56; x += 4) {
+  // ── The hall: shared by the main view and the screens inside it ─────────
+  // Back wall and floor, flushed at once so the light cones sit over them.
+  let beltAt = 0,
+    progressAt = 0;
+  const hallBack = (xa: number, xb: number) => {
+    for (let x = Math.floor(xa / 4) * 4; x < xb; x += 4) {
       face(
         [
           [x, 0, -6],
@@ -919,7 +954,7 @@ export function initFactory(root: HTMLElement): () => void {
       );
     }
     const tile = narrow ? 4 : 3;
-    for (let x = Math.floor((camX - 24) / tile) * tile; x < camX + 56; x += tile) {
+    for (let x = Math.floor((xa + 2) / tile) * tile; x < xb; x += tile) {
       for (let z = -6; z < 9; z += tile) {
         face(
           [
@@ -939,7 +974,7 @@ export function initFactory(root: HTMLElement): () => void {
 
     ctx.globalCompositeOperation = 'lighter';
     for (const l of lamps) {
-      if (l.on < 0.02) continue;
+      if (l.on < 0.02 || l.bare) continue;
       const s = P(l.pos);
       const f = P([l.pos[0], 0, l.pos[2]]);
       // A lamp passing beside the lens would throw a cone over the whole
@@ -973,6 +1008,194 @@ export function initFactory(root: HTMLElement): () => void {
       ctx.restore();
     }
     ctx.globalCompositeOperation = 'source-over';
+  };
+  const hallFront = (xa: number, xb: number) => {
+    // Belt in 2 m segments. Its faces sort as if slightly farther away, so
+    // whatever rides on it is always drawn on top.
+    const beltBias = { bias: 0.9 };
+    for (let x = Math.max(HOPPER - 2, Math.floor(xa / 2) * 2); x < Math.min(58, xb); x += 2) {
+      box(x, BELT - 0.25, -0.9, x + 2, BELT, 0.9, [34, 37, 41], beltBias);
+      box(x + 0.9, 0, -0.75, x + 1.1, BELT - 0.25, -0.55, STEEL, beltBias);
+      box(x + 0.9, 0, 0.55, x + 1.1, BELT - 0.25, 0.75, STEEL, beltBias);
+      const off = ((beltAt % 0.5) + 0.5) % 0.5;
+      for (let sx = x + off; sx < x + 2; sx += 0.5) {
+        const a = P([sx, BELT + 0.005, -0.88]);
+        const b = P([sx, BELT + 0.005, 0.88]);
+        push((a[2] + b[2]) / 2 + 0.85, () => {
+          ctx.strokeStyle = 'rgb(255 255 255 / 0.08)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.stroke();
+        });
+      }
+      const ledOn = clamp((progressAt - (T.cascade + (x - 9) * 0.0011)) / 0.01);
+      if (ledOn > 0) {
+        const s = P([x + 1, BELT - 0.12, 0.91]);
+        push(s[2] - 0.1, () =>
+          emit((c) =>
+            dot(c, s[0], s[1], Math.max(1.5, px(0.05, s[2])), `rgb(198 244 50 / ${ledOn})`),
+          ),
+        );
+      }
+    }
+
+    // Station portals: back legs only, so nothing stands between the camera
+    // and the ball.
+    for (const s of stations) {
+      box(s.x - 2.1, 0, -1.72, s.x - 1.86, 5.4, -1.48, STEEL);
+      box(s.x + 1.86, 0, -1.72, s.x + 2.1, 5.4, -1.48, STEEL);
+      box(s.x - 2.2, 5.4, -1.75, s.x + 2.2, 5.75, 1.2, DARK);
+      for (let x = s.x - 2.2, k = 0; x < s.x + 2.2 - 0.01; x += 0.55, k++) {
+        face(
+          [
+            [x, 5.4, 1.21],
+            [x + 0.55, 5.4, 1.21],
+            [x + 0.55, 5.75, 1.21],
+            [x, 5.75, 1.21],
+          ],
+          k % 2 ? LIME : [20, 22, 24],
+          { amb: 0.35 },
+        );
+      }
+    }
+    for (const l of lamps) {
+      const s = P(l.pos);
+      if (s[2] < 0.3 || l.bare) continue;
+      box(
+        l.pos[0] - 0.3,
+        l.pos[1] + 0.05,
+        l.pos[2] - 0.3,
+        l.pos[0] + 0.3,
+        l.pos[1] + 0.3,
+        l.pos[2] + 0.3,
+        DARK,
+      );
+      if (l.on > 0.02)
+        push(s[2] - 0.2, () =>
+          emit((c) =>
+            dot(c, s[0], s[1], Math.max(2, px(0.16, s[2])), `rgb(255 250 225 / ${l.on})`),
+          ),
+        );
+    }
+  };
+  const drawBall = () => {
+    const s = P([ball.x, ball.y, 0]);
+    const r = px(R, s[2]);
+    const hot = ball.hot;
+    push(s[2], () => {
+      const g = ctx.createRadialGradient(s[0] - r * 0.35, s[1] - r * 0.4, r * 0.08, s[0], s[1], r);
+      g.addColorStop(0, hot > 0.3 ? '#ffffff' : '#f1ffc4');
+      g.addColorStop(
+        0.45,
+        `rgb(${(198 + 50 * hot) | 0} ${(244 + 11 * hot) | 0} ${(50 + 170 * hot) | 0})`,
+      );
+      g.addColorStop(
+        1,
+        `rgb(${(70 + 100 * hot) | 0} ${(90 + 120 * hot) | 0} ${(12 + 60 * hot) | 0})`,
+      );
+      dot(ctx, s[0], s[1], r);
+      ctx.fillStyle = g;
+      ctx.fill();
+      gctx.save();
+      gctx.scale(0.25, 0.25);
+      dot(gctx, s[0], s[1], r * (0.85 + hot * 0.3), `rgb(198 244 50 / ${0.2 + 0.55 * hot})`);
+      gctx.restore();
+    });
+    const f = P([ball.x, BELT + 0.005, 0]);
+    // The contact shadow sorts just behind the ball, so no belt segment
+    // nearer the lens can paint over it.
+    push(s[2] + 0.01, () => {
+      const lift = clamp((ball.y - BELT - R) / 4);
+      const rr = px(R * 1.3, f[2]);
+      ctx.save();
+      ctx.translate(f[0], f[1]);
+      ctx.scale(1, 0.3);
+      const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, rr);
+      sg.addColorStop(0, `rgb(0 0 0 / ${0.6 * (1 - lift)})`);
+      sg.addColorStop(1, 'rgb(0 0 0 / 0)');
+      dot(ctx, 0, 0, rr);
+      ctx.fillStyle = sg;
+      ctx.fill();
+      ctx.restore();
+    });
+  };
+  const gfx: Gfx = {
+    get ctx() {
+      return ctx;
+    },
+    get gctx() {
+      return gctx;
+    },
+    get cam() {
+      return cam;
+    },
+    get narrow() {
+      return narrow;
+    },
+    still,
+    P,
+    px,
+    push,
+    path,
+    occlude,
+    shadeRgb,
+    face,
+    box,
+    obox,
+    image,
+    label,
+    emit,
+    dot,
+    ball: drawBall,
+    view(target: ViewTarget, x0: number, x1: number, extra: () => void) {
+      const saved = { cam, ctx, gctx, vdpr, Q };
+      cam = target.cam;
+      ctx = target.ctx;
+      gctx = target.gctx;
+      vdpr = target.dpr;
+      Q = [];
+      ctx.setTransform(target.dpr, 0, 0, target.dpr, 0, 0);
+      ctx.fillStyle = '#08090b';
+      ctx.fillRect(0, 0, target.W, target.H);
+      gctx.setTransform(1, 0, 0, 1, 0, 0);
+      gctx.clearRect(0, 0, target.W, target.H);
+      hallBack(x0, x1);
+      hallFront(x0, x1);
+      extra();
+      drawBall();
+      Q.sort((a, b) => b[0] - a[0]);
+      for (const [, fn] of Q) fn();
+      ({ cam, ctx, gctx, vdpr, Q } = saved);
+    },
+  };
+
+  const render = (
+    p: number,
+    cr: ReturnType<typeof crane>,
+    hook: Vec3,
+    belt: number,
+    camX: number,
+  ) => {
+    beltAt = belt;
+    progressAt = p;
+    vdpr = dpr;
+    // The bloom station drives the bloom while the ball is near it.
+    let bloom = { k: 0.5, wide: 0, hot: 0 };
+    for (const st of stations) if (st.ctl?.bloom && st.near > 0) bloom = st.ctl.bloom(st.near);
+    ball.hot = bloom.hot;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gctx.setTransform(1, 0, 0, 1, 0, 0);
+    gctx.clearRect(0, 0, glow.width, glow.height);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#060708');
+    bg.addColorStop(1, '#0d0f12');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    Q = [];
+
+    hallBack(camX - 26, camX + 56);
 
     // Crane: four legs, two rails, a hazard-striped beam, trolley, rope, hook.
     // Once the camera has gone down the line, the front legs would stand
@@ -1029,332 +1252,13 @@ export function initFactory(root: HTMLElement): () => void {
     box(HOPPER - 0.82, 6.65, -0.82, HOPPER + 0.82, 6.8, 0.82, LIME, { amb: 0.5 });
     box(HOPPER - 0.1, 7.0, -0.1, HOPPER + 0.1, BEAM + 1.5, 0.1, STEEL);
 
-    // Belt in 2 m segments. Its faces sort as if slightly farther away, so
-    // whatever rides on it is always drawn on top.
-    const beltBias = { bias: 0.9 };
-    for (
-      let x = Math.max(HOPPER - 2, Math.floor((camX - 22) / 2) * 2);
-      x < Math.min(58, camX + 56);
-      x += 2
-    ) {
-      box(x, BELT - 0.25, -0.9, x + 2, BELT, 0.9, [34, 37, 41], beltBias);
-      box(x + 0.9, 0, -0.75, x + 1.1, BELT - 0.25, -0.55, STEEL, beltBias);
-      box(x + 0.9, 0, 0.55, x + 1.1, BELT - 0.25, 0.75, STEEL, beltBias);
-      const off = ((belt % 0.5) + 0.5) % 0.5;
-      for (let sx = x + off; sx < x + 2; sx += 0.5) {
-        const a = P([sx, BELT + 0.005, -0.88]);
-        const b = P([sx, BELT + 0.005, 0.88]);
-        push((a[2] + b[2]) / 2 + 0.85, () => {
-          ctx.strokeStyle = 'rgb(255 255 255 / 0.08)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(a[0], a[1]);
-          ctx.lineTo(b[0], b[1]);
-          ctx.stroke();
-        });
-      }
-      const ledOn = clamp((p - (T.cascade + (x - 9) * 0.0011)) / 0.01);
-      if (ledOn > 0) {
-        const s = P([x + 1, BELT - 0.12, 0.91]);
-        push(s[2] - 0.1, () =>
-          emit((c) =>
-            dot(c, s[0], s[1], Math.max(1.5, px(0.05, s[2])), `rgb(198 244 50 / ${ledOn})`),
-          ),
-        );
-      }
-    }
+    hallFront(camX - 22, camX + 56);
 
-    // Station portals: back legs only, so nothing stands between the camera
-    // and the ball.
-    for (const s of stations) {
-      box(s.x - 2.1, 0, -1.72, s.x - 1.86, 5.4, -1.48, STEEL);
-      box(s.x + 1.86, 0, -1.72, s.x + 2.1, 5.4, -1.48, STEEL);
-      box(s.x - 2.2, 5.4, -1.75, s.x + 2.2, 5.75, 1.2, DARK);
-      for (let x = s.x - 2.2, k = 0; x < s.x + 2.2 - 0.01; x += 0.55, k++) {
-        face(
-          [
-            [x, 5.4, 1.21],
-            [x + 0.55, 5.4, 1.21],
-            [x + 0.55, 5.75, 1.21],
-            [x, 5.75, 1.21],
-          ],
-          k % 2 ? LIME : [20, 22, 24],
-          { amb: 0.35 },
-        );
-      }
-    }
-    for (const l of lamps) {
-      const s = P(l.pos);
-      if (s[2] < 0.3) continue;
-      box(
-        l.pos[0] - 0.3,
-        l.pos[1] + 0.05,
-        l.pos[2] - 0.3,
-        l.pos[0] + 0.3,
-        l.pos[1] + 0.3,
-        l.pos[2] + 0.3,
-        DARK,
-      );
-      if (l.on > 0.02)
-        push(s[2] - 0.2, () =>
-          emit((c) =>
-            dot(c, s[0], s[1], Math.max(2, px(0.16, s[2])), `rgb(255 250 225 / ${l.on})`),
-          ),
-        );
-    }
+    // The stations.
+    const bs = { x: ball.x, y: ball.y, lastX: lastBx };
+    for (const st of stations) st.ctl?.draw(gfx, bs, camX, t);
 
-    // XPBD curtain.
-    if (XS - camX > -26) {
-      // One piece in the painter's queue, sorted inside: per-triangle sorting
-      // against the rest of the scene made neighbouring triangles swap order
-      // and side from frame to frame, which read as flicker.
-      const t = curtain.tris;
-      const V = Array.from({ length: curtain.n }, (_, i) => curtain.at(i));
-      const S = V.map(P);
-      if (S.every((q) => q[2] > 0.3)) {
-        for (const n of curtainN) n.fill(0);
-        for (let k = 0; k < t.length; k += 3) {
-          const a = V[t[k]];
-          const fn = vec.cross(vec.sub(V[t[k + 1]], a), vec.sub(V[t[k + 2]], a));
-          for (let j = 0; j < 3; j++) curtainN[t[k + j]] = vec.add(curtainN[t[k + j]], fn);
-        }
-        // Light the side the camera is on, decided once for the whole cloth.
-        const mid = V[Math.floor(curtain.n / 2)];
-        const sum = curtainN.reduce((acc, n) => vec.add(acc, n), [0, 0, 0] as Vec3);
-        const flip = vec.dot(sum, vec.sub(cam.position, mid)) < 0 ? -1 : 1;
-        // One pass of neighbour smoothing keeps grid-scale ripples out of
-        // the shading.
-        const rows = curtain.n / CC;
-        const N = curtainN.map((n, i) => {
-          const c = i % CC,
-            r = (i - c) / CC;
-          let acc = vec.mul(n, 2);
-          if (c > 0) acc = vec.add(acc, curtainN[i - 1]);
-          if (c < CC - 1) acc = vec.add(acc, curtainN[i + 1]);
-          if (r > 0) acc = vec.add(acc, curtainN[i - CC]);
-          if (r < rows - 1) acc = vec.add(acc, curtainN[i + CC]);
-          return vec.mul(vec.norm(acc), flip);
-        });
-        const C = V.map((v, i) => shadeRgb(N[i], v, LIME, 0.2));
-        const order: number[] = [];
-        for (let k = 0; k < t.length; k += 3) order.push(k);
-        const depth = (k: number) => S[t[k]][2] + S[t[k + 1]][2] + S[t[k + 2]][2];
-        order.sort((a, b) => depth(b) - depth(a));
-        // Gouraud by hand: the lighting is close to one brightness scale, so
-        // a linear gradient across each triangle, from its darkest vertex to
-        // its brightest along the screen-space brightness gradient, shades it
-        // smoothly.
-        const lum = C.map((c) => c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1);
-        // Far down the line the cloth is a few pixels tall: flat fills will do.
-        const farCloth = XS - camX > 16;
-        const fills = order.map((k) => {
-          const [i0, i1, i2] = [t[k], t[k + 1], t[k + 2]];
-          const p0 = S[i0],
-            e1x = S[i1][0] - p0[0],
-            e1y = S[i1][1] - p0[1],
-            e2x = S[i2][0] - p0[0],
-            e2y = S[i2][1] - p0[1];
-          const d1 = lum[i1] - lum[i0],
-            d2 = lum[i2] - lum[i0];
-          const det = e1x * e2y - e1y * e2x;
-          const lo = [i0, i1, i2].reduce((a, b) => (lum[b] < lum[a] ? b : a));
-          const hi = [i0, i1, i2].reduce((a, b) => (lum[b] > lum[a] ? b : a));
-          if (farCloth || Math.abs(det) < 1e-6 || lum[hi] - lum[lo] < 1) return css(C[hi]);
-          const gx = (d1 * e2y - d2 * e1y) / det,
-            gy = (d2 * e1x - d1 * e2x) / det;
-          const g2 = gx * gx + gy * gy;
-          const at = (v: number) => [
-            p0[0] + (gx * (v - lum[i0])) / g2,
-            p0[1] + (gy * (v - lum[i0])) / g2,
-          ];
-          const [ax, ay] = at(lum[lo]);
-          const [bx, by] = at(lum[hi]);
-          const grad = ctx.createLinearGradient(ax, ay, bx, by);
-          grad.addColorStop(0, css(C[lo]));
-          grad.addColorStop(1, css(C[hi]));
-          return grad;
-        });
-        const draw = (part: number[]) => () => {
-          for (const i of part) {
-            const k = order[i];
-            path(ctx, [S[t[k]], S[t[k + 1]], S[t[k + 2]]]);
-            ctx.fillStyle = fills[i];
-            ctx.fill();
-            ctx.strokeStyle = fills[i];
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-          gctx.save();
-          gctx.scale(0.25, 0.25);
-          gctx.fillStyle = '#000';
-          for (const i of part) {
-            const k = order[i];
-            path(gctx, [S[t[k]], S[t[k + 1]], S[t[k + 2]]]);
-            gctx.fill();
-          }
-          gctx.restore();
-        };
-        const all = order.map((_, i) => i);
-        // While the ball is in the cloth, the cloth wraps it: triangles
-        // nearer the lens than the ball's centre lie on its near side and
-        // paint over it, the rest under it. Nothing can sit inside the ball,
-        // so the centre is the exact split along every ray through it.
-        if (Math.abs(ball.x - XS) < R + 1.6) {
-          const bz = P([ball.x, ball.y, 0])[2];
-          const front = all.filter((i) => depth(order[i]) / 3 < bz);
-          const back = all.filter((i) => depth(order[i]) / 3 >= bz);
-          push(bz + 0.005, draw(back));
-          push(bz - 0.005, draw(front));
-        } else push(P(mid)[2], draw(all));
-      }
-      box(XS - 0.08, 2.65, -1.2, XS + 0.08, 2.8, 1.2, DARK);
-    }
-
-    // IK arm, its ghost and the per-joint error.
-    if (IX - camX > -26) {
-      box(IX - 0.5, 5.4, -0.5, IX + 0.5, 5.75, 0.5, DARK);
-      for (let i = 0; i < arm.length - 1; i++) {
-        const a = P(arm[i]),
-          b = P(arm[i + 1]),
-          ga = P(ghost[i]),
-          gb = P(ghost[i + 1]);
-        const col = shade(vec.norm([0.2, 0.6, 0.8]), arm[i], [96, 102, 110], 0.18);
-        push((ga[2] + gb[2]) / 2 + 0.05, () => {
-          ctx.strokeStyle = 'rgb(233 235 230 / 0.35)';
-          ctx.setLineDash([5, 5]);
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(ga[0], ga[1]);
-          ctx.lineTo(gb[0], gb[1]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        });
-        push((a[2] + b[2]) / 2, () => {
-          for (const [c, k] of [
-            [ctx, 1],
-            [gctx, 0.25],
-          ] as const) {
-            c.save();
-            c.scale(k === 1 ? 1 : 0.25, k === 1 ? 1 : 0.25);
-            c.strokeStyle = k === 1 ? col : '#000';
-            c.lineCap = 'round';
-            c.lineWidth = px(0.13, (a[2] + b[2]) / 2);
-            c.beginPath();
-            c.moveTo(a[0], a[1]);
-            c.lineTo(b[0], b[1]);
-            c.stroke();
-            c.restore();
-          }
-        });
-      }
-      arm.forEach((j, i) => {
-        const s = P(j),
-          g = P(ghost[i]);
-        push(s[2] - 0.05, () => {
-          ctx.strokeStyle = '#c6f432';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(s[0], s[1]);
-          ctx.lineTo(g[0], g[1]);
-          ctx.stroke();
-          emit((c) => dot(c, s[0], s[1], px(0.11, s[2]), '#c6f432'));
-        });
-      });
-    }
-
-    // Terrain rising beside the line.
-    if (TX - camX > -30) {
-      const st = terrainStage(ball.x);
-      const grow = smooth(st.local / 0.35);
-      const snow = clamp((st.local - 0.8) / 0.15);
-      const h = terrain(st.levels, st.steps);
-      const I = (i: number, j: number) => j * (TN + 1) + i;
-      const HS = 3.0 * grow,
-        SZ = 4.2,
-        z0 = -5.6,
-        x0 = TX - SZ / 2;
-      const V = (i: number, j: number): Vec3 => [
-        x0 + (i / TN) * SZ,
-        h[I(i, j)] * HS,
-        z0 + (j / TN) * SZ,
-      ];
-      for (let j = 0; j < TN; j++) {
-        for (let i = 0; i < TN; i++) {
-          const avg = (h[I(i, j)] + h[I(i + 1, j)] + h[I(i, j + 1)] + h[I(i + 1, j + 1)]) / 4;
-          const slope =
-            Math.abs(h[I(i + 1, j)] - h[I(i, j)]) + Math.abs(h[I(i, j + 1)] - h[I(i, j)]);
-          const white = snow * (avg > 0.45 && slope < 0.22 ? 1 : 0);
-          face(
-            [V(i, j + 1), V(i + 1, j + 1), V(i + 1, j), V(i, j)],
-            mix3([150, 140, 126], [240, 244, 248], white) as Rgb,
-            { cull: false, amb: 0.2 },
-          );
-        }
-      }
-      if (grow > 0.2) {
-        const y = 0.1 * HS;
-        face(
-          [
-            [x0, y, z0 + SZ],
-            [x0 + SZ, y, z0 + SZ],
-            [x0 + SZ, y, z0],
-            [x0, y, z0],
-          ],
-          [60, 90, 110],
-          { cull: false, amb: 0.3, bias: 0.5 },
-        );
-      }
-    }
-
-    // The ball and its contact shadow.
-    {
-      const s = P([ball.x, ball.y, 0]);
-      const r = px(R, s[2]);
-      const hot = ball.hot;
-      push(s[2], () => {
-        const g = ctx.createRadialGradient(
-          s[0] - r * 0.35,
-          s[1] - r * 0.4,
-          r * 0.08,
-          s[0],
-          s[1],
-          r,
-        );
-        g.addColorStop(0, hot > 0.3 ? '#ffffff' : '#f1ffc4');
-        g.addColorStop(
-          0.45,
-          `rgb(${(198 + 50 * hot) | 0} ${(244 + 11 * hot) | 0} ${(50 + 170 * hot) | 0})`,
-        );
-        g.addColorStop(
-          1,
-          `rgb(${(70 + 100 * hot) | 0} ${(90 + 120 * hot) | 0} ${(12 + 60 * hot) | 0})`,
-        );
-        dot(ctx, s[0], s[1], r);
-        ctx.fillStyle = g;
-        ctx.fill();
-        gctx.save();
-        gctx.scale(0.25, 0.25);
-        dot(gctx, s[0], s[1], r * (0.85 + hot * 0.3), `rgb(198 244 50 / ${0.2 + 0.55 * hot})`);
-        gctx.restore();
-      });
-      const f = P([ball.x, BELT + 0.005, 0]);
-      // The contact shadow sorts just behind the ball, so no belt segment
-      // nearer the lens can paint over it.
-      push(s[2] + 0.01, () => {
-        const lift = clamp((ball.y - BELT - R) / 4);
-        const rr = px(R * 1.3, f[2]);
-        ctx.save();
-        ctx.translate(f[0], f[1]);
-        ctx.scale(1, 0.3);
-        const sg = ctx.createRadialGradient(0, 0, 0, 0, 0, rr);
-        sg.addColorStop(0, `rgb(0 0 0 / ${0.6 * (1 - lift)})`);
-        sg.addColorStop(1, 'rgb(0 0 0 / 0)');
-        dot(ctx, 0, 0, rr);
-        ctx.fillStyle = sg;
-        ctx.fill();
-        ctx.restore();
-      });
-    }
+    drawBall();
 
     Q.sort((a, b) => b[0] - a[0]);
     for (const [, fn] of Q) fn();
@@ -1382,21 +1286,29 @@ export function initFactory(root: HTMLElement): () => void {
       }
     });
 
-    // Bloom: blur what glows and add it back; it peaks at the bloom station.
+    // Bloom: blur what glows and add it back. At the bloom station the bulb
+    // drives it, and its screens show the passes.
+    for (const st of stations) st.ctl?.beforeBloom?.(canvas, glow);
     if (canBloom) {
-      const k = 0.5 + 0.85 * bloomNear;
+      const k = bloom.k;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.filter = `blur(${narrow ? 6 : 10}px)`;
       ctx.globalAlpha = Math.min(1, k);
       ctx.drawImage(glow, 0, 0, W, H);
-      if (!narrow) {
-        ctx.filter = 'blur(28px)';
+      if (!narrow || bloom.wide > 0.01) {
+        ctx.filter = `blur(${narrow ? 16 : 28}px)`;
         ctx.globalAlpha = Math.min(1, k * 0.8);
+        ctx.drawImage(glow, 0, 0, W, H);
+      }
+      if (bloom.wide > 0.01) {
+        ctx.filter = `blur(${narrow ? 30 : 56}px)`;
+        ctx.globalAlpha = Math.min(1, bloom.wide);
         ctx.drawImage(glow, 0, 0, W, H);
       }
       ctx.restore();
     }
+    for (const st of stations) st.ctl?.afterBloom?.(canvas);
     const vg = ctx.createRadialGradient(
       W / 2,
       H / 2,
@@ -1460,6 +1372,8 @@ export function initFactory(root: HTMLElement): () => void {
   raf = requestAnimationFrame(frame);
 
   return () => {
+    offs.forEach((f) => f());
+    for (const s of stations) s.ctl?.destroy?.();
     ro.disconnect();
     io.disconnect();
     cancelAnimationFrame(raf);
