@@ -1,0 +1,53 @@
+---
+import { ui, type Lang } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].game;
+const strings = JSON.stringify({
+  paused: t.paused,
+  resume: t.resume,
+  over: t.over,
+  again: t.again,
+  next: t.next,
+  level: t.level,
+  play: t.play,
+});
+---
+
+<section class="game-wrap" id="game" aria-labelledby="game-title">
+  <h2 class="sr-only" id="game-title">{t.title}</h2>
+  <div class="game" tabindex="0" aria-label={t.label} data-game data-strings={strings}>
+    <div class="game-bar">
+      <span>{t.score}<b data-score>0</b></span>
+      <span>{t.lives}<b data-lives class="game-lives">●●●</b></span>
+      <span>{t.word}<b data-level>NaN</b></span>
+      <span>{t.best}<b data-best>0</b></span>
+    </div>
+    <canvas></canvas>
+    <div class="game-overlay" data-overlay>
+      <h3 data-overlay-title></h3>
+      <p data-overlay-text></p>
+      <span class="game-go" data-overlay-go>{t.play}</span>
+    </div>
+    <p class="sr-only" role="status" data-status></p>
+  </div>
+</section>
+
+<script>
+  import { initGame } from '../scripts/game';
+
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    const root = document.querySelector<HTMLElement>('[data-game]');
+    stop = root ? initGame(root) : null;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>

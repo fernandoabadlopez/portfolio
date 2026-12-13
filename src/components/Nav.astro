@@ -41,7 +41,11 @@ const trail = sectionTrail(pathname, lang);
           {trail.map((segment) => (
             <>
               <span class="path-sep">/</span>
-              {segment.href ? <a href={segment.href}>{segment.label}</a> : <span>{segment.label}</span>}
+              {segment.href ? (
+                <a href={segment.href}>{segment.label}</a>
+              ) : (
+                <span>{segment.label}</span>
+              )}
             </>
           ))}
         </p>

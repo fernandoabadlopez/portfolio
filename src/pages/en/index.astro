@@ -1,21 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Network from '../../components/Network.astro';
+import Factory from '../../components/Factory.astro';
+import Game from '../../components/Game.astro';
 
 const entries = (await getCollection('case-studies', ({ data }) => data.lang === 'en')).sort(
   (a, b) => a.data.order - b.data.order,
 );
 ---
 
-<BaseLayout title="Fernando Abad López" lang="en">
-  <div class="shell home">
-    <header class="home-head">
-      <h1 class="home-name">Fernando Abad López</h1>
-      <p class="home-role">Real-time simulation and 3D graphics engineer.</p>
-    </header>
-
-    <!-- Home is the work index: every case study is a node in the network. -->
-    <Network entries={entries} lang="en" />
-  </div>
+<BaseLayout title="Fernando Abad López" lang="en" theme="night">
+  <!-- Home is the work index: every case study is a station on the line. -->
+  <Factory entries={entries} lang="en" />
+  <Game lang="en" />
 </BaseLayout>

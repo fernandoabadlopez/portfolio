@@ -6,44 +6,38 @@
     "about": "About"
   },
   "skip": "Skip to content",
-  "network": {
-    "cpu": "CPU",
-    "gpu": "GPU",
-    "viewer": "Viewer",
-    "live": "in viewer",
-    "drag": "Drag the cloth",
-    "technique": "Technique shown in the viewer",
-    "canvas": "Live XPBD cloth simulation. Drag to pull it.",
-    "note": "Every technique is drawn on the same live XPBD cloth, as an illustration. It is not output from the projects.",
+  "factory": {
+    "role": "Real-time simulation and 3D graphics engineer.",
+    "cue": "Scroll to switch the line on",
+    "label": "Work",
     "open": "Open case study",
-    "solver": "{substeps} substeps, {iterations} iterations, dt {dt} ms",
-    "switch": {
-      "xpbd": "strain",
-      "snow": "snow",
-      "bloom": "bloom",
-      "ik": "ik error"
-    },
-    "modes": {
-      "xpbd": "Constraint strain",
-      "snow": "Snow by surface orientation",
-      "bloom": "Bloom bright pass",
-      "ik": "Joint error against reference"
-    },
-    "stats": {
-      "xpbd": "max strain",
-      "snow": "snow coverage",
-      "bloom": "bright quads",
-      "ik": "mean error",
-      "ikMax": "max",
-      "airborne": "airborne"
-    }
+    "game": "Game"
+  },
+  "game": {
+    "title": "Teardown",
+    "label": "Teardown game. Arrows move the paddle, space launches, P pauses.",
+    "score": "score",
+    "lives": "lives",
+    "word": "word",
+    "best": "best",
+    "play": "Play",
+    "paused": "Paused",
+    "resume": "Click, tap or space to carry on.",
+    "over": "Game over",
+    "again": "{score} points. Click, tap or space to play again.",
+    "next": "Word cleared. Next: {word}",
+    "level": "level {n} · {word}"
   },
   "caseStudy": {
     "node": "Node",
     "runsOn": "Runs on",
     "stack": "Stack",
     "sections": "Sections",
-    "inProgress": "in progress"
+    "inProgress": "in progress",
+    "domains": {
+      "cpu": "CPU",
+      "gpu": "GPU"
+    }
   },
   "gallery": {
     "empty": "0 nodes",

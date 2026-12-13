@@ -8,17 +8,19 @@ import { ui, type Lang } from '../i18n/utils';
 interface Props {
   title: string;
   lang?: Lang;
+  /** The home page is a night scene; every other page keeps the light ground. */
+  theme?: 'night';
 }
 
-const { title, lang = 'en' } = Astro.props;
+const { title, lang = 'en', theme } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-theme={theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#e3e6e9" />
+    <meta name="theme-color" content={theme === 'night' ? '#08090b' : '#e3e6e9'} />
     <title>{title}</title>
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -37,20 +39,6 @@ const { title, lang = 'en' } = Astro.props;
       type="font/woff2"
       crossorigin
     />
-    <!-- First visit to a home page per session plays the network's evaluation
-         order. Set before first paint so nodes never flash in and out. -->
-    <script is:inline>
-      try {
-        var segments = location.pathname.split('/').filter(Boolean).length;
-        if (
-          segments === 1 &&
-          !sessionStorage.getItem('nan-cooked') &&
-          !matchMedia('(prefers-reduced-motion: reduce)').matches
-        ) {
-          document.documentElement.setAttribute('data-cook', '');
-        }
-      } catch (e) {}
-    </script>
     <ClientRouter />
   </head>
   <body>

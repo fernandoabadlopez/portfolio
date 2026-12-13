@@ -70,6 +70,19 @@
     color-scheme: light;
   }
 
+  /* The home page is a night factory; the same tokens, inverted. */
+  [data-theme='night'] {
+    --ground: #08090b;
+    --panel: #121418;
+    --panel-2: #1c1f23;
+    --ink: #e9ebe6;
+    --ink-2: #9aa2aa;
+    --wire: #5d646b;
+    --rule: #24272b;
+
+    color-scheme: dark;
+  }
+
   html {
     font-family: var(--font-body);
     font-size: 100%;
@@ -192,8 +205,7 @@
   }
 
   .nav-links a,
-  .path a,
-  .params-link {
+  .path a {
     text-decoration-line: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 1px;
@@ -270,8 +282,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .nav-links a:hover,
-    .path a:hover,
-    .params-link:hover {
+    .path a:hover {
       text-decoration-color: currentColor;
     }
 
@@ -300,197 +311,6 @@
     background: var(--panel);
   }
 
-  /* --- Home: name, network, viewer ---------------------------------------- */
-
-  .home {
-    padding-block: clamp(1.5rem, 3.5vw, 2.75rem) 0;
-  }
-
-  .home-name {
-    font-weight: 850;
-    font-stretch: 138%;
-    font-size: clamp(2.1rem, 5.6vw, 5.25rem);
-    line-height: 0.95;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
-
-  .home-role {
-    margin-top: 0.75rem;
-    font-size: clamp(1.0625rem, 1.6vw, 1.375rem);
-    color: var(--ink-2);
-  }
-
-  /*
-    Areas: the node graph, the viewer, and a lower row holding the parameter
-    pane beside the output node. Phones read graph, viewer, parameters, then
-    NaN last; wider screens keep the output directly under the graph so the
-    wires drop straight into it.
-  */
-  .network {
-    position: relative;
-    display: grid;
-    grid-template-areas: 'graph' 'viewer' 'lower';
-    gap: 1.5rem;
-    margin-top: clamp(1.75rem, 3.5vw, 2.75rem);
-  }
-
-  .graph {
-    grid-area: graph;
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  .viewer {
-    grid-area: viewer;
-  }
-
-  .network-lower {
-    grid-area: lower;
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  @media (min-width: 768px) {
-    .graph {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 1rem;
-    }
-
-    .network-lower {
-      display: flex;
-      align-items: flex-start;
-      gap: 1rem;
-    }
-
-    .network-lower .node-out {
-      flex: 0 0 15rem;
-    }
-
-    .network-lower .params {
-      flex: 1;
-    }
-  }
-
-  /* Desktop: wires drop from the graph straight into the output node, which
-     sits left of the parameter pane. The spare height of the taller viewer
-     goes to the lower row so the output node never moves between modes. */
-  @media (min-width: 1180px) {
-    .network {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      grid-template-rows: auto 1fr;
-      grid-template-areas: 'graph viewer' 'lower viewer';
-      align-items: start;
-      column-gap: clamp(1.5rem, 2.5vw, 2.5rem);
-      row-gap: 0;
-    }
-
-    .network-lower {
-      margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
-    }
-
-    .network-lower .node-out {
-      order: -1;
-    }
-  }
-
-  .wires {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .wires path {
-    fill: none;
-    stroke: var(--wire);
-    stroke-width: 1.5;
-  }
-
-  .wires .wire-casing {
-    stroke: none;
-  }
-
-  .wires .wire-casing.is-active {
-    stroke: var(--ink);
-    stroke-width: 4.5;
-  }
-
-  .wires .wire.is-active {
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-dasharray: 7 5;
-  }
-
-  .wires .port {
-    fill: var(--panel);
-    stroke: var(--ink);
-    stroke-width: 1;
-  }
-
-  /* A network box: its nodes hang off a vertical bus that leaves the box
-     through one output port. */
-  .netbox {
-    position: relative;
-    padding: 0.625rem 0.625rem 1rem 1.75rem;
-    background: var(--panel-2);
-    border-radius: var(--radius);
-  }
-
-  .netbox::before {
-    content: '';
-    position: absolute;
-    left: 0.875rem;
-    top: 2.9rem;
-    bottom: 0;
-    width: 1px;
-    background: var(--wire);
-  }
-
-  .netbox-port {
-    position: absolute;
-    left: calc(0.875rem - 3px);
-    bottom: -3.5px;
-    width: 7px;
-    height: 7px;
-    background: var(--panel);
-    border: 1px solid var(--ink);
-  }
-
-  .netbox-label {
-    padding-bottom: 0.5rem;
-    font-family: var(--font-code);
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--ink-2);
-  }
-
-  .nodes {
-    display: grid;
-    gap: 0.625rem;
-  }
-
-  .nodes li {
-    display: flex;
-  }
-
-  .netbox .node::before {
-    content: '';
-    position: absolute;
-    top: 0.55rem;
-    left: calc(-0.875rem - 4px);
-    width: 7px;
-    height: 7px;
-    background: var(--panel);
-    border: 1px solid var(--ink);
-  }
-
-  .netbox .node[data-active]::before {
-    background: var(--accent);
-  }
-
   .node {
     position: relative;
     display: flex;
@@ -503,10 +323,6 @@
     transition:
       transform 160ms var(--ease-out),
       border-color 150ms ease;
-  }
-
-  a.node:active {
-    transform: scale(0.98);
   }
 
   .node-head {
@@ -535,179 +351,6 @@
     color: var(--ink);
   }
 
-  .node-title {
-    padding: 0.5rem 0.5rem 0.75rem;
-    font-size: 0.9375rem;
-    font-weight: 560;
-    line-height: 1.3;
-    text-wrap: balance;
-  }
-
-  .node-detail {
-    display: grid;
-    gap: 0.625rem;
-    padding: 0 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-
-  .node[data-active] .node-head {
-    background: var(--accent);
-  }
-
-  .node[data-active] .node-state {
-    display: inline;
-  }
-
-  .node-out {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--ground);
-  }
-
-  .node-out .node-head {
-    border-bottom-color: #33383d;
-  }
-
-  .node-out .node-name {
-    font-family: var(--font-body);
-    font-weight: 900;
-    font-stretch: 160%;
-    font-size: 0.875rem;
-  }
-
-  .node-out .node-title {
-    font-size: 1.0625rem;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    a.node:hover {
-      border-color: var(--ink);
-    }
-
-    .node-out:hover .node-title {
-      text-decoration: underline;
-      text-underline-offset: 0.3em;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .node-detail {
-      display: none;
-    }
-  }
-
-  /* Phones: boxes stack with their own bus lanes. Nodes already show tagline
-     and stack, so the parameter pane keeps only the name and the open link. */
-  @media (max-width: 767.98px) {
-    .params-tagline,
-    .params-stack {
-      display: none;
-    }
-  }
-
-  /* Below desktop the output node follows the viewer, so there are no wires
-     to draw; each box keeps its own bus lane and NaN closes the page. */
-  @media (max-width: 1179.98px) {
-    .wires,
-    .netbox-port {
-      display: none;
-    }
-  }
-
-  .viewer {
-    display: grid;
-    gap: 0.625rem;
-  }
-
-  @media (min-width: 768px) and (max-width: 1179.98px) {
-    .viewer {
-      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-      grid-template-rows: auto 1fr;
-      align-items: start;
-    }
-
-    .viewer-frame {
-      grid-row: span 2;
-    }
-  }
-
-  .viewer-frame {
-    overflow: hidden;
-    background: var(--viewer-ground);
-    border-radius: var(--radius);
-    color: var(--viewer-ink);
-  }
-
-  .viewer-stage {
-    aspect-ratio: 16 / 11;
-  }
-
-  .viewer-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: grab;
-    touch-action: none;
-  }
-
-  .viewer-canvas[data-dragging] {
-    cursor: grabbing;
-  }
-
-  @media (pointer: coarse) {
-    .viewer-canvas {
-      touch-action: pan-y;
-    }
-  }
-
-  /* Readout bands sit outside the stage so the cloth never covers them. */
-  .viewer-bar,
-  .viewer-readout {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding: 0.45rem 0.75rem;
-    font-family: var(--font-code);
-    font-size: 0.6875rem;
-    line-height: 1.5;
-  }
-
-  /* Both bands keep a constant height in every mode so the switch below never
-     moves under the cursor. */
-  .viewer-bar {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-    border-bottom: 1px solid #262a2e;
-  }
-
-  .viewer-bar > span:first-child {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .viewer-readout {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: 0;
-    white-space: nowrap;
-    border-top: 1px solid #262a2e;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .viewer-readout > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .viewer-dim {
-    color: var(--viewer-ink-2);
-  }
-
-  .modes,
   .cardholder-actions {
     display: flex;
     flex-wrap: wrap;
@@ -718,14 +361,6 @@
     overflow: hidden;
   }
 
-  @media (max-width: 479.98px) {
-    .modes {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .mode,
   .card-action {
     flex: 1 1 auto;
     padding: 0.4rem 0.5rem;
@@ -740,56 +375,366 @@
       transform 160ms var(--ease-out);
   }
 
-  .mode:active,
   .card-action:active {
     transform: scale(0.97);
   }
 
-  .mode[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--ground);
-  }
-
   @media (hover: hover) and (pointer: fine) {
-    .mode:not([aria-pressed='true']):hover,
     .card-action:hover {
       background: var(--ground);
       color: var(--ink);
     }
   }
 
-  .params {
-    display: grid;
-    gap: 0.625rem;
-    padding: 0.875rem;
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+  /* --- Home: the factory ------------------------------------------------- */
+
+  /* A tall scroll track; the stage stays pinned while the story plays. */
+  .factory {
+    position: relative;
+    height: 1150svh;
+    margin-top: calc(-1 * var(--nav-h) - 1px);
   }
 
-  .params-name {
+  .factory-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    color: var(--ink);
+  }
+
+  .factory-stage canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .factory-hero {
+    position: absolute;
+    left: var(--gutter);
+    bottom: calc(var(--gutter) + 2.5rem);
+    max-width: calc(100% - 2 * var(--gutter));
+  }
+
+  .factory-hero h1 {
+    font-weight: 800;
+    font-stretch: 135%;
+    font-size: clamp(2.6rem, 7.4vw, 7rem);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+  }
+
+  .factory-hero p {
+    margin-top: 1rem;
+    color: var(--ink-2);
+    font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+  }
+
+  .factory-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
     font-family: var(--font-code);
     font-size: 0.75rem;
-    font-weight: 500;
+    color: var(--wire);
   }
 
-  .params-tagline {
-    font-size: 0.9375rem;
-    line-height: 1.45;
+  .factory-cue i {
+    width: 1px;
+    height: 2.2rem;
+    background: linear-gradient(var(--accent), transparent);
+    transform-origin: top;
+  }
+
+  /* Station cards: a work order, lit by the line. */
+  .factory-card {
+    position: absolute;
+    right: var(--gutter);
+    bottom: calc(var(--gutter) + 3rem);
+    width: min(25rem, 32vw);
+    padding: 1rem;
+    background: rgb(14 15 18 / 0.84);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    translate: 0 14px;
+    visibility: hidden;
+    transition:
+      opacity 240ms ease,
+      translate 320ms var(--ease-out),
+      visibility 0s linear 320ms;
+  }
+
+  .factory-card.is-on {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .factory-tag {
+    font-family: var(--font-code);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .factory-card h2 {
+    margin-top: 0.35rem;
+    font-weight: 700;
+    font-stretch: 110%;
+    font-size: 1.1rem;
+    line-height: 1.22;
+    text-wrap: balance;
+  }
+
+  .factory-card p {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--ink-2);
     text-wrap: pretty;
   }
 
-  .params-link {
-    justify-self: start;
-    font-size: 0.875rem;
-    font-weight: 600;
-    text-decoration-color: var(--wire);
+  .factory-card video {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.85rem;
+    border-radius: 6px;
+    background: #000;
   }
 
-  .viewer-note {
+  .factory-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+    color: var(--wire);
+  }
+
+  .factory-card-foot a {
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid var(--accent);
+    white-space: nowrap;
+  }
+
+  .factory-rail {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: var(--gutter);
+    display: flex;
+    gap: 0.35rem;
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+  }
+
+  .factory-rail span {
+    flex: 1;
+    min-width: 0;
+    padding-top: 0.4rem;
+    border-top: 2px solid var(--rule);
+    color: var(--wire);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+
+  .factory-rail span.is-done {
+    border-color: var(--wire);
+  }
+
+  .factory-rail span.is-on {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .factory-card-foot a:hover {
+      color: var(--accent);
+    }
+  }
+
+  /* Phones: the scene keeps the top half; the card docks to the bottom. */
+  @media (max-width: 759.98px) {
+    .factory-hero {
+      top: calc(var(--nav-h) + 3.25rem);
+      bottom: auto;
+    }
+
+    .factory-card {
+      left: var(--gutter);
+      right: var(--gutter);
+      bottom: calc(var(--gutter) + 2.2rem);
+      width: auto;
+      padding: 0.8rem;
+    }
+
+    .factory-card h2 {
+      font-size: 1rem;
+    }
+
+    .factory-card p {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 0.75rem;
+    }
+
+    /* On a phone the station itself is the picture; the capture waits in
+       the case study. */
+    .factory-card video {
+      display: none;
+    }
+
+    .factory-rail {
+      font-size: 0.5625rem;
+    }
+  }
+
+  @media (max-width: 759.98px) and (max-height: 700px) {
+    .factory-card p {
+      display: none;
+    }
+  }
+
+  /* --- Home: the game ---------------------------------------------------- */
+
+  .game-wrap {
+    padding: clamp(4rem, 9vw, 7rem) var(--gutter) 0;
+    background: radial-gradient(70% 60% at 50% 0%, #15171b, var(--ground));
+  }
+
+  /* The board is never taller than the screen, so the paddle stays in view. */
+  .game {
+    position: relative;
+    max-width: min(62rem, calc((100svh - var(--nav-h) - 5rem) * 1.6));
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: 0 40px 90px -40px rgb(198 244 50 / 0.18);
+  }
+
+  .game canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    touch-action: pan-y;
+  }
+
+  .game-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    background: #0b0c0e;
+    font-family: var(--font-code);
     font-size: 0.75rem;
-    line-height: 1.5;
+    color: var(--wire);
+  }
+
+  .game-bar b {
+    margin-left: 0.4rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .game-bar .game-lives {
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  .game-overlay {
+    position: absolute;
+    inset: 2.6rem 0 0;
+    display: grid;
+    place-content: center;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    text-align: center;
+    background: rgb(8 9 11 / 0.86);
+    backdrop-filter: blur(3px);
+    cursor: pointer;
+  }
+
+  .game-overlay[hidden],
+  .game-overlay h3:empty,
+  .game-overlay p:empty {
+    display: none;
+  }
+
+  .game-overlay h3 {
+    font-weight: 800;
+    font-stretch: 135%;
+    font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    line-height: 1;
+  }
+
+  .game-overlay p {
+    max-width: 30rem;
+    margin-inline: auto;
     color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .game-go {
+    justify-self: center;
+    margin-top: 0.5rem;
+    padding: 0.6rem 1.3rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #101214;
+    font-weight: 600;
+  }
+
+  /* Portrait phones get a portrait board. */
+  @media (max-width: 759.98px) {
+    /* One line, so the overlay under it never covers a wrapped row. */
+    .game-bar {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-inline: 0.75rem;
+      font-size: 0.6875rem;
+      white-space: nowrap;
+    }
+
+    .game canvas {
+      aspect-ratio: 4 / 5;
+      max-height: 70svh;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .factory-cue i {
+      animation: cue 1.8s var(--ease-in-out) infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .factory-card,
+    .factory-rail span {
+      transition: none;
+    }
   }
 
   /* --- Shared parameter lists -------------------------------------------- */
@@ -2206,26 +2151,6 @@
 --------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-cook] .node {
-    animation: node-resolve 460ms var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 70ms);
-  }
-
-  [data-cook] .node-out {
-    animation-delay: 820ms;
-  }
-
-  [data-cook] .wires path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: wire-draw 480ms var(--ease-in-out) forwards;
-    animation-delay: calc(360ms + var(--i, 0) * 70ms);
-  }
-
-  :root:not([data-cook]) .wires .wire.is-active {
-    animation: wire-flow 700ms linear infinite;
-  }
-
   /* A figure in progress feeds its plate like the active wire, on screen only. */
   .fig-box.is-pending[data-live] .fig-cook-wire path {
     animation: wire-flow 700ms linear infinite;
@@ -2240,24 +2165,23 @@
   }
 }
 
-@keyframes node-resolve {
-  from {
-    opacity: 0.4;
-    transform: translateY(6px);
-    filter: blur(2px);
-  }
-}
-
-@keyframes wire-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes wire-flow {
   to {
     /* One full 7 + 5 dash period, so the loop is seamless. */
     stroke-dashoffset: -12;
+  }
+}
+
+@keyframes cue {
+  0% {
+    scale: 1 0;
+  }
+  50% {
+    scale: 1 1;
+  }
+  100% {
+    scale: 1 1;
+    opacity: 0;
   }
 }
 

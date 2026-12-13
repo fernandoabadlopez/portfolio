@@ -6,44 +6,38 @@
     "about": "Sobre mí"
   },
   "skip": "Saltar al contenido",
-  "network": {
-    "cpu": "CPU",
-    "gpu": "GPU",
-    "viewer": "Visor",
-    "live": "en el visor",
-    "drag": "Arrastra la tela",
-    "technique": "Técnica mostrada en el visor",
-    "canvas": "Simulación de tela XPBD en vivo. Arrástrala para estirarla.",
-    "note": "Todas las técnicas se dibujan sobre la misma tela XPBD en vivo, a modo de ilustración. No es el resultado de los proyectos.",
+  "factory": {
+    "role": "Ingeniero de simulación y gráficos 3D en tiempo real.",
+    "cue": "Desplaza para encender la línea",
+    "label": "Trabajo",
     "open": "Abrir caso de estudio",
-    "solver": "{substeps} substeps, {iterations} iteraciones, dt {dt} ms",
-    "switch": {
-      "xpbd": "tensión",
-      "snow": "nieve",
-      "bloom": "bloom",
-      "ik": "error ik"
-    },
-    "modes": {
-      "xpbd": "Tensión de restricciones",
-      "snow": "Nieve por orientación de superficie",
-      "bloom": "Pase de brillo del bloom",
-      "ik": "Error por joint frente a referencia"
-    },
-    "stats": {
-      "xpbd": "tensión máx.",
-      "snow": "cobertura de nieve",
-      "bloom": "quads brillantes",
-      "ik": "error medio",
-      "ikMax": "máx.",
-      "airborne": "en el aire"
-    }
+    "game": "Juego"
+  },
+  "game": {
+    "title": "Desmontaje",
+    "label": "Juego Desmontaje. Flechas para mover la pala, espacio para lanzar, P para pausar.",
+    "score": "puntos",
+    "lives": "vidas",
+    "word": "palabra",
+    "best": "récord",
+    "play": "Jugar",
+    "paused": "En pausa",
+    "resume": "Clic, toque o espacio para seguir.",
+    "over": "Fin de la partida",
+    "again": "{score} puntos. Clic, toque o espacio para volver a jugar.",
+    "next": "Palabra completa. Siguiente: {word}",
+    "level": "nivel {n} · {word}"
   },
   "caseStudy": {
     "node": "Nodo",
     "runsOn": "Se ejecuta en",
     "stack": "Stack",
     "sections": "Secciones",
-    "inProgress": "en proceso"
+    "inProgress": "en proceso",
+    "domains": {
+      "cpu": "CPU",
+      "gpu": "GPU"
+    }
   },
   "gallery": {
     "empty": "0 nodos",

@@ -1,6 +1,6 @@
 ---
 name: NaN
-description: Portfolio of Fernando Abad López laid out as a live node network, wired from CPU simulation to GPU pixels into one output.
+description: Portfolio of Fernando Abad López. The home is a night factory hall where a crane and a production line play the work as live physics; inner pages read as a node editor.
 colors:
   network-ground: '#e3e6e9'
   node-body: '#f1f3f4'
@@ -94,35 +94,14 @@ components:
   node-head-active:
     backgroundColor: '{colors.chartreuse-signal}'
     textColor: '{colors.ink}'
-  node-output:
-    backgroundColor: '{colors.ink}'
-    textColor: '{colors.network-ground}'
-    rounded: '{rounded.base}'
-    width: '15rem'
   netbox:
     backgroundColor: '{colors.netbox-grey}'
     rounded: '{rounded.base}'
     padding: '0.625rem 0.625rem 1rem 1.75rem'
-  params-pane:
-    backgroundColor: '{colors.node-body}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.base}'
-    padding: '0.875rem'
   viewer-frame:
     backgroundColor: '{colors.viewer-ground}'
     textColor: '{colors.viewer-ink}'
     rounded: '{rounded.base}'
-  mode-button:
-    backgroundColor: '{colors.node-body}'
-    textColor: '{colors.ink-quiet}'
-    typography: '{typography.label-small}'
-    padding: '0.4rem 0.5rem'
-  mode-button-hover:
-    backgroundColor: '{colors.network-ground}'
-    textColor: '{colors.ink}'
-  mode-button-pressed:
-    backgroundColor: '{colors.ink}'
-    textColor: '{colors.network-ground}'
   stack-token:
     backgroundColor: '{colors.node-body}'
     textColor: '{colors.ink-quiet}'
@@ -148,22 +127,24 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Node Network"**
+**Creative North Star: "The Night Shift"**
 
-The site is laid out like a compositing or procedural node graph (Houdini, Nuke). The work sits in network boxes grouped by where it runs, CPU or GPU. Each case study is a node, named by its slug. Wires carry the evaluation from the boxes into one output node, NaN. The ground is a cool, even grey. Node bodies are a shade lighter, and anything rendered or computed (the live cloth, videos, code) sits inside a dark viewer frame. The page reads as a working tool, not a showcase. Status is printed inside the nodes as text, never pinned on as a badge.
+The home is a factory hall at night, drawn live in a canvas. Scrolling switches the lights on, a crane lifts the letters N, a, N off a heap on the floor and sets them on a plinth (each load swings as a heavy pendulum), and a ball rides a conveyor through one station per project. Each station runs its own small simulation: bloom, an XPBD curtain, a FABRIK arm, eroding terrain. The line ends in a playable game. Motion demonstrates physics; it never decorates.
+
+Inner pages keep the node-editor language: the work is laid out like a compositing or procedural node graph (Houdini, Nuke), and each case study is a node named by its slug. The ground is a cool, even grey. Node bodies are a shade lighter, and anything rendered or computed (videos, code) sits inside a dark viewer frame. The page reads as a working tool, not a showcase. Status is printed inside the nodes as text, never pinned on as a badge.
 
 Density is medium. Nodes are compact, with a mono header strip and a proportional title, and case studies open into a long read at a fixed measure. The type does the expressive work: Martian Grotesk set wide and very heavy for names and titles, regular for reading. Martian Mono is kept for identifiers, parameters, figure labels and code. Surfaces are flat. Structure comes from 1px hairlines, tonal steps between ground, box and node, and one signal colour that marks what is active.
 
-There is one theme: a light ground with dark viewer frames. There is no dark mode and no toggle. The system rejects both the name-hero-over-project-card-grid layout and the near-black neon developer portfolio.
+There are two fixed contexts and no toggle. The home is `data-theme="night"`: a near-black hall where light comes from lamps and the chartreuse ball. Every other page is the light ground with dark viewer frames. The system rejects the name-hero-over-project-card-grid layout and the neon developer portfolio where colour is decoration.
 
 **Key Characteristics:**
 
-- Cool grey tonal layering (ground, netbox, node body) with hairline rules and no shadows. The contact card lifted out of its sleeve is the one exception.
-- One chartreuse signal for the active path: the flowing wire, the selected node header and its port, the current rail section, and text selection.
+- Cool grey tonal layering (ground, netbox, node body) with hairline rules and no shadows on inner pages. The contact card lifted out of its sleeve and the lit night home are the exceptions.
+- One chartreuse signal for the active path: the ball on the line, the current station on the home rail, the current rail section, and text selection.
 - Wide, heavy Martian Grotesk for display. Martian Mono only for things a tool would print.
 - A single 4px corner radius on every surface. Ports and rail markers are square 7px nodes.
 - Dark viewer frames hold everything rendered: canvas, video, code.
-- Motion follows evaluation order: nodes resolve, wires draw, the output resolves last.
+- Motion is simulation: springs with mass, stiffness and damping, pendulums, cloth, never easing for its own sake.
 
 ## Colors
 
@@ -171,20 +152,24 @@ A near-monochrome, cool grey instrument palette with one high-voltage chartreuse
 
 ### Primary
 
-- **Chartreuse Signal** (chartreuse-signal): Marks the active path only. It fills the selected node's header strip and its bus port, colours the flowing dashes of the active wire (over an ink casing), fills the current section marker in the case-study rail, and backs the text selection. It also highlights the grab and pin points in the live cloth canvas. It never fills a large area and is never used for text on the grey ground.
+- **Chartreuse Signal** (chartreuse-signal): Marks the active path only. On the home it is the ball, the conveyor LEDs, the hazard stripes and the current station on the rail; it also marks the game's paddle and serve. Elsewhere it fills the current section marker in the case-study rail and backs the text selection. It never fills a large area and is never used for text on the grey ground.
 
 ### Neutral
 
 - **Network Ground** (network-ground): The page background, sticky header and `theme-color`. It is also the text colour on ink surfaces.
 - **Node Body** (node-body): Node, parameter pane, stack token, path bar, inline code and unpressed switch backgrounds, plus port fills.
 - **Netbox Grey** (netbox-grey): The recessed box that groups nodes by domain, and the hover fill for language options.
-- **Ink** (ink): Primary text, node hover borders, port outlines, the output node, the pressed switch, the current language, the focus ring and the active wire casing.
+- **Ink** (ink): Primary text, node hover borders, port outlines, the current language and the focus ring.
 - **Ink Quiet** (ink-quiet): Secondary text, including role line, taglines, parameter labels, footer, rail links, figure bars and stack tokens.
-- **Wire Grey** (wire-grey): Inactive wires, bus lanes, the rail spine, path separators, list markers, resting link underlines and the scrollbar thumb.
+- **Wire Grey** (wire-grey): Bus lanes, the rail spine, path separators, list markers, resting link underlines and the scrollbar thumb.
 - **Hairline** (hairline): Every 1px rule and border on the light ground. It also draws the hatching lines on pending media, the border of its in-progress plate and the gutter lines of the mode switch.
-- **Viewer Ground** (viewer-ground): The inside of dark frames: cloth viewer, figure boxes, code blocks. It shares ink's value but is a separate role, so frames can be retuned without touching text.
+- **Viewer Ground** (viewer-ground): The inside of dark frames: figure boxes, code blocks. It shares ink's value but is a separate role, so frames can be retuned without touching text.
 - **Viewer Ink** / **Viewer Ink Quiet** (viewer-ink, viewer-ink-quiet): Readouts and labels inside dark frames.
-- **Viewer Hairline** (viewer-hairline): Rules between the viewer's bands and its stage.
+- **Viewer Hairline** (viewer-hairline): Rules inside dark frames.
+
+### Night (home only)
+
+The home overrides the neutral tokens: ground #08090b, panel #121418, ink #e9ebe6, ink quiet #9aa2aa, wire #5d646b, rule #24272b, and `theme-color` #08090b. The hall itself is lit in the canvas: Lambert shading from the lamps with inverse-square falloff and a Reinhard-style tone map.
 
 ### Named Rules
 
@@ -203,7 +188,7 @@ A near-monochrome, cool grey instrument palette with one high-voltage chartreuse
 ### Hierarchy
 
 - **Brand** (900, 1.125rem, stretch 160%): The NaN mark in the header and the output node's name.
-- **Display** (850, clamp 2.1–5.25rem, stretch 138%, line-height 0.95, balanced): The home name only.
+- **Display** (heavy, wide, tight leading): The home name over the dark hall, and the game title.
 - **Headline** (820, clamp 2–3.9rem, stretch 118%, max 17em): Case study and page titles.
 - **Title** (760, clamp 1.375–1.75rem, stretch 110%): Prose h2 and the contact heading.
 - **Subtitle** (650, 1.125rem): Prose h3.
@@ -222,22 +207,20 @@ A near-monochrome, cool grey instrument palette with one high-voltage chartreuse
 
 The page sits in a centred shell (90rem max) with a fluid gutter (clamp 1–2.5rem). A 3.5rem sticky header carries a hairline underneath. On inner pages a mono path bar in Node Body runs under the header. Spacing moves in small steps: 0.625rem inside nodes and lists, 1rem to 1.5rem between blocks, and 2.5rem+ between sections, with vertical padding in clamps.
 
-**Home network.** The grid areas are graph, viewer and lower row. The lower row holds the parameter pane and the output node.
+**Home factory.** A 1150svh scroll track with a sticky full-screen stage that starts under the transparent header. The name sits bottom-left and a rail of stations (NaN, the four projects, Game) along the bottom. When the ball reaches a station, its project card rises on the right and the camera's lens shifts left so the station stays clear of it.
 
-- **Below 480px:** The nav splits into two rows (mark and language switch on top, links below at full width). The technique switch becomes a 2×2 grid. Parameter lists stack each label above its value.
-- **Below 768px:** Netboxes stack in one column, each with its own vertical bus lane. Nodes show their tagline and stack inline. The parameter pane keeps only the name and the open link. The order is graph, viewer, parameters, then NaN last.
-- **768px and up:** The graph has two netbox columns. The lower row is a flex row with a 15rem output node. Node details hide, and the parameter pane shows tagline and stack. Up to 1179px, the viewer splits 3fr/2fr, with the frame spanning two rows beside the switch and note. Figure pairs go two-up.
-- **1180px and up:** The network becomes 7fr/5fr. The viewer spans the right column, and the output node sits left of the parameter pane directly under the graph. SVG bezier wires and the box output ports appear only here, where the output node sits under the graph so the wires can drop straight into it. The case study gains a sticky 13.5rem section rail beside the body.
+- **Below 480px:** The nav splits into two rows (mark and language switch on top, links below at full width). Parameter lists stack each label above its value.
+- **Below 760px:** The name moves to the top and the crane is framed low beneath it. Cards dock full width above the rail without their video (the station is the picture there; the capture waits in the case study), with a two-line tagline. The renderer caps device pixel ratio at 1.5, uses fewer glyph layers, cloth substeps and sparks, and a single bloom pass.
+- **768px and up:** Figure pairs go two-up.
+- **1180px and up:** The case study gains a sticky 13.5rem section rail beside the body.
+
+**Game.** Under the factory, with a visually hidden heading, a board capped at 62rem and at the screen's height (so the paddle is always in view). Phones get a 4:5 portrait board.
 
 **Case study.** The body is a two-track grid: prose at `min(68ch, 100%)` plus trailing space, capped at 64rem. Figures, code blocks and full-width elements span both tracks. Figure boxes use 16:9 for hero figures and 4:3 for inline and gallery figures.
 
 **Gallery.** One netbox under the page title holds the whole gallery. Its mono label prints the count ("7 nodes"), and every entry hangs off the bus as a gallery node. From 900px the capture and the text sit side by side at 3fr/2fr, with the text at least 17rem wide. Below 900px they stack, capture first.
 
-**About.** Two boxes, like the home network's two. The text sits in a Netbox Grey box on the left that takes whatever width the holder leaves, so the two boxes fill the row; its paragraphs keep the reading measure. The contact card's holder sits on the right. They are side by side from 960px and stack below it.
-
-### Named Rules
-
-**The Wires Only Where They Land Rule.** Draw SVG wires only when the output node sits below the graph. Wherever it follows the viewer, each box keeps its own bus lane instead.
+**About.** Two boxes. The text sits in a Netbox Grey box on the left that takes whatever width the holder leaves, so the two boxes fill the row; its paragraphs keep the reading measure. The contact card's holder sits on the right. They are side by side from 960px and stack below it.
 
 ## Elevation & Depth
 
@@ -247,11 +230,13 @@ The system is flat, with no box-shadows anywhere. Depth comes from three tonal l
 
 **The Hairline, Not Shadow Rule.** Separate with a 1px Hairline or a tonal step, never with a shadow. Hover and focus change stroke colour, never elevation.
 
-**The Object Exception.** The contact card is a physical object in 3D, not UI chrome. When it is lifted out of its sleeve it casts a soft shadow (ink at 55%, 14px blur, up to 0.3 opacity, offset down and right) on whatever is beneath it. No other element gets a shadow.
+**The Object Exception.** The contact card is a physical object in 3D, not UI chrome. When it is lifted out of its sleeve it casts a soft shadow (ink at 55%, 14px blur, up to 0.3 opacity, offset down and right) on whatever is beneath it.
+
+**The Night Exception.** The home hall is lit, so its depth is real light and occlusion in the canvas. Its glass project cards blur what is behind them, and the game board throws a faint chartreuse glow on the floor below it, like a lit screen. Inner pages stay flat.
 
 ## Shapes
 
-One gentle radius (4px) covers nodes, boxes, frames, panes, tokens, the switch and the language control. Inline code uses 3px, and the node header and hatched pending body inset theirs by 1px so they sit flush inside their parent. Ports, bus terminals and rail markers are square 7px nodes with a 1px stroke. Wires are cubic beziers, 1.5px at rest and 2px with 7/5 dashes over a 4.5px ink casing when active. Pending media is hatched at 135° in Hairline (1px lines every 11px) over Node Body. Lists use square markers.
+One gentle radius (4px) covers nodes, boxes, frames, panes, tokens, the switch and the language control. Inline code uses 3px, and the node header and hatched pending body inset theirs by 1px so they sit flush inside their parent. Ports, bus terminals and rail markers are square 7px nodes with a 1px stroke. Pending media is hatched at 135° in Hairline (1px lines every 11px) over Node Body. Lists use square markers.
 
 ## Components
 
@@ -261,32 +246,32 @@ Nodes are compact, legible cards of the tool, and each one is a link.
 
 - **Structure:** A Node Body card with a hairline border and 4px radius. Its mono header strip (node name left, printed state right) sits over a hairline, with a grotesk title below.
 - **Active:** The header fills with Chartreuse Signal, the state text ("in viewer") appears, and the bus port fills chartreuse.
-- **Hover / Focus:** On fine pointers the border shifts to ink (150ms ease). Hover or focus previews that node's technique in the viewer and loads its parameters. Focus uses the global ring, a 2px ink outline offset by 3px.
+- **Hover / Focus:** On fine pointers the border shifts to ink (150ms ease). Focus uses the global ring, a 2px ink outline offset by 3px.
 - **Press:** Scales to 0.98 (160ms ease-out).
-- **Output node (NaN):** An ink card with ground-coloured text, the mark as its name, and "About" as its title. The title underlines on hover.
 - **Pending node:** Same structure, with a printed count state ("0 nodes") and a hatched mono body.
 
 ### Network Boxes
 
 A recessed Netbox Grey panel with a mono domain label (CPU, GPU). Its nodes hang off a 1px Wire Grey bus on the left, each joined by a 7px port. At 1180px and up the bus leaves through one output port at the bottom.
 
-### Viewer
+### Factory (home)
 
-A dark frame for the live XPBD cloth. It has a top mono band (mode name, drag hint) and the canvas stage (16:11, grab cursor). A bottom band carries tabular readouts (a live stat plus solver settings). Both bands keep a constant height so the switch beneath never moves.
+A canvas scene drawn in 2D with a pinhole camera and a painter's queue sorted by depth. Belt faces sort slightly farther away so whatever rides the belt is drawn over them; station portals have back legs only, so nothing stands between the camera and the ball. Solids paint black into a quarter-resolution glow buffer, which is blurred and added back, so light never shows through geometry. The camera rides springs and takes a small jolt when a letter lands or the ball bounces.
 
-- **Snow technique:** The cloth turns cold slate under a coat of rime. The coat creeps in from the edges and a few nucleation spots, and fine crystals throw four-point glints. Snow settles on the faces that point up. Dragging or shaking breaks crystals off as tumbling flakes and the snow off as clumps, both falling under gravity on the cloth's wind. The bare fabric shows until the frost grows back. The readout prints snow coverage and the flakes in the air. Under reduced motion the cloth starts frosted and nothing flies: broken frost just vanishes.
+- **Crane:** The three letters wait heaped on the floor: the last N on its side, the a leaning on it, the first N lying on top. The crane takes them top-first, and each turns upright once clear of the heap. It runs on its own clock, a critically damped follower of the scroll with a speed limit, so a fast scroll never yanks the load. The load only swings while it hangs, is heavily damped, and is steadied as it is lowered so it lands square.
+- **Belt:** The ball follows the scroll with inertia and a 5 m/s limit. The XPBD curtain (20×16, with bending links) is drawn as one surface: its triangles are sorted back to front and shaded smoothly from per-vertex light, so it never flickers. It is only simulated while the ball is near, and it feels the sphere sweep across its substeps, so it is pushed at the ball's own speed.
 
-### Technique Switch (segmented buttons)
+- **Project card:** Dark glass (84% panel, 10px blur, 1px white hairline at 12%, 10px radius). Mono tag, title, tagline, a looping highlight (the most striking few seconds of the project's captures, cut to `highlight.mp4` at 4:3), stack and an "Open case study" link. It fades and rises 14px (240–320ms); the station's video plays only while its card is up.
+- **Reduced motion:** Springs snap, the pendulum hangs still, and there is no shake, sparks or dust. Cards show their video with controls instead of autoplay.
+- **Off screen:** Rendering stops while the stage is out of view.
 
-- **Shape:** Mono buttons in a Hairline-backed strip with 1px gaps, clipped to 4px.
-- **Default:** Node Body with Ink Quiet text.
-- **Hover:** Ground fill with ink text (150ms ease).
-- **Pressed:** Ink fill with ground text (`aria-pressed`).
-- **Press:** Scales to 0.97 (160ms ease-out).
+### Game ("Desmontaje" / "Teardown")
 
-### Parameter Pane
+An original block breaker. Each brick is a pixel of a word (NaN, XPBD, GPU, IK), and hit bricks fall away as tumbling rigid debris. A mono bar prints score, lives, word and best (kept in `localStorage`).
 
-A Node Body pane with a hairline border and 0.875rem padding. It holds the mono node name, the grotesk tagline, stack tokens and a 600-weight "Open case study" link with a Wire Grey underline. When content swaps, the pane fades in from 0.35 opacity and 2px blur over 180ms ease-out (skipped under reduced motion).
+- **Paddle:** A spring with a speed cap, so it never jumps. A mouse aims it; a finger drags it by its own movement, so touching the board never teleports it. Arrows work too.
+- **Overlay:** Ink at 86% with a 3px blur, and only a chartreuse pill button: the game explains itself. Its name stays for screen readers.
+- **Start:** Scrolls the whole board into view and locks touch scrolling on the board only while playing. It pauses itself when the board leaves the screen or the tab hides. Space or Enter serves, P or Escape pauses.
 
 ### Chips (stack tokens)
 

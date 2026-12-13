@@ -1,0 +1,85 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { path, ui, type Lang } from '../i18n/utils';
+import { assetExists, versioned } from '../lib/media';
+
+interface Props {
+  entries: CollectionEntry<'case-studies'>[];
+  lang: Lang;
+}
+
+const { entries, lang } = Astro.props;
+const t = ui[lang].factory;
+const base = path('work', lang);
+
+// Each card loops the most striking stretch of the project's footage
+// (highlight.mp4, cut from the published captures), else the hero capture.
+const stations = entries.map((entry) => {
+  const video = [
+    `/assets/${entry.data.slug}/highlight.mp4`,
+    `/assets/${entry.data.slug}/hero.mp4`,
+  ].find(assetExists);
+  return {
+    slug: entry.data.slug,
+    title: entry.data.title,
+    tagline: entry.data.tagline,
+    stack: entry.data.stack.slice(0, 3).join(' · '),
+    href: `${base}${entry.data.slug}/`,
+    video: video ? versioned(video) : null,
+  };
+});
+const short: Record<string, string> = {
+  bloom: 'Bloom',
+  xpbd: 'XPBD',
+  'ik-validation': 'IK',
+  'procedural-terrain': lang === 'es' ? 'Terreno' : 'Terrain',
+};
+---
+
+<section class="factory" aria-label={t.label} data-factory>
+  <div class="factory-stage">
+    <canvas aria-hidden="true"></canvas>
+
+    <div class="factory-hero" data-hero>
+      <h1>Fernando<br />Abad López</h1>
+      <p>{t.role}</p>
+      <span class="factory-cue"><i aria-hidden="true"></i>{t.cue}</span>
+    </div>
+
+    {
+      stations.map((s) => (
+        <article class="factory-card" data-station={s.slug} aria-labelledby={`station-${s.slug}`}>
+          <span class="factory-tag">{short[s.slug] ?? s.slug}</span>
+          <h2 id={`station-${s.slug}`}>{s.title}</h2>
+          <p>{s.tagline}</p>
+          {s.video && <video src={s.video} muted loop playsinline preload="none" />}
+          <div class="factory-card-foot">
+            <span>{s.stack}</span>
+            <a href={s.href}>{t.open}</a>
+          </div>
+        </article>
+      ))
+    }
+
+    <div class="factory-rail" aria-hidden="true">
+      <span data-rail="nan">NaN</span>
+      {stations.map((s) => <span data-rail={s.slug}>{short[s.slug] ?? s.slug}</span>)}
+      <span data-rail="game">{t.game}</span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initFactory } from '../scripts/factory/scene';
+
+  let stop: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    const root = document.querySelector<HTMLElement>('[data-factory]');
+    stop = root ? initFactory(root) : null;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>

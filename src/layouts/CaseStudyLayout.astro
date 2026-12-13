@@ -3,7 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import StackList from '../components/StackList.astro';
 import { ui, type Lang } from '../i18n/utils';
-import { domainOf } from '../lib/network';
+import { domainOf } from '../lib/domain';
 import { splitHyphenated } from '../lib/text';
 
 interface Props {
@@ -41,7 +41,7 @@ const domain = domainOf(stack);
         </div>
         <div>
           <dt>{t.runsOn}</dt>
-          <dd>{ui[lang].network[domain]}</dd>
+          <dd>{ui[lang].caseStudy.domains[domain]}</dd>
         </div>
         {
           stack.length > 0 && (
