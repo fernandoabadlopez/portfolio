@@ -16,6 +16,7 @@ import {
   syncConsole,
   type KeyEntry,
 } from './common';
+import { initViewer } from './viewer';
 
 const MW = 348; // monitor width in world px (bezel included)
 const GLASS = 320 * 0.75; // screen height
@@ -41,6 +42,7 @@ export function initGpuHall(root: HTMLElement): () => void {
     document.querySelector('[data-hall-keys]')?.textContent ?? '{}',
   ) as Record<string, KeyEntry[]>;
   const slugs = Object.keys(keyData);
+  const stopViewer = initViewer(root, keyData);
 
   const mons = [...root.querySelectorAll<HTMLElement>('[data-mon]')].map((el) => ({
     el,
@@ -267,6 +269,7 @@ export function initGpuHall(root: HTMLElement): () => void {
     removeEventListener('resize', resize);
     offs.forEach((f) => f());
     mons.forEach((m) => m.video?.pause());
+    stopViewer();
     root.classList.remove('is-ready');
   };
 }

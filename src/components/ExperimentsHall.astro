@@ -76,27 +76,17 @@ const items = entries.map((entry) => {
               {item.hint}
             </p>
             {item.video && (
-              <>
-                <button
-                  type="button"
-                  class="hall-watch"
-                  data-watch
-                  aria-expanded="false"
-                  data-show={t.watch}
-                  data-hide={t.hide}
-                >
-                  {t.watch}
-                </button>
-                <video
-                  class="hall-card-video"
-                  src={item.video}
-                  poster={item.poster}
-                  muted
-                  loop
-                  playsinline
-                  preload="none"
-                />
-              </>
+              <a
+                class="hall-watch"
+                href={item.video}
+                data-watch
+                data-slug={item.slug}
+                data-title={item.title}
+                data-poster={item.poster}
+              >
+                {item.poster && <img src={item.poster} alt="" loading="lazy" decoding="async" />}
+                <span>{t.watch}</span>
+              </a>
             )}
           </li>
         ))
@@ -112,6 +102,14 @@ const items = entries.map((entry) => {
         ))
       }
     </nav>
+
+    <dialog class="hall-viewer" data-viewer aria-labelledby="viewer-title">
+      <div class="hall-viewer-bar">
+        <h2 id="viewer-title" data-viewer-title></h2>
+        <button type="button" data-viewer-close>{t.close}</button>
+      </div>
+      <video muted loop playsinline controls preload="none"></video>
+    </dialog>
   </div>
 </section>
 

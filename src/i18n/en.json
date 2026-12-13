@@ -77,7 +77,7 @@
     "next": "Next hall",
     "rail": "Hall walkthrough",
     "watch": "Watch capture",
-    "hide": "Hide capture",
+    "close": "Close",
     "gpu": {
       "lede": "Seven OpenGL and GLSL techniques, each on its own monitor.",
       "console": "Keys the capture presses",

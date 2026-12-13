@@ -3,12 +3,12 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ContactCard from '../../../components/ContactCard.astro';
 ---
 
-<BaseLayout title="Sobre mí | Fernando Abad López" lang="es">
-  <article class="shell page">
-    <h1 class="page-title">Sobre mí</h1>
+<BaseLayout title="Sobre mí | Fernando Abad López" lang="es" theme="night">
+  <article class="shell about">
+    <h1 class="about-title">Sobre mí</h1>
 
-    <div class="about-grid">
-      <div class="prose page-prose">
+    <div class="about-floor">
+      <div class="about-text">
         <p>
           Trabajo en sistemas de simulación en tiempo real y gráficos 3D. Mi terreno es la
           programación de shaders sobre GPU, la simulación física basada en posiciones (PBD, XPBD),
@@ -32,7 +32,8 @@ import ContactCard from '../../../components/ContactCard.astro';
         </p>
       </div>
 
-      <section class="contact" aria-labelledby="contacto">
+      <section class="about-bench" aria-labelledby="contacto">
+        <i class="about-lamp" aria-hidden="true"></i>
         <ContactCard lang="es">
           <h2 id="contacto" class="contact-title">Contacto</h2>
         </ContactCard>

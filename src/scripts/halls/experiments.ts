@@ -13,6 +13,7 @@ import {
   scrollToProgress,
   setRail,
 } from './common';
+import { initViewer } from './viewer';
 
 const BW = 960;
 const BH = 560;
@@ -963,23 +964,7 @@ export function initExperimentsHall(root: HTMLElement): () => void {
     on(b.canvas, 'pointercancel', end);
   });
 
-  // Phones: the capture opens inside the card on demand.
-  cards.forEach((card) => {
-    const btn = card.querySelector<HTMLButtonElement>('[data-watch]');
-    const video = card.querySelector<HTMLVideoElement>('video');
-    if (!btn || !video) return;
-    on(btn, 'click', () => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = open ? (btn.dataset.hide ?? '') : (btn.dataset.show ?? '');
-      card.classList.toggle('is-watching', open);
-      if (open) {
-        video.controls = true;
-        if (video.error) video.load();
-        video.play().catch(() => {});
-      } else video.pause();
-    });
-  });
+  const stopViewer = initViewer(root);
 
   const goTo = (i: number) => scrollToProgress(root, SEG0 + (i + 0.5) * segW, reduced);
   stops.forEach((b, i) => on(b, 'click', () => goTo(i)));
@@ -1048,19 +1033,7 @@ export function initExperimentsHall(root: HTMLElement): () => void {
     if (k !== active) {
       active = k;
       setRail(stops, k);
-      cards.forEach((c, i) => {
-        c.classList.toggle('is-on', i === k);
-        const v = c.querySelector('video');
-        if (!v) return;
-        if (i !== k) {
-          v.pause();
-          return;
-        }
-        if (narrow && !c.classList.contains('is-watching')) return;
-        if (v.error) v.load();
-        if (reduced) v.controls = true;
-        else v.play().catch(() => (v.controls = true));
-      });
+      cards.forEach((c, i) => c.classList.toggle('is-on', i === k));
     }
     hero.classList.toggle('is-gone', p > 0.07);
     drawRoom(lights);
@@ -1104,7 +1077,7 @@ export function initExperimentsHall(root: HTMLElement): () => void {
   return () => {
     cancelAnimationFrame(raf);
     offs.forEach((f) => f());
-    cards.forEach((c) => c.querySelector('video')?.pause());
+    stopViewer();
     root.classList.remove('is-ready');
   };
 }

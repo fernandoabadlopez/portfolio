@@ -84,16 +84,17 @@ const keys = Object.fromEntries(items.map((i) => [i.slug, i.keys]));
             <p class="hall-blurb">{item.blurb}</p>
             <p class="hall-stack">{item.stack.join(' · ')}</p>
             {item.video && (
-              <video
-                class="hall-card-video"
-                src={item.video}
-                poster={item.poster}
-                muted
-                loop
-                playsinline
-                preload="none"
-                controls
-              />
+              <a
+                class="hall-watch"
+                href={item.video}
+                data-watch
+                data-slug={item.slug}
+                data-title={item.title}
+                data-poster={item.poster}
+              >
+                {item.poster && <img src={item.poster} alt="" loading="lazy" decoding="async" />}
+                <span>{t.watch}</span>
+              </a>
             )}
             {item.credits.length > 0 && (
               <ul class="hall-credits">
@@ -136,6 +137,15 @@ const keys = Object.fromEntries(items.map((i) => [i.slug, i.keys]));
         ))
       }
     </nav>
+
+    <dialog class="hall-viewer" data-viewer aria-labelledby="viewer-title">
+      <div class="hall-viewer-bar">
+        <h2 id="viewer-title" data-viewer-title></h2>
+        <button type="button" data-viewer-close>{t.close}</button>
+      </div>
+      <video muted loop playsinline controls preload="none"></video>
+      <div class="hall-keys hall-viewer-keys" data-viewer-keys hidden></div>
+    </dialog>
   </div>
 </section>
 

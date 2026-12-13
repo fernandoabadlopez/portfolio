@@ -77,7 +77,7 @@
     "next": "Siguiente nave",
     "rail": "Recorrido de la nave",
     "watch": "Ver captura",
-    "hide": "Ocultar captura",
+    "close": "Cerrar",
     "gpu": {
       "lede": "Siete técnicas de OpenGL y GLSL, cada una en su monitor.",
       "console": "Teclas que pulsa la captura",
