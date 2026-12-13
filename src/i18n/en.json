@@ -101,10 +101,18 @@
       "hints": {
         "steering-behaviors": "Tap the road to drop a cone.",
         "pathfinding": "Tap or drag to raise or clear walls.",
-        "q-learning": "Tap the lake to start learning again."
+        "q-learning": "It starts knowing nothing and explores at random. Cells light up with what it learns they are worth, the arrows are its policy, and the curve is its success rate. Tap the lake to start again."
       },
       "blocked": "{n} cut off from the goal: open a gap in the wall.",
-      "floor": "Live simulation of {title}"
+      "floor": "Live simulation of {title}",
+      "ql": {
+        "success": "success rate",
+        "episode": "episode",
+        "explore": "exploration ε",
+        "hole": "hole −20",
+        "goal": "goal +1",
+        "policy": "policy"
+      }
     }
   }
 }

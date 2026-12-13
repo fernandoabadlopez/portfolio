@@ -541,17 +541,29 @@ function pathfinding(onBlocked: (n: number) => void): Sim {
 }
 
 // ---------- Q-learning on a slippery frozen lake ----------
-function qLearning(): Sim {
+export interface QLabels {
+  success: string;
+  episode: string;
+  explore: string;
+  hole: string;
+  goal: string;
+  policy: string;
+}
+function qLearning(labels: QLabels, comma: boolean): Sim {
   const L = 8,
     LC = 58,
     LX = 40,
-    LY = (BH - L * LC) / 2;
+    LY = (BH - L * LC) / 2 - 14;
   const ACT = [
     [0, -1],
     [1, 0],
     [0, 1],
     [-1, 0],
   ];
+  // Episodes per frame: slow enough to watch it learn in about ten seconds.
+  const PER_FRAME = 2;
+  // After this many episodes the run starts over on a new lake.
+  const RUN = 2600;
   let lake = new Uint8Array(L * L); // 0 ice, 1 hole, 2 goal
   let Q = new Float32Array(L * L * 4);
   let eps = 1,
@@ -559,37 +571,7 @@ function qLearning(): Sim {
     wins = 0,
     tally = 0;
   let curve: number[] = [];
-  let runner = { s: 0, t: 0, trail: [0] };
-  function reset() {
-    for (;;) {
-      lake = new Uint8Array(L * L);
-      for (let i = 1; i < L * L - 1; i++) if (Math.random() < 0.17) lake[i] = 1;
-      lake[L * L - 1] = 2;
-      const seen = new Uint8Array(L * L);
-      const st = [0];
-      seen[0] = 1;
-      while (st.length) {
-        const i = st.pop()!;
-        for (const [dx, dy] of ACT) {
-          const x = (i % L) + dx,
-            y = ((i / L) | 0) + dy;
-          if (x < 0 || y < 0 || x >= L || y >= L) continue;
-          const j = y * L + x;
-          if (!seen[j] && lake[j] !== 1) {
-            seen[j] = 1;
-            st.push(j);
-          }
-        }
-      }
-      if (seen[L * L - 1]) break;
-    }
-    Q = new Float32Array(L * L * 4);
-    eps = 1;
-    episode = wins = tally = 0;
-    curve = [];
-    runner = { s: 0, t: 0, trail: [0] };
-  }
-  reset();
+  let runner = { s: 0, t: 0, trail: [0], fell: 0 };
   // Slippery ice: a 20% chance to slide to one side.
   const move = (s: number, a: number) => {
     const roll = Math.random();
@@ -599,30 +581,94 @@ function qLearning(): Sim {
       y = clamp(((s / L) | 0) + ACT[a][1], 0, L - 1);
     return y * L + x;
   };
-  const greedy = (s: number) => {
-    let b = 0;
-    for (let a = 1; a < 4; a++) if (Q[s * 4 + a] > Q[s * 4 + b]) b = a;
+  // Ties are broken at random: with a fixed order an untrained agent only
+  // ever tries one direction and never finds the goal.
+  const greedy = (q: Float32Array, s: number) => {
+    let b = 0,
+      n = 1;
+    for (let a = 1; a < 4; a++) {
+      const d = q[s * 4 + a] - q[s * 4 + b];
+      if (d > 1e-9) {
+        b = a;
+        n = 1;
+      } else if (d > -1e-9 && Math.random() * ++n < 1) b = a;
+    }
     return b;
   };
-  const pick = (s: number) => (Math.random() < eps ? (Math.random() * 4) | 0 : greedy(s));
+  /** The arrow drawn in a cell: the best action, ties to the first. */
+  const best = (s: number) => {
+    let b = 0;
+    for (let a = 1; a < 4; a++) if (Q[s * 4 + a] > Q[s * 4 + b] + 1e-9) b = a;
+    return b;
+  };
+  // One episode of epsilon-greedy Q-learning: the hole costs 20, the goal
+  // pays 1, alpha 0.1, gamma 0.95.
+  const train = (q: Float32Array, l: Uint8Array, e: number) => {
+    let s = 0;
+    for (let t = 0; t < 120; t++) {
+      const a = Math.random() < e ? (Math.random() * 4) | 0 : greedy(q, s);
+      const s2 = move(s, a);
+      const cell = l[s2];
+      const r = cell === 2 ? 1 : cell === 1 ? -20 : 0;
+      const next = cell ? 0 : q[s2 * 4 + greedy(q, s2)];
+      q[s * 4 + a] += 0.1 * (r + 0.95 * next - q[s * 4 + a]);
+      s = s2;
+      if (cell) return cell === 2;
+    }
+    return false;
+  };
+  // A lake has a path, and the agent can learn it: a quick run behind the
+  // scenes has to reach the goal most of the time before the lake is used.
+  const learnable = (l: Uint8Array) => {
+    const q = new Float32Array(L * L * 4);
+    for (let e = 0; e < 1500; e++) train(q, l, Math.max(0.05, 1 - e / 1200));
+    let ok = 0;
+    for (let k = 0; k < 120; k++) {
+      let s = 0;
+      for (let t = 0; t < 100 && !l[s]; t++) s = move(s, greedy(q, s));
+      if (l[s] === 2) ok++;
+    }
+    return ok / 120 > 0.75;
+  };
+  const connected = (l: Uint8Array) => {
+    const seen = new Uint8Array(L * L);
+    const st = [0];
+    seen[0] = 1;
+    while (st.length) {
+      const i = st.pop()!;
+      for (const [dx, dy] of ACT) {
+        const x = (i % L) + dx,
+          y = ((i / L) | 0) + dy;
+        if (x < 0 || y < 0 || x >= L || y >= L) continue;
+        const j = y * L + x;
+        if (!seen[j] && l[j] !== 1) {
+          seen[j] = 1;
+          st.push(j);
+        }
+      }
+    }
+    return seen[L * L - 1] === 1;
+  };
+  function reset() {
+    for (let k = 0; k < 40; k++) {
+      lake = new Uint8Array(L * L);
+      for (let i = 1; i < L * L - 1; i++) if (Math.random() < 0.15) lake[i] = 1;
+      lake[L * L - 1] = 2;
+      if (connected(lake) && learnable(lake)) break;
+    }
+    Q = new Float32Array(L * L * 4);
+    eps = 1;
+    episode = wins = tally = 0;
+    curve = [];
+    runner = { s: 0, t: 0, trail: [0], fell: 0 };
+  }
+  reset();
+  const fmt = (v: number) => (comma ? v.toFixed(2).replace('.', ',') : v.toFixed(2));
+  const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, comma ? ' ' : ',');
   return {
     step(dt) {
-      // Eight training episodes a frame: epsilon-greedy, falling 1 to 0.05.
-      for (let e = 0; e < 8; e++) {
-        let s = 0;
-        for (let t = 0; t < 120; t++) {
-          const a = pick(s);
-          const s2 = move(s, a);
-          const cell = lake[s2];
-          const r = cell === 2 ? 1 : cell === 1 ? -20 : 0;
-          const best = cell ? 0 : Q[s2 * 4 + greedy(s2)];
-          Q[s * 4 + a] += 0.1 * (r + 0.95 * best - Q[s * 4 + a]);
-          s = s2;
-          if (cell) {
-            if (cell === 2) wins++;
-            break;
-          }
-        }
+      for (let e = 0; e < PER_FRAME; e++) {
+        if (train(Q, lake, eps)) wins++;
         episode++;
         tally++;
         eps = Math.max(0.05, 1 - episode / 1200);
@@ -632,22 +678,30 @@ function qLearning(): Sim {
           if (curve.length > 60) curve.shift();
         }
       }
-      // A puck walks the current policy so the learning shows.
+      if (episode >= RUN) reset();
+      // A puck walks the agent's current behaviour (exploration included),
+      // so it wanders at first and heads for the goal once it has learnt.
       runner.t += dt;
+      if (runner.fell > 0) {
+        runner.fell -= dt;
+        if (runner.fell <= 0) runner = { s: 0, t: 0, trail: [0], fell: 0 };
+        return;
+      }
       if (runner.t < 0.16) return;
       runner.t = 0;
       if (lake[runner.s] || runner.trail.length > 40) {
-        runner = { s: 0, t: 0, trail: [0] };
+        runner.fell = 0.5;
         return;
       }
-      runner.s = move(runner.s, pick(runner.s));
+      const a = Math.random() < eps ? (Math.random() * 4) | 0 : greedy(Q, runner.s);
+      runner.s = move(runner.s, a);
       runner.trail.push(runner.s);
     },
     draw(c) {
       c.fillStyle = FLOOR;
       c.fillRect(0, 0, BW, BH);
       let vmax = 1e-6;
-      for (let s = 0; s < L * L; s++) vmax = Math.max(vmax, Q[s * 4 + greedy(s)]);
+      for (let s = 0; s < L * L; s++) vmax = Math.max(vmax, Q[s * 4 + best(s)]);
       for (let s = 0; s < L * L; s++) {
         const x = LX + (s % L) * LC,
           y = LY + ((s / L) | 0) * LC;
@@ -662,9 +716,10 @@ function qLearning(): Sim {
         c.fillRect(x + 2, y + 2, LC - 4, LC - 4);
         c.fillStyle = 'rgb(255 255 255 / 0.06)';
         c.fillRect(x + 2, y + 2, LC - 4, 5);
-        const v = clamp(Q[s * 4 + greedy(s)] / vmax, 0, 1);
+        // What the agent has learnt the cell is worth, as a lime glow.
+        const v = clamp(Q[s * 4 + best(s)] / vmax, 0, 1);
         if (v > 0) {
-          c.fillStyle = `rgb(198 244 50 / ${0.5 * v})`;
+          c.fillStyle = `rgb(198 244 50 / ${0.55 * Math.sqrt(v)})`;
           c.fillRect(x + 2, y + 2, LC - 4, LC - 4);
         }
         if (lake[s] === 2) {
@@ -674,10 +729,10 @@ function qLearning(): Sim {
         }
         if (v > 0.02) {
           // The greedy action, as an arrow.
-          const [dx, dy] = ACT[greedy(s)];
+          const [dx, dy] = ACT[best(s)];
           const mx = x + LC / 2,
             my = y + LC / 2;
-          c.strokeStyle = 'rgb(233 235 230 / 0.75)';
+          c.strokeStyle = 'rgb(233 235 230 / 0.8)';
           c.lineWidth = 2.5;
           c.beginPath();
           c.moveTo(mx - dx * 12, my - dy * 12);
@@ -698,23 +753,63 @@ function qLearning(): Sim {
       runner.trail.forEach((s, i) => (i ? c.lineTo(...at(s)) : c.moveTo(...at(s))));
       c.stroke();
       const [px, py] = at(runner.s);
-      c.fillStyle = 'rgb(0 0 0 / 0.5)';
+      // A puck that went into a hole sinks out of sight.
+      const sink = runner.fell > 0 && lake[runner.s] === 1 ? runner.fell / 0.5 : 1;
+      c.fillStyle = `rgb(0 0 0 / ${0.5 * sink})`;
       c.beginPath();
-      c.arc(px + 3, py + 5, 13, 0, 7);
+      c.arc(px + 3, py + 5, 13 * sink, 0, 7);
       c.fill();
       c.fillStyle = INK;
       c.beginPath();
-      c.arc(px, py, 13, 0, 7);
+      c.arc(px, py, 13 * sink, 0, 7);
       c.fill();
       c.fillStyle = LIME;
       c.beginPath();
-      c.arc(px, py, 5, 0, 7);
+      c.arc(px, py, 5 * sink, 0, 7);
       c.fill();
-      // The learning curve (success rate per 40 episodes), painted beside the lake.
+
+      // Legend under the lake.
+      c.font = '500 19px "Martian Mono", monospace';
+      c.textBaseline = 'middle';
+      c.textAlign = 'left';
+      const ly = LY + L * LC + 30;
+      let lx = LX + 2;
+      const key = (draw: () => void, text: string) => {
+        draw();
+        c.fillStyle = 'rgb(233 235 230 / 0.7)';
+        c.fillText(text, lx + 28, ly);
+        lx += 28 + c.measureText(text).width + 30;
+      };
+      key(() => {
+        c.fillStyle = '#030304';
+        c.fillRect(lx, ly - 10, 20, 20);
+      }, labels.hole);
+      key(() => {
+        c.fillStyle = LIME;
+        c.fillRect(lx + 3, ly - 7, 14, 14);
+      }, labels.goal);
+      key(() => {
+        c.strokeStyle = 'rgb(233 235 230 / 0.8)';
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.moveTo(lx, ly);
+        c.lineTo(lx + 20, ly);
+        c.moveTo(lx + 13, ly - 7);
+        c.lineTo(lx + 20, ly);
+        c.lineTo(lx + 13, ly + 7);
+        c.stroke();
+      }, labels.policy);
+
+      // The learning curve (success rate per 40 episodes), painted beside
+      // the lake, with what it measures and how far training has got.
       const gx = LX + L * LC + 60,
         gw = BW - gx - 40,
-        gy = LY + 40,
-        gh = L * LC - 80;
+        gy = LY + 44,
+        gh = L * LC - 120;
+      c.fillStyle = INK;
+      c.font = '600 22px "Martian Mono", monospace';
+      c.textBaseline = 'alphabetic';
+      c.fillText(labels.success, gx, gy - 16);
       c.strokeStyle = 'rgb(255 255 255 / 0.12)';
       c.lineWidth = 2;
       c.strokeRect(gx, gy, gw, gh);
@@ -726,6 +821,13 @@ function qLearning(): Sim {
         c.lineTo(gx + gw, gy + (gh * k) / 4);
         c.stroke();
       }
+      c.font = '500 17px "Martian Mono", monospace';
+      c.fillStyle = 'rgb(233 235 230 / 0.5)';
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      c.fillText('100 %', gx + gw - 8, gy + 16);
+      c.fillText('0 %', gx + gw - 8, gy + gh - 14);
+      c.textAlign = 'left';
       c.strokeStyle = LIME;
       c.lineWidth = 3;
       c.beginPath();
@@ -736,8 +838,18 @@ function qLearning(): Sim {
         else c.moveTo(x, y);
       });
       c.stroke();
-      c.fillStyle = 'rgb(233 235 230 / 0.4)';
-      c.fillRect(gx, gy + gh + 14, gw * (1 - eps), 4);
+      // Exploration: epsilon falls from 1 to 0.05 as the episodes go by.
+      const ey = gy + gh + 34;
+      c.fillStyle = 'rgb(255 255 255 / 0.1)';
+      c.fillRect(gx, ey, gw, 6);
+      c.fillStyle = 'rgb(233 235 230 / 0.6)';
+      c.fillRect(gx, ey, gw * eps, 6);
+      c.font = '500 19px "Martian Mono", monospace';
+      c.fillStyle = 'rgb(233 235 230 / 0.7)';
+      c.textBaseline = 'alphabetic';
+      c.fillText(`${labels.explore} ${fmt(eps)}`, gx, ey + 32);
+      c.fillStyle = 'rgb(233 235 230 / 0.5)';
+      c.fillText(`${labels.episode} ${thousands(episode)}`, gx, ey + 60);
     },
     down: reset,
   };
@@ -789,6 +901,8 @@ export function initExperimentsHall(root: HTMLElement): () => void {
   const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
   const stops = [...root.querySelectorAll<HTMLButtonElement>('[data-stop]')];
   const blockedText = root.dataset.blocked ?? '{n}';
+  const qLabels = JSON.parse(root.dataset.ql ?? '{}') as QLabels;
+  const comma = (document.documentElement.lang || 'es').startsWith('es');
 
   const offs: (() => void)[] = [];
   const on = <T extends EventTarget>(el: T, type: string, fn: (e: Event) => void) => {
@@ -807,7 +921,7 @@ export function initExperimentsHall(root: HTMLElement): () => void {
             if (hint) hint.textContent = n ? blockedText.replace('{n}', String(n)) : hintText;
           })
         : slug === 'q-learning'
-          ? qLearning()
+          ? qLearning(qLabels, comma)
           : flocking();
     return {
       el,
